@@ -769,6 +769,18 @@ SC.forge=(hot,blade)=>{ const cx=195,b=640,L=hot==null?1:clamp(hot,0,1),BL=blade
     dot(sx+Math.cos(a)*d,sy+Math.sin(a)*d*0.8,0.6+0.4*hash(i,9),ms,true);}}
   render({r:1.6,a:0.2});
   if(L>0.05){radial(cx-122,b-74,112*L,'255,140,50',0.25*L);radial(sx-R*0.5,sy,60*L,'255,150,55',0.18*L);}};
+/* ---------- пролог: огонь, вода, зародыш ---------- */
+SC.agni=()=>{flame(195,560,120,19);render({r:1.6,a:0.2});radial(195,500,120,'255,190,90',0.2);radial(195,520,34,'255,240,200',0.3);};
+SC.jala=()=>{SS([ell(195,520,30,40),cap(195,500,195,440,17,1)],SEA,{k:14,amb:0.34,kd:0.3,kl:0.62,rimB:0.85,depth:26,glow:true,light:[-0.5,-0.7]});
+  SS([ell(184,512,6,11,0.4)],pal([[60,110,150],[130,180,220],[200,230,250],[240,250,255],[255,255,255]]),{amb:0.8,glow:true,emit:()=>0.4});
+  render({r:1.6,a:0.2});radial(195,510,90,'120,190,240',0.14);};
+SC.embryo=()=>{const WOMB=pal([[30,10,14],[80,30,40],[140,60,70],[200,120,120],[240,200,190]]);
+  SS([ell(195,500,78,74)],WOMB,{amb:0.1,kd:0.15,kl:0.2,depth:50,rimB:0.45,glow:true});
+  SS([ell(178,470,25,24),cap(196,486,228,508,20,23),cap(228,508,231,546,23,20),cap(229,546,201,561,19,15),
+      cap(218,523,181,516,14,11),cap(181,516,173,543,10,9),cap(198,496,181,501,7.5,6)],GOLD,
+    {k:11,amb:0.24,kd:0.3,kl:0.48,depth:20,rimB:0.65,glow:true,emit:(x,y)=>0.22*Math.exp(-((x-200)**2+(y-510)**2)/(2*30*30))});
+  render({r:1.8,a:0.24});radial(198,508,112,'255,200,150',0.12);};
+
 function bake(name,z,dpr){
   CS=3.0/z;COLS=Math.ceil(W/CS);ROWS=Math.ceil(H/CS);BR=new Float32Array(COLS*ROWS);MAT=new Int16Array(COLS*ROWS).fill(-1);GL=new Uint8Array(COLS*ROWS);MATS.length=0;SEED=7;
   cv=document.createElement('canvas');const px=dpr*z;cv.width=Math.ceil(W*px);cv.height=Math.ceil(H*px);ctx=cv.getContext('2d');ctx.scale(px,px);
@@ -1041,7 +1053,7 @@ function qualities(){
   const rows=Object.keys(QN).map(k=>'<div>'+QN[k]+' <span class="note">· '+QD[k]+'</span></div><div class="bar">'+bar(S.q[k])+' '+S.q[k]+'</div>').join('');
   const mins=Math.round((S.sec||0)/60);
   panel('<button class="close" data-a="x">×</button><div class="sub">'+STAGES[S.stage]+(S.ashram?' · '+ASH[S.ashram].n:'')+'</div><div class="q">'+rows+'</div><p class="note">Каждое качество растёт только от своего вида практики. Абхьяса прибавляется за каждый новый день, когда ты возвращаешься. Дней на пути: '+(S.days||1)+'. Минут практики: '+mins+'.</p><p class="note">Датчики движения: '+(sensorsLive()?'работают':'недоступны, практики идут от касаний')+'.</p><button class="btn" data-a="reset">Начать путь заново</button>',
-    {x:hidePanel,reset:b=>{if(b.dataset.armed){S=fresh();save();hud();go(sceneTitle);}else{b.dataset.armed='1';b.textContent='Точно? Прогресс сотрётся. Нажми ещё раз';}}});
+    {x:hidePanel,reset:b=>{if(b.dataset.armed){S=fresh();save();hud();go(sceneGenesis);}else{b.dataset.armed='1';b.textContent='Точно? Прогресс сотрётся. Нажми ещё раз';}}});
 }
 function pl(n){const a=n%10,b=n%100;if(a===1&&b!==11)return 'лепесток';if(a>=2&&a<=4&&(b<10||b>=20))return 'лепестка';return 'лепестков';}
 
@@ -1125,14 +1137,137 @@ function omRing(ox,oy,S,t){S*=FIGK;ctx.save();ctx.font="13px 'Tiro Devanagari Sa
 const sceneTitle={name:'title',
   enter(){$('#hud').classList.add('hidden');$('#title').innerHTML='<div class="om">ॐ</div><div class="t1">ПУТЬ ЙОГА</div><div class="t2">прототип · RPG и визуальная новелла</div>';$('#title').classList.remove('hidden');
     panel(scrollHTML('ku')+(S.intro?'<button class="btn main" data-a="go">Продолжить путь</button><button class="btn" data-a="new">Начать заново</button>':'<button class="btn main" data-a="go">Развернуть коврик</button>')+'<p class="note" style="margin-top:10px">Лучше всего играть с телефона. Игра попросит доступ к датчикам движения; без них практики работают от касаний.</p>'+(STANDALONE()||!/Mobi|iPhone|Android/.test(navigator.userAgent)?'':'<p class="note">Чтобы играть во весь экран, добавь игру на экран «Домой»: в Safari — «Поделиться» → «На экран Домой», в Chrome — меню ⋮ → «Добавить на гл. экран».</p>'),
-      {go:start,new:()=>{S=fresh();save();hud();start();}});},
+      {go:start,new:()=>{S=fresh();save();hud();go(sceneGenesis);}});},
   leave(){$('#title').classList.add('hidden');},
   zs(){return Math.min(H*0.0006,W*0.0015);},
   render(t){const z=this.zs();drawSprite('meditation',195,596,W/2,H*0.555,z,0,1,false,null,'breath');landscape(t,{stars:0.5,river:[0.6,0.64],grass:0.64,moon:[0.17,0.09,4]});},
   post(t){const z=this.zs();omPulse(W/2,H*0.555-(596-210)*z,z,t);}
 };
+/* ---------- сотворение: точка, ॐ, тишина, стихии, оболочки, врата ---------- */
+const TRAD={
+  hatha:{n:'Хатха',dv:'हठ',d:'путь тела и дыхания',long:'Тело — первый инструмент. Асана даёт устойчивость, дыхание ведёт прану, и ум затихает сам.',line:'Ты входишь вратами хатхи. Начнём с тела: сначала устойчивость, потом тишина.'},
+  raja:{n:'Раджа',dv:'राज',d:'путь сосредоточения',long:'Восемь ступеней Патанджали: от ямы и ниямы через дыхание и собранность к самадхи.',line:'Ты входишь вратами раджа-йоги. Восемь ступеней — и каждая держит следующую.'},
+  bhakti:{n:'Бхакти',dv:'भक्ति',d:'путь преданности',long:'Всё, что делаешь, становится подношением. Сердце ведёт, а усилие превращается в любовь.',line:'Ты входишь вратами бхакти. Пусть каждое действие здесь будет подношением.'},
+  jnana:{n:'Джняна',dv:'ज्ञान',d:'путь знания',long:'Различение настоящего и преходящего. Вопрос «кто я?» важнее любого готового ответа.',line:'Ты входишь вратами джняны. Не верь на слово — смотри и различай.'},
+  karma:{n:'Карма',dv:'कर्म',d:'путь действия',long:'Действие без привязанности к плодам. Делай то, что должно, и отпускай результат.',line:'Ты входишь вратами карма-йоги. Делай дело, а плоды оставь.'}};
+const TRK=['hatha','raja','bhakti','jnana','karma'];
+function TRADLINES(){const k=TRAD[S.trad]?S.trad:null;if(!k)return [];
+  return [{who:'',text:'Воплощение свершилось. У тела появился вес, у дыхания — ритм.'},
+    {who:'Наставница',text:TRAD[k].line},
+    {who:'Наставница',text:'Гита говорит: начатое в йоге не пропадает. Ты не начинаешь с нуля — ты продолжаешь.'}];}
+let OMM=null;
+function omMask(){const key=W+'x'+H+'x'+COLS;if(OMM&&OMM.key===key)return OMM;
+  const c=document.createElement('canvas');c.width=Math.max(1,W|0);c.height=Math.max(1,H|0);const g=c.getContext('2d'),fs=Math.min(W*0.8,H*0.4),ox=W/2,oy=H*0.52;
+  g.font=fs+"px 'Tiro Devanagari Sanskrit', serif";g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff';g.fillText('ॐ',ox,oy);
+  const d=g.getImageData(0,0,c.width,c.height).data,cells=[];let dm=1;
+  for(let r=0;r<ROWS;r++)for(let cc=0;cc<COLS;cc++){const x=Math.min(c.width-1,((cc+0.5)*CW)|0),y=Math.min(c.height-1,((r+0.5)*CH)|0),a=d[(y*c.width+x)*4+3];
+    if(a>90){const ds=Math.hypot(x-ox,y-oy);if(ds>dm)dm=ds;cells.push(cc,r,ds,a/255);}}
+  const m={key,cells,dm};if(cells.length>80)OMM=m;return m;}
+let OMS=null;
+function omSound(k,on){if(!AC||muted)return;try{const n=AC.currentTime;
+  if(on){if(OMS)omSound(0,false);const o=AC.createOscillator(),o2=AC.createOscillator(),f=AC.createBiquadFilter(),g=AC.createGain();
+    o.type='sawtooth';o.frequency.value=110;o2.type='sine';o2.frequency.value=55;f.type='lowpass';f.frequency.value=[1100,620,300][k]||300;f.Q.value=[1,3,1][k]||1;
+    g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(0.085,n+1.2);o.connect(f);o2.connect(f);f.connect(g);g.connect(AC.destination);o.start();o2.start();OMS={o,o2,g};}
+  else if(OMS){const s=OMS;OMS=null;s.g.gain.cancelScheduledValues(n);s.g.gain.setTargetAtTime(0,n,0.5);setTimeout(()=>{try{s.o.stop();s.o2.stop();}catch(e){}},2600);}}catch(e){}}
+function gl(x,y,R,rgb,a){if(!(R>0.5)||a<=0)return;ctx.save();ctx.globalCompositeOperation='lighter';const g=ctx.createRadialGradient(x,y,0,x,y,R);
+  g.addColorStop(0,'rgba('+rgb+','+a+')');g.addColorStop(1,'rgba('+rgb+',0)');ctx.fillStyle=g;ctx.fillRect(x-R,y-R,2*R,2*R);ctx.restore();}
+const sceneGenesis=(()=>{
+  let ph='void',tt=0,k=0,holdT=0,holding=false,pr=0,still=0,sel=null,rings=[];
+  const NEED=FAST?0.5:3.2,STILL=FAST?1:4,ELT=FAST?0.6:2.6,DES=FAST?2.5:9;
+  const src=s=>'<div style="font-size:11px;opacity:.55;margin-top:10px;letter-spacing:.08em">'+s+'</div>';
+  const AUM=[['А','бодрствование · мир снаружи'],['У','сновидение · мир внутри'],['М','глубокий сон · всё едино']];
+  const ELN=['Из Атмана возникло пространство','Из пространства — воздух','Из воздуха — огонь','Из огня — вода','Из воды — земля','Из земли — травы, из трав — пища,<br>из пищи — человек'];
+  const KOSH=[['आनन्दमय','блаженство','185,110,235'],['विज्ञानमय','различение','110,150,240'],['मनोमय','ум','90,190,210'],['प्राणमय','дыхание','240,140,60'],['अन्नमय','тело','226,200,150']];
+  const C0=()=>[W/2,H*0.52];
+  const elPos=i=>{const u=[0.12,0.3,0.5,0.7,0.92][i],a=-Math.PI/2+u*Math.PI*2*1.55,R=(0.13+u*0.27)*Math.min(W,H*0.62),[cx,cy]=C0();return [cx+Math.cos(a)*R,cy+Math.sin(a)*R];};
+  const gatePos=i=>[W*[0.14,0.32,0.5,0.68,0.86][i],H*[0.6,0.5,0.45,0.5,0.6][i]];
+  function set(p){ph=p;tt=0;
+    if(p==='void'){k=0;pr=0;holdT=0;holding=false;sel=null;rings=[];center('<div class="mid">Тьма была укрыта тьмой.<br>Единое дышало без ветра.</div>'+src('Ригведа 10.129'));hint('Коснись и держи — это первый вдох');}
+    else if(p==='aum'){center('<div class="big">'+AUM[k][0]+'</div><div class="mid">'+AUM[k][1]+'</div>'+src('Мандукья-упанишада'));hint('Держи — звук растёт вместе со вдохом');}
+    else if(p==='silence'){still=0;center('<div class="mid">Четвёртое — без звука.<br>Тишина после ॐ.</div>'+src('Мандукья-упанишада'));hint('Убери палец и замри');}
+    else if(p==='bloom'){center();hint();bell&&bell();}
+    else if(p==='elements'){center('<div class="mid">'+ELN[0]+'</div>'+src('Тайттирия-упанишада 2.1'));hint();}
+    else if(p==='descent'){center('<div class="mid">Душа одевается в пять оболочек</div>'+src('Тайттирия-упанишада'));hint();}
+    else if(p==='born'){center('<div class="big">ВОПЛОЩЕНИЕ</div>');hint();tone(220,2.4,0.05);}
+    else if(p==='gates'){center('<div class="mid">Какими вратами войти?</div>');hint('Коснись врат. Выбор задаёт наставление и не закрывает другие пути.');}}
+  function enterWorld(key){S.trad=key;save();hidePanel();audioInit();musicStart();askMotion();gain('ku');
+    setTimeout(()=>{if(!sensorsLive())toast('Датчики движения недоступны — практики работают от касаний');},1800);go(sceneRiver);}
+  return {name:'genesis',
+    enter(){$('#hud').classList.add('hidden');$('#title').classList.add('hidden');try{document.fonts.load("40px 'Tiro Devanagari Sanskrit'",'ॐ').then(()=>{OMM=null;});}catch(e){}
+      prebake(['agni','jala'],Math.min(W,H)*0.001);prebake(['embryo'],Math.min(W,H)*0.0011);set('void');},
+    leave(){omSound(0,false);},
+    down(){if(ph==='void'){set('aum');}
+      if(ph==='aum'){holding=true;omSound(k,true);}},
+    up(){if(ph==='aum'&&holding){holding=false;omSound(k,false);
+        if(holdT>=NEED*0.85){k++;holdT=0;rings.push({t:0});if(k>=3){pr=1;set('silence');}else set('aum');}
+        else hint('Держи дольше — вдох длинный');}
+      else if(ph==='elements'||ph==='descent'||ph==='bloom')tt+=1.2;
+      else if(ph==='gates'){let best=-1,bd=1e9;for(let i=0;i<5;i++){const [x,y]=gatePos(i),d=Math.hypot(PT.x-x,PT.y-(y-H*0.05));if(d<bd){bd=d;best=i;}}
+        if(best>=0&&bd<Math.max(46,W*0.13)){sel=best;const key=TRK[best],T=TRAD[key];tick(520);
+          panel('<h2 style="margin:0 0 4px"><span style="font-family:\'Tiro Devanagari Sanskrit\',serif;color:var(--amber);margin-right:10px">'+T.dv+'</span>'+T.n+'</h2><p class="note" style="margin:0 0 10px">'+T.d+'</p><p class="p">'+T.long+'</p><button class="btn main" data-a="go">Войти этими вратами</button><button class="btn" data-a="x">Посмотреть другие</button>',
+            {go:()=>enterWorld(key),x:()=>{hidePanel();sel=null;}});}}},
+    update(dt){tt+=dt;for(const r of rings)r.t+=dt;rings=rings.filter(r=>r.t<5);
+      if(ph==='aum'){if(holding){holdT+=dt;if(holdT>=NEED)hint('Отпусти — выдох');if(holdT>=NEED*2.2){this.up();}}else holdT=Math.max(0,holdT-dt*1.5);
+        pr=(k+Math.min(1,holdT/NEED))/3;}
+      else if(ph==='silence'){const moving=PT.down||(sensorsLive()&&M.jolt>0.35);M.jolt*=0.9;still=moving?Math.max(0,still-dt*2):still+dt;
+        if(Math.random()<dt*0.5)rings.push({t:0});if(still>=STILL)set('bloom');}
+      else if(ph==='bloom'){if(tt>1.6)set('elements');}
+      else if(ph==='elements'){const i=Math.min(5,Math.floor(tt/ELT));if(i!==this._el){this._el=i;center('<div class="mid">'+ELN[i]+'</div>'+src('Тайттирия-упанишада 2.1'));if(i<5)tone([196,220,262,294,147][i],1.6,0.04);}
+        if(tt>ELT*6.2){this._el=-1;set('descent');}}
+      else if(ph==='descent'){if(tt>DES+1.2)set('born');}
+      else if(ph==='born'){if(tt>(FAST?0.8:2.6))set('gates');}},
+    render(t){
+      if(ph==='aum'||ph==='silence'||ph==='bloom'){const m=omMask(),cs=m.cells,fade=ph==='bloom'?clamp(1-tt/1.4,0,1):1,pu=0.5+0.5*Math.sin(t*2.1);
+        for(let i=0;i<cs.length;i+=4){const q=cs[i+2]/m.dm;if(q>pr*1.02)continue;const front=pr<1&&pr-q<0.07;
+          const b=front?7:Math.round(clamp((2.2+cs[i+3]*3+pu*1.2+(holding?1:0))*fade,0,7));if(b<1)continue;
+          putC(cs[i],cs[i+1],'षमरक'[(hash(cs[i],cs[i+1])*4)|0],front?PAL.amberHi[7]:PAL.amber[b]);}}
+      if(ph==='bloom'||ph==='elements'||ph==='descent'||ph==='born'||ph==='gates')eachCell((c,r)=>bgStars(c,r,t));},
+    post(t){const [cx,cy]=C0(),br=0.5+0.5*Math.sin(t*1.3);
+      ctx.save();ctx.lineWidth=1;
+      for(const r of rings){const R=20+r.t*Math.min(W,H)*0.16,a=0.4*(1-r.t/5);ctx.strokeStyle='rgba(246,200,124,'+a.toFixed(3)+')';ctx.beginPath();ctx.arc(cx,cy,R,0,Math.PI*2);ctx.stroke();}
+      ctx.restore();
+      if(ph==='void'){gl(cx,cy,90+40*br,'255,214,140',0.1+0.06*br);gl(cx,cy,26+8*br,'255,236,190',0.5);gl(cx,cy,6,'255,255,240',0.95);}
+      else if(ph==='aum'||ph==='silence'){const h=holding?Math.min(1,holdT/NEED):0;gl(cx,cy,Math.min(W,H)*(0.3+0.5*pr+0.08*h),'255,206,120',0.05+0.12*pr+0.06*h);gl(cx,cy,10+30*(1-pr),'255,240,200',0.6*(1-pr)+0.15);}
+      else if(ph==='bloom'){const u=clamp(tt/1.6,0,1);gl(cx,cy,Math.min(W,H)*(0.4+1.2*u),'255,226,170',0.5*(1-u));}
+      if(ph==='bloom'||ph==='elements'){const a=ph==='bloom'?clamp(tt/1.4,0,1):1;ctx.save();ctx.globalAlpha=a;ctx.font=(Math.min(W,H)*0.12)+"px 'Tiro Devanagari Sanskrit', serif";ctx.textAlign='center';ctx.textBaseline='middle';
+        ctx.shadowColor='rgba(243,207,138,.9)';ctx.shadowBlur=8+10*br;ctx.fillStyle='#f6dca0';ctx.fillText('ॐ',cx,cy);ctx.restore();gl(cx,cy,Math.min(W,H)*0.16,'255,214,140',0.12*a);}
+      if(ph==='elements'){const n=Math.min(5,Math.floor(tt/ELT)+1),m=Math.min(W,H);
+        ctx.save();ctx.strokeStyle='rgba(246,200,124,.22)';ctx.lineWidth=1;ctx.setLineDash([2,5]);ctx.beginPath();
+        const umax=Math.min(1,(tt/ELT+0.2)/5);for(let i=0;i<=120;i++){const u=i/120*umax,a=-Math.PI/2+u*Math.PI*2*1.55,R=(0.13+u*0.27)*Math.min(W,H*0.62),x=cx+Math.cos(a)*R,y=cy+Math.sin(a)*R;i?ctx.lineTo(x,y):ctx.moveTo(x,y);}
+        ctx.stroke();ctx.restore();
+        for(let i=0;i<n;i++){const [x,y]=elPos(i),ap=clamp(tt/ELT-i,0,1),s=m*0.001;
+          ctx.save();ctx.globalAlpha=ap;
+          if(i===0){ctx.strokeStyle='rgba(170,195,255,.85)';ctx.setLineDash([1.5,4]);ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(x,y,m*0.05,t*0.3,t*0.3+Math.PI*2);ctx.stroke();gl(x,y,m*0.08,'120,150,240',0.16*ap);}
+          else if(i===1){ctx.strokeStyle='rgba(190,215,255,.8)';ctx.lineWidth=1.1;for(let q=0;q<3;q++){ctx.beginPath();for(let j=0;j<=40;j++){const u=j/40,a=u*Math.PI*2.1+q*2.1+t*1.4,R=m*0.008+u*m*0.055;const px=x+Math.cos(a)*R,py=y+Math.sin(a)*R*0.75;j?ctx.lineTo(px,py):ctx.moveTo(px,py);}ctx.stroke();}}
+          ctx.restore();
+          if(i===2)drawSprite('agni',195,500,x,y,m*0.001,0,ap,false);
+          else if(i===3){drawSprite('jala',195,500,x,y-m*0.01,m*0.001,0,ap,false);ctx.save();ctx.strokeStyle='rgba(120,190,240,'+(0.5*ap)+')';for(let q=0;q<3;q++){const u=(t*0.4+q/3)%1;ctx.globalAlpha=ap*(1-u);ctx.beginPath();ctx.ellipse(x,y+m*0.04,m*(0.02+0.06*u),m*(0.006+0.018*u),0,0,Math.PI*2);ctx.stroke();}ctx.restore();}
+          else if(i===4)drawSprite('stone',195,560,x,y+m*0.01,m*0.0005,0,ap,false);
+          ctx.save();ctx.globalAlpha=ap*0.8;ctx.font=Math.max(10,m*0.03)+"px 'Tiro Devanagari Sanskrit', serif";ctx.textAlign='center';ctx.fillStyle='#e8b86a';ctx.fillText(['आकाश','वायु','अग्नि','आपः','पृथिवी'][i],x,y+m*0.1);ctx.restore();}}
+      if(ph==='descent'||ph==='born'){const u=ph==='born'?1:clamp(tt/DES,0,1),y0=H*0.25,y1=H*0.8,ly=lerp(y0,y1,u*u*(3-2*u)),lx=W/2+Math.sin(tt*1.1)*W*0.02*(1-u);
+        for(let i=0;i<5;i++){const by=H*(0.32+0.095*i),on=ly>by-4,rgb=KOSH[i][2];
+          ctx.save();ctx.strokeStyle='rgba('+rgb+','+(on?0.75:0.2)+')';ctx.lineWidth=on?1.6:1;ctx.shadowColor='rgba('+rgb+',.8)';ctx.shadowBlur=on?8:0;ctx.beginPath();
+          for(let x=0;x<=W;x+=6){const yy=by+Math.sin(x/38+i*1.7+t*0.6)*H*0.008;x?ctx.lineTo(x,yy):ctx.moveTo(x,yy);}ctx.stroke();ctx.shadowBlur=0;
+          ctx.globalAlpha=on?0.95:0.4;ctx.fillStyle='rgb('+rgb+')';ctx.textAlign='right';ctx.font="13px 'Tiro Devanagari Sanskrit', serif";ctx.fillText(KOSH[i][0],W-14,by-12);
+          ctx.textAlign='left';ctx.font='11px ui-monospace,Menlo,monospace';ctx.fillStyle='rgba(230,223,207,'+(on?0.8:0.35)+')';ctx.fillText(KOSH[i][1],14,by-12);ctx.restore();
+          if(on)gl(lx,by,W*0.3,rgb,0.07);}
+        ctx.save();ctx.strokeStyle='rgba(246,220,160,.35)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(W/2,y0);ctx.lineTo(lx,ly);ctx.stroke();ctx.restore();
+        const ea=clamp((u-0.82)/0.18,0,1);if(ea>0)drawSprite('embryo',196,505,W/2,H*0.86,Math.min(W,H)*0.0011,0,ea,false,null,'breath');
+        if(u<1){gl(lx,ly,34,'255,236,200',0.45);gl(lx,ly,7,'255,255,245',0.95);}else gl(W/2,H*0.86,Math.min(W,H)*(0.2+0.06*br),'255,214,150',0.16);}
+      if(ph==='gates'){const m=Math.min(W,H),gw=Math.min(W*0.078,36),gh=H*0.085;
+        for(let i=0;i<5;i++){const [x,y]=gatePos(i),T=TRAD[TRK[i]],hot=sel===i,pu=0.5+0.5*Math.sin(t*1.6+i);
+          const g=ctx.createLinearGradient(0,y,0,y-gh-gw);g.addColorStop(0,'rgba(246,200,124,'+(hot?0.5:0.1+0.08*pu)+')');g.addColorStop(1,'rgba(246,200,124,0)');
+          ctx.save();ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(x-gw,y);ctx.lineTo(x-gw,y-gh);ctx.arc(x,y-gh,gw,Math.PI,0);ctx.lineTo(x+gw,y);ctx.closePath();ctx.fill();
+          ctx.strokeStyle=hot?'#fff3d2':'rgba(179,168,143,.85)';ctx.lineWidth=hot?3:2.2;ctx.lineCap='round';ctx.shadowColor='rgba(246,200,124,.8)';ctx.shadowBlur=hot?12:3;
+          ctx.beginPath();ctx.moveTo(x-gw,y);ctx.lineTo(x-gw,y-gh);ctx.arc(x,y-gh,gw,Math.PI,0);ctx.lineTo(x+gw,y);ctx.stroke();ctx.shadowBlur=0;
+          ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=hot?'#fff3d2':'#f3cf8a';ctx.font=Math.max(15,m*0.05)+"px 'Tiro Devanagari Sanskrit', serif";ctx.fillText(T.dv,x,y-gh*0.55);
+          ctx.fillStyle='rgba(230,223,207,.8)';ctx.font='11px ui-monospace,Menlo,monospace';ctx.fillText(T.n.toLowerCase(),x,y+16);ctx.restore();}
+        const sx=W/2,sy=H*0.8;gl(sx,sy,40+10*br,'255,236,200',0.4);gl(sx,sy,7,'255,255,245',0.95);
+        ctx.save();ctx.strokeStyle='rgba(246,220,160,.16)';ctx.setLineDash([2,6]);for(let i=0;i<5;i++){const [x,y]=gatePos(i);ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(x,y+4);ctx.stroke();}ctx.restore();}
+    }};
+})();
 const sceneRiver={name:'river',
-  enter(){$('#hud').classList.add('hidden');vn(PROLOGUE(),()=>{S.intro=true;save();go(sceneMap);});},
+  enter(){$('#hud').classList.add('hidden');vn(TRADLINES().concat(PROLOGUE()),()=>{S.intro=true;save();go(sceneMap);});},
   up(){if(vnAdv)vnAdv();},
   zs(){return Math.min(H*0.0008,W*0.0018);},
   render(t){const z=this.zs();drawSprite('meditation',195,596,W/2,H*0.55,z,0,1,false,null,'breath');landscape(t,{stars:0.36,river:[0.57,0.62],grass:0.62,moon:[0.17,0.09,3]});},
@@ -1814,10 +1949,10 @@ function makeHouse(k){
 /* ---------- запуск ---------- */
 window.addEventListener('resize',resize);
 resize();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(resize);
-checkDay();hud();go(sceneTitle);requestAnimationFrame(loop);
+checkDay();hud();go(S.intro?sceneTitle:sceneGenesis);requestAnimationFrame(loop);
 try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}
 window.SPRB=SPRB;window.SPRC=SPRC;window.getSprite=getSprite;
-window.__game={go,sceneMap,CHY,CHR,chSym,chGlow,makeSnake,makeChakra,makePond,makeTide,makeTree,ILL,drawSprite,get S(){return S;},get houses(){return HOUSES;},lab:{LABX,RDW,RIM,mandala,drawFig,mkFig,putC,putB,mark,PAL,landscape,px2c,py2r,get W(){return W;},get H(){return H;},get CW(){return CW;},get CH(){return CH;},get COLS(){return COLS;},get ROWS(){return ROWS;},get ctx(){return ctx;},FIG_SEAT,FIG_TREE,FIG_GATE,FIG_HOUSE,ICON,NODES,RD,RS,hash,lerp,clamp,bgStars,eachCell},show(fn){go({name:'lab',render:fn,post:fn.post});},go,get S(){return S;},get scene(){return scene;},scenes:{sceneMap,sceneTitle,sceneVillage},makeTree,makeTide,makePond,makeSnake,makeChakra,makeHouse};
+window.__game={go,sceneGenesis,sceneMap,CHY,CHR,chSym,chGlow,makeSnake,makeChakra,makePond,makeTide,makeTree,ILL,drawSprite,get S(){return S;},get houses(){return HOUSES;},lab:{LABX,RDW,RIM,mandala,drawFig,mkFig,putC,putB,mark,PAL,landscape,px2c,py2r,get W(){return W;},get H(){return H;},get CW(){return CW;},get CH(){return CH;},get COLS(){return COLS;},get ROWS(){return ROWS;},get ctx(){return ctx;},FIG_SEAT,FIG_TREE,FIG_GATE,FIG_HOUSE,ICON,NODES,RD,RS,hash,lerp,clamp,bgStars,eachCell},show(fn){go({name:'lab',render:fn,post:fn.post});},go,get S(){return S;},get scene(){return scene;},scenes:{sceneMap,sceneTitle,sceneVillage},makeTree,makeTide,makePond,makeSnake,makeChakra,makeHouse};
 })();
 </script>
 </body>
