@@ -1070,7 +1070,7 @@ const holding=()=>PT.down||KEYD;
 
 /* ---------- сцены ---------- */
 let scene=null;
-function go(s){if(scene&&scene.leave)scene.leave();hidePanel();center();hint();info();scene=s;if(s.enter)s.enter();$('#btnBack').classList.toggle('hidden',!s.back);}
+function go(s){if(S.trad&&PATHS[S.trad]){if(s===sceneMap||s===sceneVillage)s=scenePath;else if(s.name==='house'&&s.k!==PCURH)s=scenePath;}if(scene&&scene.leave)scene.leave();hidePanel();center();hint();info();scene=s;if(s.enter)s.enter();$('#btnBack').classList.toggle('hidden',!s.back);}
 let last=performance.now(),TT=0,SKIP=2,RAVG=8;
 function loop(now){
   const dt=Math.min(0.05,(now-last)/1000);last=now;TT+=dt;FRAME++;
@@ -1080,11 +1080,11 @@ function loop(now){
   requestAnimationFrame(loop);
 }
 function result(o){
-  bell();vib([30,50,30]);
+  pathMark();bell();vib([30,50,30]);
   const bars=(o.bars||[]).map(([l,v])=>'<div>'+l+'</div><div class="bar">'+bar(v*100)+' '+Math.round(v*100)+'</div>').join('');
   const sc=(o.scrolls||[]).filter(id=>gain(id));
   save();hud();
-  panel('<div class="sub">'+o.title+'</div>'+(bars?'<div class="q">'+bars+'</div>':'')+(o.extra||'')+'<div class="who">Наставница</div><p class="p">'+o.msg+'</p>'+(sc.length?'<div class="sub" style="margin-top:14px">'+(sc.length>1?'Новые свитки':'Новый свиток')+'</div>'+sc.map(scrollHTML).join(''):'')+'<div class="row"><button class="btn" data-a="again">'+(o.againLabel||'Ещё раз')+'</button><button class="btn main" data-a="map">На карту</button></div>',
+  panel('<div class="sub">'+o.title+'</div>'+(bars?'<div class="q">'+bars+'</div>':'')+(o.extra||'')+'<div class="who">Наставница</div><p class="p">'+o.msg+'</p>'+(sc.length?'<div class="sub" style="margin-top:14px">'+(sc.length>1?'Новые свитки':'Новый свиток')+'</div>'+sc.map(scrollHTML).join(''):'')+'<div class="row"><button class="btn" data-a="again">'+(o.againLabel||'Ещё раз')+'</button><button class="btn main" data-a="map">К пути</button></div>',
     {again:()=>go(o.again()),map:()=>go(sceneMap)});
 }
 
@@ -1128,7 +1128,7 @@ function PROLOGUE(){return [
 ];}
 
 /* --- титул --- */
-function start(){audioInit();musicStart();askMotion();gain('ku');setTimeout(()=>{if(!sensorsLive())toast('Датчики движения недоступны — практики работают от касаний');},1800);go(S.intro?sceneMap:sceneRiver);}
+function start(){audioInit();musicStart();askMotion();gain('ku');setTimeout(()=>{if(!sensorsLive())toast('Датчики движения недоступны — практики работают от касаний');},1800);go(S.trad&&PATHS[S.trad]?scenePath:sceneGenesis);}
 /* лотос под сидящей фигурой и редкое кольцо ॐ вокруг (вариант F6) */
 const LOTUS0=["(  (  (  (  (  ॐ  )  )  )  )  )"," '-._'-._'-._'-'_.-'_.-'_.-'  "];
 const LOTUS=['.-( ( ( ॐ ) ) )-.',"  '-.._____..-'  "];
@@ -1194,7 +1194,7 @@ const sceneGenesis=(()=>{
     setTimeout(()=>{if(!sensorsLive())toast('Датчики движения недоступны — практики работают от касаний');},1800);go(sceneRiver);}
   return {name:'genesis',
     enter(){$('#hud').classList.add('hidden');$('#title').classList.add('hidden');try{document.fonts.load("40px 'Tiro Devanagari Sanskrit'",'ॐ').then(()=>{OMM=null;});}catch(e){}
-      prebake(['agni','jala'],Math.min(W,H)*0.001);prebake(['embryo'],Math.min(W,H)*0.0011);set('void');},
+      prebake(['agni','jala'],Math.min(W,H)*0.001);prebake(['embryo'],Math.min(W,H)*0.0011);set(this.gatesOnly?'gates':'void');this.gatesOnly=false;},
     leave(){omSound(0,false);},
     down(){if(ph==='void'){set('aum');}
       if(ph==='aum'){holding=true;omSound(k,true);}},
@@ -1267,7 +1267,7 @@ const sceneGenesis=(()=>{
     }};
 })();
 const sceneRiver={name:'river',
-  enter(){$('#hud').classList.add('hidden');vn(TRADLINES().concat(PROLOGUE()),()=>{S.intro=true;save();go(sceneMap);});},
+  enter(){$('#hud').classList.add('hidden');vn(TRADLINES(),()=>{S.intro=true;save();go(scenePath);});},
   up(){if(vnAdv)vnAdv();},
   zs(){return Math.min(H*0.0008,W*0.0018);},
   render(t){const z=this.zs();drawSprite('meditation',195,596,W/2,H*0.55,z,0,1,false,null,'breath');landscape(t,{stars:0.36,river:[0.57,0.62],grass:0.62,moon:[0.17,0.09,3]});},
@@ -1320,6 +1320,87 @@ function openNode(n){
   const I=DESC[n.id]();
   panel('<button class="close" data-a="x">×</button><div class="sub">'+n.name+' · '+n.kind+'</div><div class="h">'+I.h+'</div>'+I.body+'<button class="btn main" data-a="go">'+(I.go||'Начать')+'</button>',Object.assign({x:hidePanel,go:()=>go(I.scene())},I.handlers||{}));
 }
+/* ---------- пять путей: у каждой традиции своё прохождение ---------- */
+const PATHS={
+  hatha:{src:'Хатха-йога-прадипика: асана, пранаяма, мудра, самадхи',st:[
+    {t:'Асана',s:'устойчивость тела',spr:'treepose',lv:'tree'},
+    {t:'Пранаяма',s:'дыхание ведёт прану',spr:'stone',lv:'breath'},
+    {t:'Тапас',s:'жар практики',spr:'forge#1#1',h:7},
+    {t:'Змей',s:'сила у основания',spr:'snake#1',lv:'snake'},
+    {t:'Семь центров',s:'восхождение',spr:'meditation',lv:'temple'}]},
+  raja:{src:'Йога-сутры Патанджали: восемь ступеней',st:[
+    {t:'Яма',s:'ахимса · не вредить',spr:'woman',h:0},
+    {t:'Нияма',s:'шауча · чистота',spr:'lota#1',h:5},
+    {t:'Асана',s:'устойчиво и легко',spr:'treepose',lv:'tree'},
+    {t:'Пранаяма',s:'ровное дыхание',spr:'stone',lv:'breath'},
+    {t:'Дхьяна',s:'тишина ума',spr:'lotus#0.5',lv:'pond'}]},
+  bhakti:{src:'Бхагавата-пурана 7.5.23: девять видов бхакти',st:[
+    {t:'Шравана',s:'слушание',spr:'books',h:8},
+    {t:'Арчана',s:'огонь подношения',spr:'diya#1',h:3},
+    {t:'Севана',s:'служение',spr:'lota#1',h:5},
+    {t:'Вандана',s:'поклон',spr:'snake#1',lv:'snake'},
+    {t:'Атма-ниведана',s:'отдать себя',spr:'boat',h:9}]},
+  jnana:{src:'Брихадараньяка-упанишада 2.4.5: слушать, обдумывать, созерцать',st:[
+    {t:'Шравана',s:'услышать',spr:'books',h:8},
+    {t:'Манана',s:'обдумать · правда',spr:'basket',h:1},
+    {t:'Вивека',s:'различить своё и лишнее',spr:'elder',h:4},
+    {t:'Нидидхьясана',s:'созерцать',spr:'lotus#0.5',lv:'pond'},
+    {t:'Свидетель',s:'кто наблюдает?',spr:'meditation',lv:'temple'}]},
+  karma:{src:'Бхагавад-гита 2.47–48: действие без привязанности к плодам',st:[
+    {t:'Своё дело',s:'труд ткача',spr:'loom#0.55',h:6},
+    {t:'Усилие',s:'труд кузнеца',spr:'forge#1#1',h:7},
+    {t:'Плоды',s:'не брать чужого',spr:'fruit',h:2},
+    {t:'Саматва',s:'ровность в успехе и неудаче',spr:'treepose',lv:'tree'},
+    {t:'Подношение',s:'отдать плоды',spr:'boat',h:9}]}};
+let PRUN=null,PCURH=null;
+function pathMark(){if(S.trad&&PRUN!=null){S.pd=S.pd||{};const a=S.pd[S.trad]=S.pd[S.trad]||[];a[PRUN]=true;save();}}
+const pathDone=()=>{const d=(S.pd&&S.pd[S.trad])||[];return [0,1,2,3,4].filter(i=>d[i]).length;};
+const scenePath={name:'path',
+  pos(i){return [W*(0.5+(i%2?0.2:-0.2)),H*(0.87-0.135*i)];},
+  enter(){$('#hud').classList.remove('hidden');$('#title').classList.add('hidden');S.pd=S.pd||{};PRUN=null;PCURH=null;
+    if(!PATHS[S.trad]){go(sceneGenesis);return;}
+    const n=pathDone();center();hint(n>=5?'Путь пройден. Коснись ॐ наверху.':'Коснись светящейся ступени');
+    prebake(PATHS[S.trad].st.map(s=>s.spr),0.2);},
+  open(i){const P=PATHS[S.trad],st=P.st[i],n=pathDone(),d=(S.pd[S.trad]||[]);
+    if(i>n&&!d[i]){toast('Сначала предыдущая ступень');return;}
+    const I=st.lv?DESC[st.lv]():null,Hh=st.h!=null?HOUSES[st.h]:null;
+    const body=I?I.body:'<p class="p">'+Hh.intro[0]+'</p>';
+    panel('<button class="close" data-a="x">×</button><div class="sub">Ступень '+(i+1)+' из 5 · '+TRAD[S.trad].n+'</div><div class="h">'+st.t+' — '+st.s+'</div>'+body+'<p class="note">'+P.src+'</p><button class="btn main" data-a="go">'+(d[i]?'Пройти ещё раз':'Начать')+'</button>',
+      {x:hidePanel,go:()=>{hidePanel();PRUN=i;PCURH=st.h!=null?st.h:null;go(st.h!=null?makeHouse(st.h):I.scene());}});},
+  finale(){bell();panel('<div class="sub">'+TRAD[S.trad].n+' · путь пройден</div><div class="h">Круг замкнулся</div><p class="p">Пять ступеней привели туда, откуда всё началось: к ॐ и к тишине после него.</p><p class="p">Остальные врата открыты. Каждый путь идёт к той же точке своей дорогой.</p><div class="row"><button class="btn" data-a="x">Остаться здесь</button><button class="btn main" data-a="g">К другим вратам</button></div>',
+    {x:hidePanel,g:()=>{hidePanel();sceneGenesis.gatesOnly=true;go(sceneGenesis);}});},
+  up(e){const n=pathDone();
+    if(n>=5&&Math.hypot(PT.x-W/2,PT.y-H*0.2)<Math.max(50,W*0.14)){this.finale();return;}
+    let best=-1,bd=1e9;for(let i=0;i<5;i++){const [x,y]=this.pos(i),dd=Math.hypot(PT.x-x,PT.y-y);if(dd<bd){bd=dd;best=i;}}
+    if(best>=0&&bd<Math.max(54,W*0.16))this.open(best);},
+  render(t){eachCell((c,r)=>bgStars(c,r,t));},
+  post(t){const P=PATHS[S.trad];if(!P)return;const n=pathDone(),d=(S.pd[S.trad]||[]),m=Math.min(W,H),br=0.5+0.5*Math.sin(t*1.6);
+    // заголовок
+    ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#e8b86a';ctx.font="16px 'Tiro Devanagari Sanskrit', serif";
+    const ttl=TRAD[S.trad].n.toUpperCase()+' · '+n+' из 5';ctx.font='13px ui-monospace,Menlo,monospace';const tw=ctx.measureText(ttl).width;ctx.fillText(ttl,W/2+12,H*0.105);
+    ctx.textAlign='right';ctx.font="17px 'Tiro Devanagari Sanskrit', serif";ctx.fillText(TRAD[S.trad].dv,W/2+12-tw/2-8,H*0.105);ctx.restore();
+    // тропа
+    ctx.save();ctx.setLineDash([2,6]);ctx.lineWidth=1.2;
+    for(let i=0;i<5;i++){const [x0,y0]=this.pos(i),[x1,y1]=i<4?this.pos(i+1):[W/2,H*0.2];const lit=d[i];
+      ctx.strokeStyle=lit?'rgba(246,200,124,.6)':'rgba(179,168,143,.2)';ctx.beginPath();ctx.moveTo(x0,y0);ctx.quadraticCurveTo(x0,(y0+y1)/2,x1,y1);ctx.stroke();}
+    ctx.restore();
+    // ॐ наверху
+    const oa=0.25+0.75*n/5;gl(W/2,H*0.2,m*(0.1+0.1*n/5+0.02*br),'255,214,140',0.08+0.2*n/5);
+    ctx.save();ctx.globalAlpha=oa;ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=(m*0.1)+"px 'Tiro Devanagari Sanskrit', serif";ctx.fillStyle='#f6dca0';
+    ctx.shadowColor='rgba(243,207,138,.9)';ctx.shadowBlur=n>=5?10+10*br:4;ctx.fillText('ॐ',W/2,H*0.2);ctx.restore();
+    // ступени
+    for(let i=0;i<5;i++){const st=P.st[i],[x,y]=this.pos(i),dn=!!d[i],cur=i===n,lock=i>n&&!dn;
+      const sp=getSprite(st.spr,0.2),bb=sp.bb,bw=Math.max(1,bb[2]-bb[0]),bh=Math.max(1,bb[3]-bb[1]),T=m*0.19,zs=T/Math.max(bw,bh);
+      if(cur)gl(x,y,T*(0.9+0.15*br),'255,214,140',0.16+0.08*br);
+      drawSprite(st.spr,(bb[0]+bb[2])/2,(bb[1]+bb[3])/2,x,y,zs,0,lock?0.28:1,false);
+      const left=i%2===1,tx=left?x-T*0.62:x+T*0.62;
+      ctx.save();ctx.textAlign=left?'right':'left';ctx.textBaseline='middle';ctx.globalAlpha=lock?0.4:1;
+      ctx.font='13px ui-monospace,Menlo,monospace';ctx.fillStyle=dn?'#8fbf7f':cur?'#fff3d2':'#e8b86a';ctx.fillText((dn?'✓ ':'')+(i+1)+'. '+st.t,tx,y-8);
+      ctx.font='11px ui-monospace,Menlo,monospace';ctx.fillStyle='rgba(230,223,207,.7)';ctx.fillText(st.s,tx,y+9);ctx.restore();}
+    // свет души у текущей ступени
+    if(n<5){const [x,y]=this.pos(n);gl(x,y+m*0.12,16+4*br,'255,236,200',0.5);gl(x,y+m*0.12,4,'255,255,245',0.95);}
+  }};
+
 function stageUp(){
   S.stage=1;save();hud();const isNew=gain('ys2_29');bell();
   panel('<div class="sub">Новая ступень</div><div class="h">Ученик · шишья</div><div class="who">Наставница</div><p class="p">Первая земля пройдена: тело, дыхание, тишина, встреча и семь центров. Дальше — Лес зверей, там ждут черепаха, пчела и лев.</p>'+(isNew?scrollHTML('ys2_29'):'')+'<p class="note">В прототипе путь пока заканчивается здесь. С живым учителем он продолжается: <a href="https://t.me/ikaruneshwari" target="_blank" rel="noopener">t.me/ikaruneshwari</a></p><div class="row"><button class="btn" data-a="lib">Свитки</button><button class="btn main" data-a="x">Остаться на карте</button></div>',{x:hidePanel,lib:library});
@@ -1489,7 +1570,7 @@ function makeSnake(){
         if(B.done){center();if(B.score()>=0.55){st='demo';tt=0;hint('Змей опускается и показывает, как поднимается сам: грудь вперёд и вверх, плечи от ушей.');
             const zc=Math.min(W*0.82,H*0.6)*FIGK/327;prebake(['cobra#0','cobra#0.25','cobra#0.5','cobra#0.75','cobra#1'],zc);
             setTimeout(()=>prebake(['cobra#0.125','cobra#0.375','cobra#0.625','cobra#0.875'],zc),60);}
-          else{st='fail';hint();panel('<div class="who">Наставница</div><p class="p">Змей ещё насторожен. Попробуй мягче: пусть выдох будет длиннее вдоха.</p><div class="row"><button class="btn" data-a="map">На карту</button><button class="btn main" data-a="again">Ещё раз</button></div>',{map:()=>go(sceneMap),again:()=>go(makeSnake())});}}
+          else{st='fail';hint();panel('<div class="who">Наставница</div><p class="p">Змей ещё насторожен. Попробуй мягче: пусть выдох будет длиннее вдоха.</p><div class="row"><button class="btn" data-a="map">К пути</button><button class="btn main" data-a="again">Ещё раз</button></div>',{map:()=>go(sceneMap),again:()=>go(makeSnake())});}}
         return;}
       if(st==='demo'){low=clamp(tt/1.5,0,1);agi=Math.max(0,agi-dt);if(live){g0.x+=M.gs.x;g0.y+=M.gs.y;g0.z+=M.gs.z;n0++;}
         if(tt>4.5){if(n0){g0.x/=n0;g0.y/=n0;g0.z/=n0;}st='pose';tt=0;hint(live?'Медленно наклоняй телефон к себе — фигура поднимает грудь. Держи её в янтарной полосе 5 секунд.':'Веди пальцем вверх — фигура поднимает грудь. Держи её в янтарной полосе 5 секунд.');}return;}
@@ -1925,17 +2006,17 @@ function makeHouse(k){
   const Hh=HOUSES[k],grp=GROUPS[k<5?0:1],lastInGroup=k%5===4;let st='vn',mech=null,failed=false;
   const lines=()=>{const L=[];Hh.intro.forEach((t,i)=>L.push({who:Hh.n+' — '+Hh.ru,tag:grp.n+' · '+(k%5+1)+' из 5',text:t,fn:()=>{ISTG.s=i;}}));
     L.push({who:'',text:Hh.q,fn:()=>{ISTG.s='q';},choice:Hh.opts.slice().sort(()=>Math.random()-0.5).map(o=>o.ok?{t:o.t,ok:true,reply:o.reply,rwho:o.rwho,cut:true}:{t:o.t,reply:o.reply,cut:true}),pick:c=>{failed=!c.ok;ISTG.s=c.ok?'ok':'bad';}});return L;};
-  const finish=()=>{st='done';center();hint();S.houses[Hh.id]=true;addQ('shraddha',4);addQ(k<5?'sukha':'dharana',3);S.sec+=20;
+  const finish=()=>{st='done';center();hint();pathMark();S.houses[Hh.id]=true;addQ('shraddha',4);addQ(k<5?'sukha':'dharana',3);S.sec+=20;
     const extra=Hh.after&&S.img?'<p class="note">Выбранный образ: '+Hh.after.opts.find(o=>o.v===S.img).t.toLowerCase()+'.</p>':'';
     const sc=gain(Hh.scroll);save();hud();bell();vib([30,50,30]);
     if(lastInGroup){const g2=gain(grp.scroll);panel('<div class="sub">'+grp.n+' · пройдена</div><div class="who">Наставница</div><p class="p">'+Hh.end+'</p><p class="p">'+grp.sum+'</p>'+extra+(sc?'<div class="sub" style="margin-top:14px">Новый свиток</div>'+scrollHTML(Hh.scroll):'')+(g2?scrollHTML(grp.scroll):'')+'<button class="btn main" data-a="v">'+(housesDone()>=10?'На карту':'В деревню')+'</button>',{v:()=>go(housesDone()>=10?sceneMap:sceneVillage)});}
-    else panel('<div class="sub">'+Hh.n+' · пройдено</div><div class="who">Наставница</div><p class="p">'+Hh.end+'</p>'+extra+(sc?'<div class="sub" style="margin-top:14px">Новый свиток</div>'+scrollHTML(Hh.scroll):'')+'<div class="row"><button class="btn" data-a="v">В деревню</button><button class="btn main" data-a="n">Следующий дом</button></div>',{v:()=>go(sceneVillage),n:()=>go(makeHouse(k+1))});};
+    else panel('<div class="sub">'+Hh.n+' · пройдено</div><div class="who">Наставница</div><p class="p">'+Hh.end+'</p>'+extra+(sc?'<div class="sub" style="margin-top:14px">Новый свиток</div>'+scrollHTML(Hh.scroll):'')+'<div class="row"><button class="btn" data-a="v">К пути</button><button class="btn main" data-a="n">Дальше по пути</button></div>',{v:()=>go(sceneVillage),n:()=>go(makeHouse(k+1))});};
   const afterChoice=()=>{if(!Hh.after){finish();return;}st='vn';vn([{who:'',text:Hh.after.q,choice:Hh.after.opts.map(o=>({t:o.t,v:o.v})),pick:c=>{S.img=c.v;save();}}],finish);};
   const startMech=()=>{if(!Hh.mech){afterChoice();return;}st='mech';mech=Hh.mech();hint(Hh.task);if(mech.enter)mech.enter();};
   const onVnDone=()=>{if(failed){const used=FAILSEEN[Hh.id]||(FAILSEEN[Hh.id]=[]);let pool=Hh.fail.map((_,i)=>i).filter(i=>!used.includes(i));if(!pool.length){used.length=0;pool=Hh.fail.map((_,i)=>i);}const fi=pool[(Math.random()*pool.length)|0];used.push(fi);const first=!S.scrolls.includes('ys2_33');
     panel('<div class="who">Наставница</div><p class="p">'+Hh.fail[fi]+'</p>'+(first?'<p class="note">Когда мешают неблагие мысли, взращивай противоположное.</p>'+scrollHTML('ys2_33'):'')+'<button class="btn main" data-a="r">Заново</button>',{r:()=>{gain('ys2_33');go(makeHouse(k));}});return;}startMech();};
   let t0=null;const G=segG(Hh.deva).filter(c=>c.trim());
-  return {name:'house',back:()=>sceneVillage,get mech(){return mech;},
+  return {name:'house',k,back:()=>sceneVillage,get mech(){return mech;},
     enter(){$('#hud').classList.remove('hidden');vn(lines(),onVnDone);},
     down(e){if(st==='mech'&&mech&&mech.down)mech.down(e);},
     move(e){if(st==='mech'&&mech&&mech.move)mech.move(e);},
@@ -1949,10 +2030,10 @@ function makeHouse(k){
 /* ---------- запуск ---------- */
 window.addEventListener('resize',resize);
 resize();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(resize);
-checkDay();hud();go(S.intro?sceneTitle:sceneGenesis);requestAnimationFrame(loop);
+checkDay();hud();go(S.intro&&S.trad?sceneTitle:sceneGenesis);requestAnimationFrame(loop);
 try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}
 window.SPRB=SPRB;window.SPRC=SPRC;window.getSprite=getSprite;
-window.__game={go,sceneGenesis,sceneMap,CHY,CHR,chSym,chGlow,makeSnake,makeChakra,makePond,makeTide,makeTree,ILL,drawSprite,get S(){return S;},get houses(){return HOUSES;},lab:{LABX,RDW,RIM,mandala,drawFig,mkFig,putC,putB,mark,PAL,landscape,px2c,py2r,get W(){return W;},get H(){return H;},get CW(){return CW;},get CH(){return CH;},get COLS(){return COLS;},get ROWS(){return ROWS;},get ctx(){return ctx;},FIG_SEAT,FIG_TREE,FIG_GATE,FIG_HOUSE,ICON,NODES,RD,RS,hash,lerp,clamp,bgStars,eachCell},show(fn){go({name:'lab',render:fn,post:fn.post});},go,get S(){return S;},get scene(){return scene;},scenes:{sceneMap,sceneTitle,sceneVillage},makeTree,makeTide,makePond,makeSnake,makeChakra,makeHouse};
+window.__game={go,sceneGenesis,scenePath,PATHS,sceneMap,CHY,CHR,chSym,chGlow,makeSnake,makeChakra,makePond,makeTide,makeTree,ILL,drawSprite,get S(){return S;},get houses(){return HOUSES;},lab:{LABX,RDW,RIM,mandala,drawFig,mkFig,putC,putB,mark,PAL,landscape,px2c,py2r,get W(){return W;},get H(){return H;},get CW(){return CW;},get CH(){return CH;},get COLS(){return COLS;},get ROWS(){return ROWS;},get ctx(){return ctx;},FIG_SEAT,FIG_TREE,FIG_GATE,FIG_HOUSE,ICON,NODES,RD,RS,hash,lerp,clamp,bgStars,eachCell},show(fn){go({name:'lab',render:fn,post:fn.post});},go,get S(){return S;},get scene(){return scene;},scenes:{sceneMap,sceneTitle,sceneVillage},makeTree,makeTide,makePond,makeSnake,makeChakra,makeHouse};
 })();
 </script>
 </body>
