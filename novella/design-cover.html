@@ -57,8 +57,44 @@ html[data-design="5"] .game-start p{letter-spacing:.025em;margin-bottom:12px}
 html[data-design="5"] .game-start button{background:transparent;border:0;border-bottom:1px solid #8e7653;padding:9px 5px}
 @media(min-width:700px){html[data-design="3"] .game-title{top:7%;left:5%;right:auto;text-align:left}html[data-design="3"] .game-start{left:5%;transform:none;text-align:left;bottom:8%}}
 @media(max-height:500px){.game-title{top:3%!important;font-size:23px!important}.game-start{bottom:2%!important}.game-start p{margin-bottom:4px}html[data-design="5"] .game-title{top:auto!important;bottom:23%!important}}
+
+html[data-design="6"] .game-title{top:9%;font:400 clamp(29px,7vw,54px)/1.1 'Palatino Linotype',Palatino,Georgia,serif;letter-spacing:.065em;color:#e3cda5}
+html[data-design="6"] .game-start p{font-family:Georgia,serif;font-style:italic;letter-spacing:.02em}
+html[data-design="6"] .game-start button{border:1px solid #5b4b36;background:#18120d}
+html[data-design="7"] .game-title{top:7%;font:300 clamp(21px,5vw,36px)/1.2 system-ui,sans-serif;letter-spacing:.35em;color:#d4d8dd}
+html[data-design="7"] .game-start p{color:#b4bdc6;letter-spacing:.11em}
+html[data-design="7"] .game-start button{border:1px solid #69737f;background:transparent;color:#d4d8dd}
+html[data-design="8"] .game-title{top:5%;left:5%;right:auto;text-align:left;font:400 clamp(22px,6vw,42px)/1.2 'Courier New',monospace;letter-spacing:.06em}
+html[data-design="8"] .cover-kicker{display:block;font:10px/1.5 system-ui,sans-serif;letter-spacing:.2em;color:#a38b64;margin-top:8px}
+html[data-design="8"] .game-start button{border:0;border-bottom:1px solid #aa8d60;background:transparent}
+html[data-design="9"] .game-title{top:7%;font:400 clamp(34px,10vw,76px)/1 Georgia,serif;letter-spacing:-.02em;color:#d9b67f}
+html[data-design="9"] .cover-mark{display:block;margin:10px auto 0;font:400 18px Devanagari,serif;color:#ae9265}
+html[data-design="9"] .game-start button{border:0;background:#b99a66;color:#15100a}
+html[data-design="10"] .game-title{top:auto;bottom:22%;font:300 clamp(24px,6.2vw,45px)/1.1 system-ui,sans-serif;letter-spacing:.24em;color:#e2d9c9}
+html[data-design="10"] canvas{transform:translateY(-13vh);height:min(67dvh,740px);max-height:67dvh}
+html[data-design="10"] .game-start button{background:transparent;border:0;color:#e8cda3}
+.cover-motto-moved{position:absolute;z-index:3;left:50%;transform:translate(-50%,-50%);width:min(94%,600px);text-align:center;margin:0;color:#b9a78b;font:400 clamp(12px,3.3vw,16px)/1.55 system-ui,sans-serif;letter-spacing:.08em;pointer-events:none}
+.cover-motto-moved span,.game-start p span{display:block}
+@media(max-height:500px){html[data-design="10"] .game-title{top:auto!important;bottom:23%!important}}
+
+/* Independent button controls. Auto retains each original composition. */
+html[data-button="line"]{--b-bg:transparent;--b-border:0;--b-bottom:1px solid #aa926e;--b-radius:0px;--b-color:#ead6b4;--b-shadow:none}
+html[data-button="frame"]{--b-bg:transparent;--b-border:1px solid #88704e;--b-bottom:1px solid #88704e;--b-radius:0px;--b-color:#e7d2ab;--b-shadow:none}
+html[data-button="soft"]{--b-bg:#15110dbb;--b-border:1px solid #66543d;--b-bottom:1px solid #66543d;--b-radius:9px;--b-color:#e4d1af;--b-shadow:none}
+html[data-button="pill"]{--b-bg:#17130eb8;--b-border:1px solid #9a8058;--b-bottom:1px solid #9a8058;--b-radius:100px;--b-color:#ebd5af;--b-shadow:none}
+html[data-button="gold"]{--b-bg:#c9af80;--b-border:1px solid #dfc59a;--b-bottom:1px solid #dfc59a;--b-radius:2px;--b-color:#1b130b;--b-shadow:none}
+html[data-button="bare"]{--b-bg:transparent;--b-border:0;--b-bottom:0;--b-radius:0px;--b-color:#e7ce9e;--b-shadow:none}
+html[data-button="light"]{--b-bg:#141718a3;--b-border:1px solid #9da5ad;--b-bottom:1px solid #9da5ad;--b-radius:2px;--b-color:#dbe0e5;--b-shadow:none}
+html[data-button="halo"]{--b-bg:#15100bc0;--b-border:1px solid #9c7850;--b-bottom:1px solid #9c7850;--b-radius:3px;--b-color:#f1d7ac;--b-shadow:0 0 18px #b58b4426,inset 0 0 14px #b58b4410}
+html[data-button]:not([data-button="auto"]) :is(.game-start button,.practice button,.path-choice){background:var(--b-bg)!important;border:var(--b-border)!important;border-bottom:var(--b-bottom)!important;border-radius:var(--b-radius)!important;color:var(--b-color)!important;box-shadow:var(--b-shadow)!important}
+html[data-button]:not([data-button="auto"]) :is(.game-start button,.practice button,.path-choice):focus-visible{outline:2px solid #d5b887!important;outline-offset:3px}
+html[data-button]:not([data-button="auto"]) :is(.practice button,.path-choice)[aria-pressed=true]{outline:1px solid #e8c68b!important;outline-offset:3px}
+html[data-button-size="compact"] :is(.game-start button,.practice button,.path-choice){padding:8px 10px!important;min-height:44px!important;font-size:12px!important}
+html[data-button-size="wide"] :is(.game-start button,.practice button){padding:14px 25px!important;min-height:52px!important;max-width:100%;font-size:clamp(12px,3.8vw,15px)!important}
+html[data-button-size="wide"] .game-start button{width:min(100%,310px)}
+html[data-button-size="wide"] .practice button{flex:1}
 </style>
-<script>document.documentElement.dataset.design=new URLSearchParams(location.search).get('design')||'1';</script></head>
+<script>const opts=new URLSearchParams(location.search),root=document.documentElement;root.dataset.design=/^(10|[1-9])$/.test(opts.get('design')||'')?opts.get('design'):'1';root.dataset.button=opts.get('button')||'auto';root.dataset.buttonSize=opts.get('buttonSize')||'auto';</script></head>
 <body>
   <main>
     <div class="note">YOGAPATH · КАДР 01 · ДВИЖЕНИЕ ВНУТРИ ЗНАКОВ</div>
@@ -293,5 +329,13 @@ document.querySelectorAll('[data-variant]').forEach(b=>b.onclick=()=>{
 });
 requestAnimationFrame(frame);
 </script>
-<script>document.getElementById('startGame').addEventListener('click',()=>{document.body.classList.add('leaving');setTimeout(()=>location.href='design-text.html?design='+encodeURIComponent(new URLSearchParams(location.search).get('text')||document.documentElement.dataset.design)+'&live=1',550);},{once:true});</script></body>
+<script>
+(()=>{const q=new URLSearchParams(location.search),title=document.querySelector('.game-title'),group=document.querySelector('.game-start'),motto=group.querySelector('p');
+function move(el,key){const v=q.get(key);if(v===null||v==='auto'||!Number.isFinite(Number(v)))return;el.style.setProperty('top',Math.min(96,Math.max(4,Number(v)))+'%','important');el.style.setProperty('bottom','auto','important');el.style.setProperty('transform',el===title?'translateY(-50%)':'translate(-50%,-50%)','important');}
+move(title,'titleY');
+const m=q.get('mottoY');if(m&&m!=='auto'&&Number.isFinite(Number(m))){group.before(motto);motto.className='cover-motto-moved';move(motto,'mottoY')}
+move(group,'actionY');
+if(q.get('mottoWrap')==='2')motto.replaceChildren(...['Мир откликается','тебе'].map(t=>{const s=document.createElement('span');s.textContent=t;return s}));
+document.getElementById('startGame').addEventListener('click',()=>{document.body.classList.add('leaving');const out=new URLSearchParams(q);out.set('design',q.get('text')||root.dataset.design);out.delete('manual');out.delete('sample');out.delete('scene');out.set('live','1');setTimeout(()=>location.href='design-text.html?'+out,550);},{once:true});})();
+</script></body>
 </html>
