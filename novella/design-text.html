@@ -71,8 +71,31 @@ html[data-design="5"]{--narrative-family:Arial,Helvetica,sans-serif;--narrative-
 .message{font-style:var(--narrative-style)!important;line-height:var(--narrative-leading)!important;color:var(--narrative-ink)!important}
 .message .line{white-space:nowrap!important}
 .practice .hint{letter-spacing:0!important}
+
+html[data-design="6"]{--narrative-family:'Times New Roman',Georgia,serif;--narrative-weight:400;--narrative-tracking:.006em;--narrative-leading:1.55;--narrative-ink:#ede1cb}
+html[data-design="7"]{--narrative-family:'Courier New',monospace;--narrative-weight:400;--narrative-tracking:.055em;--narrative-leading:1.6;--narrative-ink:#bec9d2}
+html[data-design="8"]{--narrative-family:Verdana,Arial,sans-serif;--narrative-weight:400;--narrative-tracking:.005em;--narrative-leading:1.65;--narrative-ink:#e7e1d7}
+html[data-design="9"]{--narrative-family:Georgia,serif;--narrative-weight:500;--narrative-tracking:.09em;--narrative-leading:1.55;--narrative-ink:#e0bb80}
+html[data-design="10"]{--narrative-family:'Trebuchet MS',system-ui,sans-serif;--narrative-weight:400;--narrative-tracking:.025em;--narrative-leading:1.8;--narrative-ink:#d5c7b5}
+
+/* Independent button controls. Auto retains each original composition. */
+html[data-button="line"]{--b-bg:transparent;--b-border:0;--b-bottom:1px solid #aa926e;--b-radius:0px;--b-color:#ead6b4;--b-shadow:none}
+html[data-button="frame"]{--b-bg:transparent;--b-border:1px solid #88704e;--b-bottom:1px solid #88704e;--b-radius:0px;--b-color:#e7d2ab;--b-shadow:none}
+html[data-button="soft"]{--b-bg:#15110dbb;--b-border:1px solid #66543d;--b-bottom:1px solid #66543d;--b-radius:9px;--b-color:#e4d1af;--b-shadow:none}
+html[data-button="pill"]{--b-bg:#17130eb8;--b-border:1px solid #9a8058;--b-bottom:1px solid #9a8058;--b-radius:100px;--b-color:#ebd5af;--b-shadow:none}
+html[data-button="gold"]{--b-bg:#c9af80;--b-border:1px solid #dfc59a;--b-bottom:1px solid #dfc59a;--b-radius:2px;--b-color:#1b130b;--b-shadow:none}
+html[data-button="bare"]{--b-bg:transparent;--b-border:0;--b-bottom:0;--b-radius:0px;--b-color:#e7ce9e;--b-shadow:none}
+html[data-button="light"]{--b-bg:#141718a3;--b-border:1px solid #9da5ad;--b-bottom:1px solid #9da5ad;--b-radius:2px;--b-color:#dbe0e5;--b-shadow:none}
+html[data-button="halo"]{--b-bg:#15100bc0;--b-border:1px solid #9c7850;--b-bottom:1px solid #9c7850;--b-radius:3px;--b-color:#f1d7ac;--b-shadow:0 0 18px #b58b4426,inset 0 0 14px #b58b4410}
+html[data-button]:not([data-button="auto"]) :is(.game-start button,.practice button,.path-choice){background:var(--b-bg)!important;border:var(--b-border)!important;border-bottom:var(--b-bottom)!important;border-radius:var(--b-radius)!important;color:var(--b-color)!important;box-shadow:var(--b-shadow)!important}
+html[data-button]:not([data-button="auto"]) :is(.game-start button,.practice button,.path-choice):focus-visible{outline:2px solid #d5b887!important;outline-offset:3px}
+html[data-button]:not([data-button="auto"]) :is(.practice button,.path-choice)[aria-pressed=true]{outline:1px solid #e8c68b!important;outline-offset:3px}
+html[data-button-size="compact"] :is(.game-start button,.practice button,.path-choice){padding:8px 10px!important;min-height:44px!important;font-size:12px!important}
+html[data-button-size="wide"] :is(.game-start button,.practice button){padding:14px 25px!important;min-height:52px!important;max-width:100%;font-size:clamp(12px,3.8vw,15px)!important}
+html[data-button-size="wide"] .game-start button{width:min(100%,310px)}
+html[data-button-size="wide"] .practice button{flex:1}
 </style>
-<script>document.documentElement.dataset.design=new URLSearchParams(location.search).get('design')||'1';</script></head>
+<script>const opts=new URLSearchParams(location.search),root=document.documentElement;root.dataset.design=/^(10|[1-9])$/.test(opts.get('design')||'')?opts.get('design'):'1';root.dataset.button=opts.get('button')||'auto';root.dataset.buttonSize=opts.get('buttonSize')||'auto';</script></head>
 <body>
 <main class="screen" id="screen">
   <canvas id="field" aria-label="Пролог. Зарождение звучания и практика касанием"></canvas>
@@ -652,7 +675,7 @@ function layout(keepField=false){
   dpr=Math.min(2,window.devicePixelRatio||1);
   canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
   const small=width<700;
-  const textLines=scene<0?earlyPhrases[scene+4].slice():scene===21?[elementNames[nameIndex]]:scene===22?(small?["Мир обретает плотность,","движение и возможность","прикосновения."]:phrases[22]):scene===2?["Из импульса рождается","творение."]:scene===3?(small?['Позволь созданию','вселенной пройти','через звучание.']:phrases[3]):scene===5?(small?["Импульс разворачивается","в вибрацию, рождая","пространство."]:phrases[5]):scene===8?(small?["Вибрация постепенно","растворяется, возвращаясь","к своему источнику."]:phrases[8]):scene===11?(small?["Звук исчез.","Осталась вибрация."]:phrases[11]):scene===12?(small?["Не нужно ничего делать."]:phrases[12]):scene===13?(small?["Теперь исчезла","даже вибрация."]:phrases[13]):scene===14?(small?["Звук отступил.","Но не исчезло движение,","которое он пробудил."]:phrases[14]):scene===15?(small?["Ты не видишь звёзд и планет.","Лишь бесконечные знаки,","способные сложиться","в пространство."]:phrases[15]):phrases[scene];
+  let textLines=scene<0?earlyPhrases[scene+4].slice():scene===21?[elementNames[nameIndex]]:scene===22?(small?["Мир обретает плотность,","движение и возможность","прикосновения."]:phrases[22]):scene===2?["Из импульса рождается","творение."]:scene===3?(small?['Позволь созданию','вселенной пройти','через звучание.']:phrases[3]):scene===5?(small?["Импульс разворачивается","в вибрацию, рождая","пространство."]:phrases[5]):scene===8?(small?["Вибрация постепенно","растворяется, возвращаясь","к своему источнику."]:phrases[8]):scene===11?(small?["Звук исчез.","Осталась вибрация."]:phrases[11]):scene===12?(small?["Не нужно ничего делать."]:phrases[12]):scene===13?(small?["Теперь исчезла","даже вибрация."]:phrases[13]):scene===14?(small?["Звук отступил.","Но не исчезло движение,","которое он пробудил."]:phrases[14]):scene===15?(small?["Ты не видишь звёзд и планет.","Лишь бесконечные знаки,","способные сложиться","в пространство."]:phrases[15]):phrases[scene];
    if(scene===-3&&small)textLines.splice(0,textLines.length,"Не было времени,","чтобы ждать.","Не было пространства,","в котором могло бы","случиться движение.");
    if(scene===23&&small)textLines.splice(0,textLines.length,'Ты стоишь у порога','воплощения.');
    if(scene===25&&small)textLines.splice(0,textLines.length,'Выбери воплощение,','чтобы начать.');
@@ -661,11 +684,35 @@ function layout(keepField=false){
    if(width<340&&scene===16)textLines.splice(0,textLines.length,"Один знак касается","другого, и между ними","впервые возникает","расстояние.");
    if(width<340&&scene===15)textLines.splice(0,textLines.length,"Ты не видишь звёзд","и планет. Лишь бесконечные","знаки, способные сложиться","в пространство.");
    if(width<340&&scene===12)textLines.splice(0,textLines.length,'Не нужно','ничего делать.');
+  // Optional balanced wrapping: same words, no editorial changes.
+  textLines=textLines.slice();
+  const settings=new URLSearchParams(location.search),wrapCount=Number(settings.get('wrap'));
+  if(wrapCount>=1&&wrapCount<=5&&textLines.length){
+    const words=textLines.join(' ').trim().split(/\s+/).filter(Boolean);
+    const count=Math.min(wrapCount,words.length);
+    if(count>0){
+      const metric=document.createElement('canvas').getContext('2d'),css=getComputedStyle(message);
+      metric.font=css.fontStyle+' '+css.fontWeight+' 24px '+css.fontFamily;
+      const lengths=Array.from({length:words.length},(_,i)=>Array.from({length:words.length-i},(_,j)=>metric.measureText(words.slice(i,i+j+1).join(' ')).width));
+      const n=words.length,avg=metric.measureText(words.join(' ')).width/count;
+      const dp=Array.from({length:count+1},()=>Array(n+1).fill(Infinity)),prev=Array.from({length:count+1},()=>Array(n+1).fill(-1));dp[0][0]=0;
+      for(let k=1;k<=count;k++)for(let end=k;end<=n;end++)for(let start=k-1;start<end;start++){const cost=dp[k-1][start]+(lengths[start][end-start-1]-avg)**2;if(cost<dp[k][end]){dp[k][end]=cost;prev[k][end]=start}}
+      const lines=[];let end=n;for(let k=count;k>=1;k--){const start=prev[k][end];if(start<0)break;lines.unshift(words.slice(start,end).join(' '));end=start}if(lines.length===count)textLines=lines;
+    }
+  }
   message.replaceChildren(...textLines.map(t=>{const span=document.createElement('span');span.className='line';span.textContent=t;return span}));
   message.style.left="50%";message.style.textAlign="center";
   message.style.bottom=scene===25?"max(5vh, calc(env(safe-area-inset-bottom) + 10px))":"";
+  const y=settings.get('textY');
+  message.style.top='';message.style.transform='translateX(-50%)';
+  if(y!==null&&y!=='auto'&&Number.isFinite(Number(y))){
+    message.style.setProperty('top',Math.max(8,Math.min(90,Number(y)))+'%','important');
+    message.style.setProperty('bottom','auto','important');
+    message.style.transform='translate(-50%,-50%)';
+  }
   message.style.textShadow=scene>=21?"0 0 5px #020203, 0 0 12px #020203, 0 2px 6px #020203":"";
   let fontSize=small?Math.max(16,Math.min(22,width*.048)):Math.max(21,Math.min(31,width*.031));
+  const scale=Number(settings.get('textSize')||100);if(Number.isFinite(scale))fontSize*=Math.min(1.6,Math.max(.7,scale/100));
   const style=getComputedStyle(message);const test=document.createElement('canvas').getContext('2d');
   const fontFor=(size)=>style.fontStyle+' '+style.fontWeight+' '+size+'px '+style.fontFamily;
   test.font=fontFor(fontSize);
