@@ -1088,8 +1088,8 @@ function frame(now){
 const manual=new URLSearchParams(location.search).has("manual");
 const allowCosmos=true;
 const entry=new URLSearchParams(location.search).get('scene')||'beginning';
-if(entry==='impulse'&&new URLSearchParams(location.search).has("scene")){scene=0;nextWave=11.1;}else if(entry==='threshold'||entry==='world'){
- scene=entry==='world'?22:23;elapsed=362;sceneStart=elapsed;cosmosStart=216.4;weaveStart=232.6666667;distanceStart=265;shardStart=281.5;coreStart=292.6666667;breathStart=315;elementsStart=331;silenceDone=true;resetPractice();if(scene===23)thresholdStart=elapsed;
+if(entry==='impulse'&&new URLSearchParams(location.search).has("scene")){scene=0;nextWave=11.1;}else if(entry==='threshold'||entry==='world'||entry==='choice'){
+ scene=entry==='world'?22:entry==='choice'?25:23;elapsed=362;sceneStart=elapsed;cosmosStart=216.4;weaveStart=232.6666667;distanceStart=265;shardStart=281.5;coreStart=292.6666667;breathStart=315;elementsStart=331;silenceDone=true;resetPractice();if(scene>=23)thresholdStart=scene===25?elapsed-12:elapsed;
 }else if(entry==='names'){
  scene=21;elapsed=347;sceneStart=elapsed;cosmosStart=216.4;weaveStart=232.6666667;distanceStart=265;shardStart=281.5;coreStart=292.6666667;breathStart=315;elementsStart=331;silenceDone=true;resetPractice();
 }else if(entry==='elements'){
