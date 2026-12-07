@@ -293,5 +293,5 @@ document.querySelectorAll('[data-variant]').forEach(b=>b.onclick=()=>{
 });
 requestAnimationFrame(frame);
 </script>
-<script>document.getElementById('startGame').addEventListener('click',()=>{document.body.classList.add('leaving');setTimeout(()=>location.href='design-text.html?design='+encodeURIComponent(document.documentElement.dataset.design)+'&live=1',550);},{once:true});</script></body>
+<script>document.getElementById('startGame').addEventListener('click',()=>{document.body.classList.add('leaving');setTimeout(()=>location.href='design-text.html?design='+encodeURIComponent(new URLSearchParams(location.search).get('text')||document.documentElement.dataset.design)+'&live=1',550);},{once:true});</script></body>
 </html>
