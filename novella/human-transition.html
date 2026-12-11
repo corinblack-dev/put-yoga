@@ -623,7 +623,7 @@ function drawThresholdNucleus(age,t,opacity=1){
  for(const p of nucleusDust){const a=p.angle+.13*Math.sin(t*.13+p.phase)+.13*t/(1+2*p.r),r=extent*p.r*(.92+.08*Math.sin(t*.52+p.phase));const x=coreX+Math.cos(a)*r*(1+.10*Math.sin(3*a)),y=coreY+Math.sin(a)*r*(.8+.15*Math.cos(2*a));const wave=.32+.68*ease(.5+.5*Math.sin(t*.63-r*.07+p.phase*.36));const alpha=f*pulse*p.strength*Math.pow(1-p.r,.93)*wave;const sz=(width<700?2.2:3.1)*p.size*96/42;ctx.globalAlpha=Math.min(.78,alpha*.91)*opacity;ctx.drawImage(cosmicAtlases[p.kind][Math.round(23*(.30+.7*wave))],x-sz/2,y-sz/2,sz,sz);}
  ctx.globalAlpha=1;
 }
-function drawThreshold(age,t,opacity=1,skipHuman=false,onlyHuman=false){
+function drawThreshold(age,t,opacity=1,skipHuman=false,onlyHuman=false,frontPhase=null){
  if(age<0)return;
  const small=width<700;
  const bez=(a,b,c,d,u)=>{const v=1-u;return v*v*v*a+3*v*v*u*b+3*v*u*u*c+u*u*u*d;};
@@ -654,7 +654,10 @@ function drawThreshold(age,t,opacity=1,skipHuman=false,onlyHuman=false){
    const silver=(.5+.5*Math.sin(-u*7.7+p.lane*3.1+t*.52+d.phase))**3;
    const crest=(.5+.5*Math.cos(u*5.2+p.lane*2.1+t*.18+d.phase));
    const mix=Math.round(23*Math.min(1,.22+.38*gold+.50*silver));
-   const alpha=highlight*appear*(.04+.96*rootFade)*endFade*p.strength*(.30+.66*ridge+.49*gold+.32*silver)*(.66+.34*crest);
+   // As the radial front reaches this exact original ribbon mark it yields
+   // locally, not in an unrelated global crossfade.
+   const yieldAlpha=frontPhase===null?1:1-humanFrontAt(x,y,frontPhase);
+   const alpha=highlight*yieldAlpha*appear*(.04+.96*rootFade)*endFade*p.strength*(.30+.66*ridge+.49*gold+.32*silver)*(.66+.34*crest);
    if(alpha<.006)continue;
    const sz=(small?2.45:3.85)*p.size*96/42;
    const warm=gold*.30;
@@ -770,6 +773,8 @@ function humanWorld(x,y){
 }
 const HUMAN_TILE=24,HUMAN_TONES=16,HUMAN_COLOR_STEPS=9;
 const humanGold=[[119,72,22],[255,233,178]];
+function humanArrival(x,y){const px=x-coreX,py=y-coreY,radial=Math.hypot(px,py)/Math.hypot(width*.5,height*.5),angle=Math.atan2(py,px),direction=Math.cos(angle+2.32),warp=.036*Math.sin(angle*3.0+radial*7)+.018*Math.cos(angle*5.0-radial*4);return {radial,angle,arrival:clamp01(radial*(1-.35*direction)+warp*radial)};}
+function humanFrontAt(x,y,phase){if(phase<.65)return 0;const reach=ease((phase-.65)/6.1)*1.32;return ease((reach-humanArrival(x,y).arrival+.025)/.19);}
 function humanMakePalette(){
  if(humanPalette)return;
  const shapes=[[microPath,microBounds],[uMicroPath,uMicroBounds],[mMicroPath,mMicroBounds],...cosmicShapes.map(([p,b])=>[new Path2D(p),b])];
@@ -812,10 +817,7 @@ function humanPrepare(){
  for(let col=0;col<cols;col++)for(let row=0;row<rows;row++){
    const k=8400000+col*rows+row;
    const tx=(col+.5+(hash(k,1)-.5)*.10)/cols,ty=(row+.5+(hash(k,2)-.5)*.10)/rows;
-   const x=tx*width,y=ty*height,px=x-coreX,py=y-coreY,dist=Math.hypot(px,py);
-   const angle=Math.atan2(py,px),direction=Math.cos(angle+2.32);
-   const radial=dist/maxR,warp=.036*Math.sin(angle*3.0+radial*7)+.018*Math.cos(angle*5.0-radial*4);
-   const arrival=clamp01(radial*(1-.35*direction)+warp*radial);
+   const x=tx*width,y=ty*height,{radial,angle,arrival}=humanArrival(x,y);
    let [pal,tone]=humanWorld(tx,ty);
    const isSky=pal===0||pal===1,star=starCells.get(col*rows+row);
    const moonDistance=Math.hypot(x-moonX,y-moonY);
@@ -890,8 +892,8 @@ function humanLiving(p,time,pitch){
 }
 function drawHuman(t){
  const phase=Math.max(0,(elapsed-humanStart)/narrativeSpeed),unit=Math.min(width,height);
- const fadeOther=1-ease(phase/1.65),pulse=1+.44*Math.sin(phase*Math.PI*2/1.85)*Math.sin(Math.PI*clamp01(phase/3.2));
- const oldFade=1-ease((phase-1.25)/3.35);
+ const fadeOther=1-ease(phase/1.65),pulse=1+ease(phase/.55)*(.32+.20*Math.sin(phase*Math.PI*2/1.85));
+ const oldFade=phase<6.75?1:0;
  const chromatic=ease((phase-7.15)/6.1),settle=ease((phase-7.4)/6.0),final=phase>=13.4;
  const pitch=Math.min(humanGrid.dx,humanGrid.dy);
  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
@@ -911,7 +913,7 @@ function drawHuman(t){
  if(fadeOther>.004){
    drawThresholdStars(elapsed-thresholdStart,t,fadeOther);drawThreshold(elapsed-thresholdStart,t,fadeOther,true);drawThresholdNucleus(elapsed-thresholdStart,t,fadeOther);
  }
- if(oldFade>.005)drawThreshold(elapsed-thresholdStart,t,oldFade*pulse,false,true);
+ if(oldFade>.005)drawThreshold(elapsed-thresholdStart,t,oldFade*pulse,false,true,phase);
  message.style.opacity=String(.93*(1-ease(phase/.65)));
  pathsUI.classList.toggle('visible',phase<1.6);
  pathButtons.forEach((b,j)=>{b.style.opacity=String(j===0?1-ease(phase/1.1):fadeOther);b.disabled=true});
