@@ -669,7 +669,7 @@ function drawThreshold(age,t,opacity=1,skipHuman=false){
 /* HUMAN.01 — one persistent glyph fabric from path to world.
    All landscape colour and elevation are calculated from normalized coordinates.
    No raster reference, opaque landscape fill, or separate scene crossfade. */
-let humanStart=null,humanAgeAtStart=0,humanParticles=[],humanPalette=null;
+let humanStart=null,humanAgeAtStart=0,humanParticles=[],humanPalette=null,humanRibbonCache=null;
 const clamp01=v=>Math.max(0,Math.min(1,v));
 const humanPaletteRGB=[
  [[16,23,37],[103,134,157]], // upper sky and distant atmosphere
@@ -752,18 +752,19 @@ function humanMakePalette(){
  })));
 }
 function humanPrepare(){
- humanMakePalette();humanParticles=[];
- const source=thresholdMarks[0],layers=width<700?3:5;
- // Every original mark survives. Extra marks bud from the same lanes as the ribbon opens.
+
+ humanMakePalette();humanParticles=[];humanRibbonCache=null;
+ const source=thresholdMarks[0],layers=width<700?3:5,total=source.length*layers;
+ const cols=Math.max(2,Math.round(Math.sqrt(total*width/height))),rows=Math.ceil(total/cols);
+ // A stratified near-square grid in screen space, adjusted to the current aspect ratio.
+ // Source order along the original ribbon is preserved; lanes are interlaced.
  for(let layer=0;layer<layers;layer++)for(let i=0;i<source.length;i++){
-   const p=source[i],row=i%thresholdRows,col=Math.floor(i/thresholdRows),seed=8400000+i+layer*source.length;
-   const frac=(layer+.5)/layers;
-   const x=(col+clamp01(frac+(hash(seed,1)-.5)*.62/layers))/thresholdCols;
-   const y=(row+clamp01((layer*.61803398875+.5)%1+(hash(seed,2)-.5)*.26))/thresholdRows;
-   // Stagger coordinates and alternate orientation to keep the weave irregular.
-   const tx=clamp01(x+(hash(seed,3)-.5)*.004),ty=clamp01(y+(hash(seed,4)-.5)*.009);
+   const p=source[i],seed=8400000+i+layer*source.length,rank=i*layers+layer;
+   const col=Math.floor(rank/rows),row=rank%rows;
+   const tx=clamp01((col+.5+(hash(seed,1)-.5)*.74)/cols);
+   const ty=clamp01((row+.5+(hash(seed,2)-.5)*.74)/rows);
    const [pal,tone]=humanWorld(tx,ty);
-   humanParticles.push({p,layer,tx,ty,pal,tone,seed,kind:p.kind,phase:p.phase,alpha:.74+.26*hash(seed,5)});
+   humanParticles.push({p,index:i,layer,tx,ty,pal,tone,seed,kind:p.kind,phase:p.phase,alpha:.74+.26*hash(seed,5)});
  }
 }
 function humanRibbon(p,age,t){
@@ -807,14 +808,25 @@ function drawHuman(t){
  message.style.opacity=String(.93*(1-ease(phase/.65)));
  pathsUI.classList.toggle('visible',phase<1.6);
  pathButtons.forEach((b,j)=>{b.style.opacity=String(j===0?1-ease(phase/1.1):fadeOther);b.disabled=true});
+
  const fieldSize=Math.sqrt(width*height/humanParticles.length);
+ const fullySettled=settle>=.999&&chromatic>=.999;
+ if(!fullySettled&&(!humanRibbonCache||phase<1.4))humanRibbonCache=thresholdMarks[0].map(p=>humanRibbon(p,age,clock));
  for(const mark of humanParticles){
    const p=mark.p,layer=mark.layer;
    const birth=layer===0?1:ease((phase-.85-layer*.30)/2.1);
    if(birth<.004)continue;
-   // At the instant of selection every original particle occupies its original ribbon coordinate.
-   const r=humanRibbon(p,age,clock);
+
    const gx=mark.tx*width,gy=mark.ty*height;
+   const finalSize=Math.max(4.5,fieldSize*1.52)*p.size*96/42;
+   if(fullySettled){
+     const x=gx+.75*Math.sin(t*.35+mark.phase),y=gy+.55*Math.cos(t*.32+mark.phase);
+     ctx.globalAlpha=Math.min(.96,.72+.24*mark.alpha);
+     ctx.drawImage(humanPalette[mark.pal][mark.kind][mark.tone],x-finalSize/2,y-finalSize/2,finalSize,finalSize);
+     continue;
+   }
+   // At the instant of selection every original particle occupies its original ribbon coordinate.
+   const r=humanRibbonCache[mark.index];
    const lane=mark.ty,along=mark.tx;
    // Silk folds are coherent across neighbouring glyphs, not individual jitter.
    const f1=Math.sin(along*8.4+lane*4.6-phase*1.35);
@@ -828,7 +840,7 @@ function drawHuman(t){
    if(x<-15||x>width+15||y<-15||y>height+15)continue;
    const crest=Math.pow(.5+.5*fold,2.1),silkLight=.30+.63*crest+.19*(.5+.5*Math.sin(along*20+lane*13-phase*2.2));
    const a=lerp(r.a*Math.min(1.38,pulse),(.48+.42*silkLight)*mark.alpha,expand);
-   const size=lerp((width<700?2.45:3.85)*p.size*96/42,Math.max(4.5,fieldSize*1.47)*p.size*96/42,expand);
+   const size=lerp((width<700?2.45:3.85)*p.size*96/42,finalSize,expand);
    const mix=Math.round(lerp(r.mix,Math.min(23,5+Math.round(silkLight*18)),expand));
    const goldAlpha=birth*a*(1-chromatic);
    if(goldAlpha>.005){
