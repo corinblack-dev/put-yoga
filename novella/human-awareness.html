@@ -1117,7 +1117,7 @@ function civilCurve(points,t){
 // Two low, irregular footpaths only. Never climb into the distant mountains.
 // The left path vanishes at the bend in the valley. The right approaches the hamlet.
 const CIVIL_TRAILS=[
- {id:'east',at:21.8,duration:3.1,points:[[.791,.911],[.748,.852],[.720,.826],[.691,.777],[.668,.742],[.677,.721],[.703,.706],[.735,.718],[.758,.713]],wide:.78},
+ {id:'east',at:21.8,duration:3.1,points:[[.862,.946],[.820,.902],[.770,.886],[.735,.855],[.724,.825],[.751,.803],[.790,.797],[.811,.778],[.814,.755],[.805,.735]],wide:1.04},
  {id:'west',at:26.7,duration:6.4,points:[[.295,.928],[.315,.895],[.333,.866],[.358,.824],[.370,.784],[.408,.746],[.426,.717],[.432,.695]],wide:.77}
 ];
 // A single low hamlet on the east bank: five modest houses clustered on
@@ -1157,7 +1157,7 @@ function makeCivilTrail(trail,unit){
      if(hash(k,6)<.055+edge*.15+(rough<.28?.13:0))continue;
      const endFade=trail.id==='west'?1-.82*ease((t-.72)/.28):1-.62*ease((t-.83)/.17);
      marks.push({t,x,y,kind:Math.floor(hash(k,2)*humanPalette.count),
-       tone:clampTone(5.8+3.0*near+1.65*(1-edge)+1.65*hash(k,3)),size:pitch*(.81+.22*hash(k,4)),alpha:(.49+.24*hash(k,5))*endFade*(.80+.20*rough),edge});
+       tone:clampTone(5.8+3.0*near+1.65*(1-edge)+1.65*hash(k,3)+(trail.id==='east'?.95:0)),size:pitch*(.81+.22*hash(k,4)),alpha:(.49+.24*hash(k,5)+(trail.id==='east'?.12:0))*endFade*(.80+.20*rough),edge});
    }
  }
  return {...trail,marks};
@@ -1249,9 +1249,10 @@ function drawCivilWorld(phase){
  const show=ease((phase-23.05)/1.7);if(show<.004)return;
  const t=Math.max(0,phase-23.6),travel=ease(t/15.5);
  const road=CIVIL_TRAILS[0].points;
- // Starting at the bend in the middle distance, then walking uphill.
- const along=lerp(.49,.89,travel),p=civilCurve(road,along);
- const f=civilWorld.traveller,scale=lerp(1,.70,travel),bob=Math.sin(t*5)*.65*(1-travel);
+ // The anonymous traveller emerges at the closer bend, visibly follows the
+ // low serpentine path, and recedes in perspective towards the hamlet.
+ const along=lerp(.19,.91,travel),p=civilCurve(road,along);
+ const f=civilWorld.traveller,scale=lerp(1.13,.70,travel),bob=Math.sin(t*5)*.65*(1-travel);
  ctx.globalAlpha=show*.98;
  ctx.drawImage(f.sprite.c,p[0]*width-f.sx*scale,p[1]*height-f.sy*scale+bob,f.sprite.w*scale,f.sprite.h*scale);
  ctx.globalAlpha=1;
