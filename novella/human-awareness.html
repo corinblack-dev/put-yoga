@@ -1193,13 +1193,13 @@ function makeCivilHouse(record,index,unit){
    const k=810000+index*4000+serial++;
    const edge=region(px+dx,py)!==part||region(px-dx,py)!==part||region(px,py+dy)!==part||region(px,py-dy)!==part;
    let sheet=part===0?humanPalette.figure[5]:part===1?humanPalette.figure[4]:part===2?humanPalette.figure[0]:humanPalette.figure[0];
-   let tone=part===0?6.6:part===1?10.3:part===2?8.7:11.0;
+   let tone=part===0?7.2:part===1?11.2:part===2?9.8:12.0;
    tone+=(hash(k,1)-.5)*3+(edge?1.9:0);
    if(part===1){
      const isDoor=Math.abs(px+.035)<.075&&py>-.23;
      const win=windows.some(([wx,wy])=>Math.abs(px-wx)<.055&&Math.abs(py-wy)<.077);
      if(isDoor){sheet=humanPalette.figure[5];tone=3.0;}
-     else if(win){sheet=humanPalette.gold;tone=14.0;}
+     else if(win){sheet=humanPalette.gold;tone=15.0;}
      else if(Math.abs((py+.12)*15-Math.round((py+.12)*15))<.15)tone-=1.5;
    }
    stampCivil(g,sheet,Math.floor(hash(k,3)*humanPalette.count),tone,sx+px*w,sy+py*h,pitch*1.03,.86+.13*hash(k,4));
@@ -1208,7 +1208,7 @@ function makeCivilHouse(record,index,unit){
  return {sprite,at,x:x*width-sx,y:y*height-sy,depth:y};
 }
 function makeCivilTraveller(unit){
- const h=Math.max(28,Math.min(54,unit*.059)),w=h*.32,margin=3;
+ const h=Math.max(32,Math.min(65,unit*.067)),w=h*.30,margin=3;
  const sprite=glyphCanvas(w+margin*2,h+margin*2),g=sprite.g;
  const sx=margin+w*.50,sy=margin+h;
  // The entire elongated figure wears a dark, ankle-length cloak. No skin,
@@ -1224,9 +1224,9 @@ function makeCivilTraveller(unit){
    const k=910401+serial++;
    const edge=!local.isPointInPath(outline,px+dx*1.1,py)||!local.isPointInPath(outline,px-dx*1.1,py)||!local.isPointInPath(outline,px,py-dy);
    const lit=px>-.07,fold=Math.exp(-(((px-.05-Math.sin(py*5)*.045)/.075)**2));
-   const tone=edge?(lit?13.5:9.5):5.7+2.8*fold+1.6*hash(k,1);
-   const sheet=edge?humanPalette.figure[0]:humanPalette.figure[5];
-   stampCivil(g,sheet,Math.floor(hash(k,2)*humanPalette.count),tone,sx+px*w,sy+py*h,pitch*1.05,edge?.96:.92);
+   const tone=edge?(lit?13.3:10.0):7.6+3.1*fold+1.4*hash(k,1);
+   const sheet=edge?(lit?humanPalette.figure[2]:humanPalette.figure[0]):humanPalette.figure[5];
+   stampCivil(g,sheet,Math.floor(hash(k,2)*humanPalette.count),tone,sx+px*w,sy+py*h,pitch*(edge?1.22:1.04),edge?1:.94);
  }
  g.globalAlpha=1;return {sprite,sx,sy,h};
 }
