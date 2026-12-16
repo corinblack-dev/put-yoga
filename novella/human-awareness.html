@@ -95,14 +95,17 @@ html[data-button-size="wide"] :is(.game-start button,.practice button){padding:1
 html[data-button-size="wide"] .game-start button{width:min(100%,310px)}
 html[data-button-size="wide"] .practice button{flex:1}
 #humanReplay{position:absolute;z-index:10;top:max(12px,env(safe-area-inset-top));right:12px;padding:8px 12px;min-height:44px;background:#080706ba;border:1px solid #6c583c;border-radius:3px;color:#cdb78e;font:12px Georgia,serif;cursor:pointer}#humanReplay[hidden]{display:none}
-#humanAwareness{position:absolute;z-index:3;top:24%;left:50%;transform:translate(-50%,-50%);margin:0;width:min(87vw,640px);pointer-events:none;text-align:center;color:#e3ddcf;font:400 clamp(18px,2.1vw,27px)/1.55 var(--narrative-family,Georgia,serif);letter-spacing:.045em;text-shadow:0 2px 12px #02040b,0 0 20px #02040b;opacity:0}
-@media(max-width:700px){#humanAwareness{top:26%;font-size:clamp(17px,4.7vw,22px);width:90vw}}
-@media(max-height:500px){#humanAwareness{top:28%;font-size:18px}}
+/* Compact, code-built notification window in the manner of early RPG dialogues. */
+#humanAwareness{position:absolute;z-index:3;top:24%;left:50%;transform:translate(-50%,-50%);margin:0;width:max-content;max-width:88vw;min-width:184px;box-sizing:border-box;padding:13px 30px 15px;pointer-events:none;text-align:center;color:#e8dfcb;font:400 clamp(18px,1.9vw,25px)/1.45 var(--narrative-family,Georgia,serif);letter-spacing:.035em;text-shadow:0 2px 6px #030713;opacity:0;background:#92744d;clip-path:polygon(5px 0,calc(100% - 5px) 0,calc(100% - 5px) 2px,100% 2px,100% calc(100% - 5px),calc(100% - 2px) calc(100% - 5px),calc(100% - 2px) 100%,5px 100%,5px calc(100% - 2px),0 calc(100% - 2px),0 5px,5px 5px);isolation:isolate;}
+#humanAwareness::before{content:"";position:absolute;inset:1px;background:linear-gradient(180deg,#131b24f7,#070d17fa);clip-path:polygon(4px 0,calc(100% - 4px) 0,calc(100% - 4px) 2px,100% 2px,100% calc(100% - 4px),calc(100% - 2px) calc(100% - 4px),calc(100% - 2px) 100%,4px 100%,4px calc(100% - 2px),0 calc(100% - 2px),0 4px,4px 4px);z-index:-1}
+#humanAwareness::after{content:"";position:absolute;inset:5px;border:1px solid #5b5443;border-top-color:#a48c60;border-bottom-color:#73664f;pointer-events:none;z-index:-1;background:linear-gradient(90deg,#c7a86f 0 6px,transparent 6px calc(100% - 6px),#c7a86f calc(100% - 6px)) top left/100% 2px no-repeat,linear-gradient(90deg,#c7a86f 0 6px,transparent 6px calc(100% - 6px),#c7a86f calc(100% - 6px)) bottom left/100% 2px no-repeat;}
+@media(max-width:700px){#humanAwareness{top:26%;font-size:clamp(17px,4.6vw,22px);max-width:88vw;padding:12px 24px 14px;min-width:154px}}
+@media(max-height:500px){#humanAwareness{top:25%;font-size:17px;padding:10px 24px 12px}}
 </style>
 <script>/* Author-selected Design Lab 02 configuration. */const selectedDesign=Object.freeze({"button":"halo","buttonSize":"compact","mottoWrap":"auto","wrap":"2","titleY":"15","mottoY":"78","actionY":"85","textY":"81","textSize":"90","cover":"4","type":"9"}),root=document.documentElement;root.dataset.design=selectedDesign.type;root.dataset.button=selectedDesign.button;root.dataset.buttonSize=selectedDesign.buttonSize;</script></head>
 <body>
 <main class="screen" id="screen">
-  <canvas id="field" aria-label="Ночная долина. Появление человеческой фигуры из знаков деванагари"></canvas>
+  <canvas id="field" aria-label="Ночная долина. Из знаков деванагари проявляются человек, тропы и горные поселения"></canvas>
   <h1 class="message" id="message" aria-live="off"><span class="line">Едва различимый импульс</span><span class="line">нарушил неподвижность.</span></h1>
   <div class="practice" id="practice" aria-label="Способ звучания">
     <div class="modes"><button id="voice" type="button" aria-pressed="false">Голосом</button><button id="touch" type="button" aria-pressed="false">Касанием</button></div>
@@ -918,7 +921,7 @@ function humanPrepare(){
 function beginHuman(){
  if(humanStart!==null)return;
  humanStart=elapsed;humanAgeAtStart=elapsed-thresholdStart;
- humanPrepare();message.style.opacity='0';pathsUI.classList.remove('choosing');
+ humanPrepare();civilWorld=null;message.style.opacity='0';pathsUI.classList.remove('choosing');
  pathButtons.forEach(b=>b.disabled=true);document.getElementById('humanReplay').hidden=true;
 }
 function humanStamp(sheet,p,tone,x,y,size,alpha){
@@ -1083,41 +1086,196 @@ function drawFigure(phase){
  ctx.globalAlpha=1;
 }
 
-/* HUMAN 12 — working preview; the canonical HUMAN 11 geometry and transition
-   remain unchanged. The second presence is deliberately anonymous. */
+/* HUMAN 12R — the world of people.
+   Preserve HUMAN 11 exactly through the first manifestation. Every visible
+   trail, roof, wall, window and distant traveller is drawn using glyph atlases.
+   Dark silhouettes are solely a backing mask to keep forest cells from
+   showing through the new shapes. Cached canvases are generated at runtime. */
 const awarenessText=document.getElementById('humanAwareness');
-const AWARENESS_FIRST=18.0,AWARENESS_SECOND=23.8;
-let awarenessBeat=-1;
-const distantRows=['..#..','.###.','.###.','..#..','.###.','#####','#####','.###.','.###.','.###.','.#.#.','.#.#.'];
-function drawDistantPresence(phase){
- const appear=ease((phase-22.9)/2.1);if(appear<.004)return;
- const t=Math.max(0,phase-23.8);
- // A small sign of life beyond the river, not a cut or a new landscape.
- const travel=ease(t/13),cx=width*(.655-.048*travel),foot=height*(.655+.013*travel);
- const h=Math.min(height*.037,width*.07,36),step=h/distantRows.length;
- const bob=Math.sin(t*5.2)*step*.24*(1-travel);
- const sheet=humanPalette.figure[3];
- distantRows.forEach((row,j)=>[...row].forEach((ch,i)=>{
-   if(ch!== '#')return;
-   const k=93205+j*7+i;
-   const stride=(j>=10?(i===1?1:-1)*Math.sin(t*4.2+j*.4)*step*.31*(1-travel):0);
-   const x=cx+(i-2)*step+stride,y=foot-h+(j+.5)*step+bob;
-   humanStamp(sheet,{kind:Math.floor(hash(k,1)*humanPalette.count)},Math.min(15,10+Math.round(hash(k,2)*4)),x,y,step*1.12,appear*.79);
- }));
+const AWARENESS_FIRST=18.0,AWARENESS_SECOND=23.8,SETTLEMENT_START=29.2;
+let awarenessBeat=-1,civilWorld=null;
+const clampTone=n=>Math.max(0,Math.min(15,Math.round(n)));
+function glyphCanvas(w,h){
+ const c=document.createElement('canvas'),r=Math.min(2,dpr);
+ c.width=Math.ceil(w*r);c.height=Math.ceil(h*r);
+ const g=c.getContext('2d');g.setTransform(r,0,0,r,0,0);
+ return {c,g,w,h};
+}
+function stampCivil(g,sheet,kind,tone,x,y,size,alpha=1){
+ const tile=HUMAN_TILE;g.globalAlpha=clamp01(alpha);
+ g.drawImage(sheet,clampTone(tone)*tile,kind*tile,tile,tile,x-size*.5,y-size*.5,size,size);
+}
+function poly(pts){const p=new Path2D();pts.forEach(([x,y],i)=>i?p.lineTo(x,y):p.moveTo(x,y));p.closePath();return p;}
+function civilCurve(points,t){
+ const n=points.length-1,z=clamp01(t)*n,i=Math.min(n-1,Math.floor(z)),u=z-i,u2=u*u,u3=u2*u;
+ return [0,1].map(k=>{
+  const a=points[Math.max(0,i-1)][k],b=points[i][k],c=points[i+1][k],d=points[Math.min(n,i+2)][k];
+  return .5*((2*b)+(-a+c)*u+(2*a-5*b+4*c-d)*u2+(-a+3*b-3*c+d)*u3);
+ });
+}
+// The trails stay on their respective sides of the existing river.
+// Switchbacks rise towards the settlements, not straight across the mountains.
+const CIVIL_TRAILS=[
+ {id:'east',at:21.8,duration:3.1,points:[[.81,.94],[.745,.855],[.712,.815],[.692,.768],[.659,.712],[.674,.691],[.715,.654],[.742,.617],[.767,.571],[.793,.525]],wide:1.04},
+ {id:'west',at:25.8,duration:7.8,points:[[.295,.928],[.323,.875],[.354,.821],[.383,.756],[.423,.693],[.405,.632],[.426,.580],[.381,.538],[.319,.514],[.284,.480]],wide:1.15},
+ {id:'branch',at:31.2,duration:6.6,points:[[.715,.654],[.766,.673],[.818,.641],[.854,.590],[.823,.543],[.793,.525]],wide:.62},
+ {id:'town',at:33.0,duration:6.4,points:[[.381,.538],[.397,.505],[.445,.488],[.462,.461],[.433,.440],[.387,.433],[.347,.442]],wide:.56}
+];
+// Individual houses at ground coordinates on the hill terraces.
+// Flat stone roofs and steep wooden roofs are mixed; no modern buildings.
+const CIVIL_HOUSES=[
+ // Near hamlet on the east bank, the first place the eye discovers.
+ [.707,.716,.050,'gable',29.0],[.754,.731,.057,'gable',29.5],[.798,.720,.051,'flat',30.0],
+ [.836,.694,.043,'gable',30.45],[.777,.675,.046,'flat',30.8],[.739,.679,.035,'gable',31.1],
+ [.859,.661,.037,'flat',31.7],[.814,.647,.034,'gable',32.0],
+ // West village, set higher into the mountainside.
+ [.312,.592,.044,'gable',31.0],[.352,.575,.039,'flat',31.3],[.265,.569,.041,'gable',31.6],
+ [.287,.530,.036,'flat',32.0],[.330,.527,.032,'gable',32.3],[.369,.532,.029,'flat',32.7],
+ [.231,.536,.031,'gable',33.1],[.253,.507,.027,'flat',33.4],
+ // Distant terraced mountain town: roofs, lanes and a tall central house.
+ [.738,.534,.029,'flat',33.2],[.772,.526,.035,'gable',33.6],[.817,.529,.027,'flat',34.0],
+ [.851,.503,.023,'flat',34.3],[.789,.493,.033,'tower',34.7],[.751,.488,.024,'gable',34.9],
+ [.824,.478,.023,'flat',35.3],[.870,.467,.022,'gable',35.6],[.716,.510,.022,'flat',35.8],
+ // Small high settlement on the far western ridge.
+ [.363,.457,.022,'flat',36.0],[.394,.460,.025,'gable',36.3],[.425,.451,.023,'flat',36.6],
+ [.454,.467,.020,'flat',36.9],[.414,.427,.024,'tower',37.1],[.381,.431,.020,'gable',37.4]
+];
+function makeCivilTrail(trail,unit){
+ const points=trail.points,lookup=[],segments=180;
+ let len=0,previous=civilCurve(points,0);
+ for(let i=0;i<=segments;i++){
+   const t=i/segments,p=civilCurve(points,t);
+   if(i)len+=Math.hypot((p[0]-previous[0])*width,(p[1]-previous[1])*height);
+   lookup.push({t,p,len});previous=p;
+ }
+ const pitch=Math.max(1.6,Math.min(2.7,unit*.0031)),marks=[];
+ let idx=1,serial=0;
+ for(let dist=0;dist<=len;dist+=pitch*.88){
+   while(idx<lookup.length-1&&lookup[idx].len<dist)idx++;
+   const a=lookup[idx-1],b=lookup[idx],q=(dist-a.len)/Math.max(.001,b.len-a.len),t=lerp(a.t,b.t,q);
+   const p=civilCurve(points,t),next=civilCurve(points,Math.min(1,t+.002)),prev=civilCurve(points,Math.max(0,t-.002));
+   const vx=(next[0]-prev[0])*width,vy=(next[1]-prev[1])*height,l=Math.hypot(vx,vy)||1,nx=-vy/l,ny=vx/l;
+   const near=clamp01((p[1]-.43)/.51),half=(2.0+unit*.013*Math.pow(near,1.6))*trail.wide*.66;
+   const cols=Math.max(2,Math.ceil(half*2/pitch));
+   for(let j=0;j<=cols;j++){
+     const off=lerp(-half,half,j/cols),k=671531+serial++;
+     const edge=Math.abs(off)/Math.max(1,half);
+     const x=p[0]*width+nx*(off+(hash(k,1)-.5)*pitch*.32),y=p[1]*height+ny*off;
+     // Keep the channel entirely intact even at a tight switchback.
+     const channel=humanChannel(x/width,y/height);
+     if(channel&&channel.distance<channel.w+channel.bank*.2)continue;
+     marks.push({t,x,y,kind:Math.floor(hash(k,2)*humanPalette.count),
+       tone:clampTone(6+3.8*near+2.2*(1-edge)+2.2*hash(k,3)),size:pitch*(.85+.22*hash(k,4)),alpha:.64+.25*hash(k,5),edge});
+   }
+ }
+ return {...trail,marks};
+}
+function makeCivilHouse(record,index,unit){
+ const [x,y,relative,style,at]=record,h=Math.max(10,unit*relative),w=h*(style==='tower'?.63:style==='flat'?1.24:1.16);
+ const margin=3,sprite=glyphCanvas(w*1.4+margin*2,h*1.2+margin*2),{g}=sprite;
+ const sx=margin+w*.58,sy=margin+h*1.09;
+ g.translate(sx,sy);g.scale(w,h);
+ const wallTop=style==='gable'?-.58:style==='tower'?-.83:-.73;
+ const front=poly([[-.50,0],[.36,0],[.36,wallTop],[-.50,wallTop]]);
+ const side=poly([[.36,0],[.64,-.16],[.64,wallTop-.12],[.36,wallTop]]);
+ const roof=style==='gable'?poly([[-.58,wallTop],[.44,wallTop],[-.075,-1.04]]):poly([[-.56,wallTop],[-.56,wallTop-.12],[.42,wallTop-.12],[.42,wallTop]]);
+ const roofSide=style==='gable'?poly([[-.075,-1.04],[.18,-1.12],[.70,wallTop-.13],[.44,wallTop]]):poly([[.42,wallTop],[.70,wallTop-.14],[.70,wallTop-.25],[.42,wallTop-.12]]);
+ const shapes=[side,front,roofSide,roof],local=document.createElement('canvas').getContext('2d');
+ function region(px,py){for(let j=3;j>=0;j--)if(local.isPointInPath(shapes[j],px,py))return j;return -1;}
+ // Under the glyphs is a small dark occlusion mask, never painted architecture.
+ g.fillStyle='rgba(4,8,13,.83)';shapes.forEach(sh=>g.fill(sh));
+ g.setTransform(Math.min(2,dpr),0,0,Math.min(2,dpr),0,0);
+ const pitch=Math.max(.95,Math.min(1.85,h/17)),dx=pitch/w,dy=pitch/h;
+ const windows=style==='tower'?[[-.21,-.57],[.11,-.57],[-.21,-.34],[.11,-.34]]:style==='flat'?[[-.29,-.45],[.15,-.45]]:[[-.25,-.36],[.16,-.36]];
+ let serial=0;
+ for(let py=-1.145;py<=.012;py+=dy)for(let px=-.59;px<=.71;px+=dx){
+   const part=region(px,py);if(part<0)continue;
+   const k=810000+index*4000+serial++;
+   const edge=region(px+dx,py)!==part||region(px-dx,py)!==part||region(px,py+dy)!==part||region(px,py-dy)!==part;
+   let sheet=part===0?humanPalette.figure[5]:part===1?humanPalette.figure[4]:part===2?humanPalette.figure[0]:humanPalette.figure[0];
+   let tone=part===0?6.6:part===1?10.3:part===2?8.7:11.0;
+   tone+=(hash(k,1)-.5)*3+(edge?1.9:0);
+   if(part===1){
+     const isDoor=Math.abs(px+.035)<.075&&py>-.23;
+     const win=windows.some(([wx,wy])=>Math.abs(px-wx)<.055&&Math.abs(py-wy)<.077);
+     if(isDoor){sheet=humanPalette.figure[5];tone=3.0;}
+     else if(win){sheet=humanPalette.gold;tone=14.0;}
+     else if(Math.abs((py+.12)*15-Math.round((py+.12)*15))<.15)tone-=1.5;
+   }
+   stampCivil(g,sheet,Math.floor(hash(k,3)*humanPalette.count),tone,sx+px*w,sy+py*h,pitch*1.03,.86+.13*hash(k,4));
+ }
+ g.globalAlpha=1;
+ return {sprite,at,x:x*width-sx,y:y*height-sy,depth:y};
+}
+function makeCivilTraveller(unit){
+ const h=Math.max(28,Math.min(54,unit*.059)),w=h*.32,margin=3;
+ const sprite=glyphCanvas(w+margin*2,h+margin*2),g=sprite.g;
+ const sx=margin+w*.50,sy=margin+h;
+ // The entire elongated figure wears a dark, ankle-length cloak. No skin,
+ // exposed legs, or separate bare arms; hood and robe join as one silhouette.
+ const outline=new Path2D('M 0 -1.00 Q -.15 -1.00 -.23 -.91 Q -.31 -.83 -.20 -.77 Q -.41 -.73 -.42 -.58 L -.25 -.36 L -.39 -.07 Q -.21 .00 -.05 -.035 Q .13 .005 .36 -.055 L .24 -.33 L .40 -.57 Q .36 -.71 .19 -.77 Q .29 -.85 .21 -.93 Q .13 -1 0 -1 Z');
+ const local=document.createElement('canvas').getContext('2d');
+ g.translate(sx,sy);g.scale(w,h);g.fillStyle='rgba(3,6,12,.94)';g.fill(outline);
+ g.setTransform(Math.min(2,dpr),0,0,Math.min(2,dpr),0,0);
+ const pitch=Math.max(.95,Math.min(1.65,h/25)),dx=pitch/w,dy=pitch/h;
+ let serial=0;
+ for(let py=-1;py<=0;py+=dy)for(let px=-.48;px<=.48;px+=dx){
+   if(!local.isPointInPath(outline,px,py))continue;
+   const k=910401+serial++;
+   const edge=!local.isPointInPath(outline,px+dx*1.1,py)||!local.isPointInPath(outline,px-dx*1.1,py)||!local.isPointInPath(outline,px,py-dy);
+   const lit=px>-.07,fold=Math.exp(-(((px-.05-Math.sin(py*5)*.045)/.075)**2));
+   const tone=edge?(lit?13.5:9.5):5.7+2.8*fold+1.6*hash(k,1);
+   const sheet=edge?humanPalette.figure[0]:humanPalette.figure[5];
+   stampCivil(g,sheet,Math.floor(hash(k,2)*humanPalette.count),tone,sx+px*w,sy+py*h,pitch*1.05,edge?.96:.92);
+ }
+ g.globalAlpha=1;return {sprite,sx,sy,h};
+}
+function civilPrepare(){
+ const unit=Math.min(height,width*1.36);
+ civilWorld={w:width,h:height,d:dpr,unit,roads:CIVIL_TRAILS.map(t=>makeCivilTrail(t,unit)),
+  houses:CIVIL_HOUSES.map((r,i)=>makeCivilHouse(r,i,unit)).sort((a,b)=>a.depth-b.depth),traveller:makeCivilTraveller(unit)};
+}
+function drawCivilWorld(phase){
+ if(phase<21.95)return;
+ if(!civilWorld||civilWorld.w!==width||civilWorld.h!==height||civilWorld.d!==dpr)civilPrepare();
+ for(const road of civilWorld.roads){
+   const lead=clamp01((phase-road.at)/road.duration);
+   if(lead<=0)continue;
+   for(const p of road.marks){
+     const fade=ease((lead-p.t+.06)/.09)*ease((phase-road.at)/1.0);if(fade<.005)continue;
+     humanStamp(p.edge>.76?humanPalette.figure[4]:humanPalette.figure[1],p,p.tone,p.x,p.y,p.size,fade*p.alpha);
+   }
+ }
+ ctx.globalAlpha=1;
+ for(const house of civilWorld.houses){
+   const reveal=ease((phase-house.at)/2.8);if(reveal<.004)continue;
+   ctx.globalAlpha=reveal*.98;
+   const {sprite}=house;ctx.drawImage(sprite.c,house.x,house.y,sprite.w,sprite.h);
+ }
+ ctx.globalAlpha=1;
+ // A slim shadow moves continuously along the eastern switchback.
+ const show=ease((phase-23.05)/1.7);if(show<.004)return;
+ const t=Math.max(0,phase-23.6),travel=ease(t/15.5);
+ const road=CIVIL_TRAILS[0].points;
+ // Starting at the bend in the middle distance, then walking uphill.
+ const along=lerp(.42,.79,travel),p=civilCurve(road,along);
+ const f=civilWorld.traveller,scale=lerp(1,.70,travel),bob=Math.sin(t*5)*.65*(1-travel);
+ ctx.globalAlpha=show*.98;
+ ctx.drawImage(f.sprite.c,p[0]*width-f.sx*scale,p[1]*height-f.sy*scale+bob,f.sprite.w*scale,f.sprite.h*scale);
  ctx.globalAlpha=1;
 }
 function updateAwareness(phase){
  let beat=-1,opacity=0;
  if(phase>=AWARENESS_FIRST&&phase<AWARENESS_SECOND){
-  beat=0;opacity=ease((phase-AWARENESS_FIRST)/1.25)*(1-ease((phase-(AWARENESS_SECOND-1.0))/1.0));
- }else if(phase>=AWARENESS_SECOND){
-  beat=1;opacity=ease((phase-AWARENESS_SECOND)/1.45);
+  beat=0;opacity=ease((phase-AWARENESS_FIRST)/1.05)*(1-ease((phase-(AWARENESS_SECOND-1.0))/1.0));
+ }else if(phase>=AWARENESS_SECOND&&phase<32.3){
+  beat=1;opacity=ease((phase-AWARENESS_SECOND)/1.12)*(1-ease((phase-30.8)/1.5));
  }
  if(beat!==awarenessBeat){
    awarenessBeat=beat;
    awarenessText.textContent=beat===0?'Ты здесь.':beat===1?'Вдали есть движение.':'';
  }
- awarenessText.style.opacity=String(opacity*.92);
+ awarenessText.style.opacity=String(opacity*.98);
 }
 function drawHuman(t){
  const phase=Math.max(0,(elapsed-humanStart)/narrativeSpeed),pitch=Math.min(humanGrid.dx,humanGrid.dy);
@@ -1154,7 +1312,7 @@ function drawHuman(t){
      const size=pitch*.88*p.size*(p.dyn==='star'?Math.min(1.65,p.starSize):1);
      humanStamp(humanPalette.world[p.pal][HUMAN_COLOR_STEPS-1],p,tone,x,y,size,alpha);
    }
-   drawDistantPresence(phase);
+   drawCivilWorld(phase);
    drawFigure(phase);
    ctx.globalAlpha=1;return;
  }
@@ -1645,7 +1803,7 @@ if(entry==='impulse'&&new URLSearchParams(location.search).has("scene")){scene=0
 
 layout();window.addEventListener('resize',()=>{layout(false);if(humanStart!==null){humanPrepare();if(manual)frame(last)}},{passive:true});
 document.getElementById('humanReplay').onclick=()=>location.reload();
-if(new URLSearchParams(location.search).has('phase')){beginHuman();const p=Number(new URLSearchParams(location.search).get('phase'));elapsed=humanStart+Math.max(0,Math.min(42,Number.isFinite(p)?p:0))*narrativeSpeed;}
+if(new URLSearchParams(location.search).has('phase')){beginHuman();const p=Number(new URLSearchParams(location.search).get('phase'));elapsed=humanStart+Math.max(0,Math.min(48,Number.isFinite(p)?p:0))*narrativeSpeed;}
 // The approved manifestation completes in full; after it, taps advance awareness.
 function advance(){
  if(humanStart!==null){
@@ -1653,6 +1811,8 @@ function advance(){
    if(phase<16.7)return;
    if(phase<18){elapsed=humanStart+18.0*narrativeSpeed;}
    else if(phase<23.8){elapsed=humanStart+23.8*narrativeSpeed;}
+   else if(phase<30.0){elapsed=humanStart+30.0*narrativeSpeed;}
+   else if(phase<42.0){elapsed=humanStart+42.0*narrativeSpeed;}
    if(manual)frame(last);
    return;
  }
