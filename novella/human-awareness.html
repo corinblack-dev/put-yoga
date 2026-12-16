@@ -683,6 +683,9 @@ function drawThreshold(age,t,opacity=1,skipHuman=false,onlyHuman=false,frontPhas
  * The landscape is evaluated analytically at each final cell, not a loaded image.
  */
 let humanStart=null,humanAgeAtStart=0,humanParticles=[],humanPalette=null,humanGrid=null,humanLastDraw=-Infinity,humanStill=null,humanMoving=[];
+let humanLandscapeLayer=null,humanLandscapeTick=-1,humanSkipPlan=null,humanUiSettled=false;
+const humanPerfMode=new URLSearchParams(location.search).has('perf');
+let humanPerfSince=0,humanPerfFrames=0,humanPerfCost=0,humanPerfMax=0;
 const clamp01=v=>Math.max(0,Math.min(1,v));
 const humanPaletteRGB=[
  [[3,7,17],[15,26,43]],       // uniform deep night
@@ -868,7 +871,7 @@ function humanMakePalette(){
 }
 
 function humanPrepare(){
- humanMakePalette();humanParticles=[];humanMoving=[];humanStill=null;humanLastDraw=-Infinity;figurePrepare();
+ humanMakePalette();humanParticles=[];humanMoving=[];humanStill=null;humanLandscapeLayer=null;humanLandscapeTick=-1;humanLastDraw=-Infinity;figurePrepare();
  const target=width<700?52000:90000,cols=Math.max(2,Math.round(Math.sqrt(target*width/height))),rows=Math.max(2,Math.round(target/cols));
  const dx=width/cols,dy=height/rows;humanGrid={cols,rows,dx,dy};
  const unit=Math.min(width,height),moonR=unit*.083;
@@ -904,8 +907,12 @@ function humanPrepare(){
    const crestDistance=ty>=ridge3?ty-ridge3:ty>=ridge2?ty-ridge2:1;
    const edgeMotion=ease((crestDistance-.008)/.031);
    const p={tx,ty,x,y,revealNoise:humanNoise(tx*6,ty*8,192),col,row,pal,tone,dyn,wind,edgeMotion,starSize:star?star.r:1,kind:Math.floor(hash(k,3)*humanPalette.count),size:.90+.10*hash(k,4),jitter:hash(k,5),phase:star?star.phase:hash(k,6)*tau};
+   // The complete glyph lattice is preserved. Animate a spatially distributed
+   // subset on a dedicated background layer; the rest retain their glyphs,
+   // tones and positions in the cached landscape.
+   p.live=!!dyn&&(dyn==='star'||hash(k,39)<(dyn==='river'?.28:dyn==='forest'?.095:.15));
    humanParticles.push(p);
-   if(dyn)humanMoving.push(p);
+   if(p.live)humanMoving.push(p);
  }
  // All lunar marks are still the same vector Devanagari glyphs. At double
  // resolution they delineate the curve of the crescent with fewer jagged gaps.
@@ -922,7 +929,10 @@ function humanPrepare(){
 function beginHuman(){
  if(humanStart!==null)return;
  humanStart=elapsed;humanAgeAtStart=elapsed-thresholdStart;
- humanPrepare();civilWorld=null;message.style.opacity='0';pathsUI.classList.remove('choosing');
+ humanPrepare();humanUiSettled=false;humanSkipPlan=null;
+ // Prepare caches before playback begins, not when a new scene reaches them.
+ humanBuildStill();figureBuildStill();civilPrepare();
+ message.style.opacity='0';pathsUI.classList.remove('choosing');
  pathButtons.forEach(b=>b.disabled=true);document.getElementById('humanReplay').hidden=true;
 }
 function humanStamp(sheet,p,tone,x,y,size,alpha){
@@ -937,10 +947,33 @@ function humanBuildStill(){
  g.fillStyle='#030713';g.fillRect(0,0,width,height);
  const pitch=Math.min(humanGrid.dx,humanGrid.dy),tile=HUMAN_TILE;
  for(const p of humanParticles){
-   if(p.dyn)continue;
+   if(p.live)continue;
    const size=pitch*.88*p.size,sheet=humanPalette.world[p.pal][HUMAN_COLOR_STEPS-1];
-   g.drawImage(sheet,p.tone*tile,p.kind*tile,tile,tile,p.x-size*.5,p.y-size*.5,size,size);
+   const [x,y,tone,alpha]=p.dyn?humanLiving(p,HUMAN_REVEAL_END,pitch):[p.x,p.y,p.tone,1];
+   g.globalAlpha=alpha;
+   g.drawImage(sheet,tone*tile,p.kind*tile,tile,tile,x-size*.5,y-size*.5,size,size);
  }
+}
+// The living landscape is an independently refreshed buffer. Moving
+// figures, text and camera-level composition can now follow every RAF.
+function drawHumanLandscape(phase,pitch){
+ humanBuildStill();
+ if(!humanLandscapeLayer){
+   humanLandscapeLayer=glyphCanvas(width,height);
+   humanLandscapeTick=-1;
+ }
+ const tick=Math.floor(phase*30);
+ if(tick!==humanLandscapeTick){
+   const {g}=humanLandscapeLayer;
+   g.globalAlpha=1;g.globalCompositeOperation='source-over';g.drawImage(humanStill,0,0,width,height);
+   for(const p of humanMoving){
+     const [x,y,tone,alpha]=humanLiving(p,phase,pitch);
+     const size=pitch*.88*p.size*(p.dyn==='star'?Math.min(1.65,p.starSize):1);
+     stampCivil(g,humanPalette.world[p.pal][HUMAN_COLOR_STEPS-1],p.kind,tone,x,y,size,alpha);
+   }
+   g.globalAlpha=1;humanLandscapeTick=tick;
+ }
+ ctx.globalAlpha=1;ctx.drawImage(humanLandscapeLayer.c,0,0,width,height);
 }
 function humanLiving(p,time,pitch){
  let x=p.x,y=p.y,light=p.tone,alpha=1;
@@ -991,14 +1024,14 @@ const FIGURE_COAT_ASYM='M -23 108 Q -28 128 -32 147 Q -35 157 -36 164 Q -24 168 
 const FIGURE_HEAD=WANDERER_LOOK==='hood'?FIGURE_HOOD:FIGURE_WRAP;
 const FIGURE_COAT=WANDERER_LOOK==='hood'?FIGURE_COAT_LEFT+' '+FIGURE_COAT_RIGHT:FIGURE_COAT_ASYM+' '+FIGURE_COAT_RIGHT;
 const FIGURE_OUTLINE=FIGURE_BODY+' '+FIGURE_HEAD+' '+FIGURE_COAT;
-let figureShape=null,figureBodyShape=null,figureHatShape=null,figureCoatShape=null,figureMaskContext=null,figureGlyphs=[],figurePlacement=null;
+let figureShape=null,figureBodyShape=null,figureHatShape=null,figureCoatShape=null,figureMaskContext=null,figureGlyphs=[],figurePlacement=null,figureStill=null;
 function figurePrepare(){
  if(!figureShape){figureShape=new Path2D(FIGURE_OUTLINE);figureBodyShape=new Path2D(FIGURE_BODY);figureHatShape=new Path2D(FIGURE_HEAD);figureCoatShape=new Path2D(FIGURE_COAT);figureMaskContext=document.createElement('canvas').getContext('2d');}
  const h=Math.min(height*.285,width*.57,290),scale=h/216;
  const cx=width*.275,feet=height*.925,top=feet-h;
  const pitch=Math.max(1.22,Math.min(1.87,h/132)),step=pitch/scale;
  figurePlacement={cx,feet,top,h,scale,pitch};
- figureGlyphs=[];
+ figureGlyphs=[];figureStill=null;
  // Explicit union for glyph sampling, independent of path winding.
  const inside=(x,y)=>figureMaskContext.isPointInPath(figureBodyShape,x,y)||figureMaskContext.isPointInPath(figureHatShape,x,y)||figureMaskContext.isPointInPath(figureCoatShape,x,y);
  let i=0;
@@ -1057,6 +1090,17 @@ function figurePrepare(){
  }
 }
 function figureOpacity(p,phase){return ease((phase-FIGURE_START-p.delay)/2.45);}
+function figureBuildStill(){
+ if(figureStill||!figurePlacement)return;
+ const {cx,top,h,scale,pitch}=figurePlacement,pad=Math.max(4,pitch*2);
+ const x=cx-50*scale-pad,y=top-pad;
+ const sprite=glyphCanvas(100*scale+pad*2,h+pad*2);
+ for(const p of figureGlyphs){
+   stampCivil(sprite.g,humanPalette.figure[p.material],p.kind,p.tone,
+     cx+p.gx*scale-x,top+p.gy*scale-y,pitch*p.size,1);
+ }
+ sprite.g.globalAlpha=1;figureStill={sprite,x,y};
+}
 function drawFigure(phase){
  if(phase<=FIGURE_START||!figurePlacement)return;
  const {cx,feet,top,h,scale,pitch}=figurePlacement;
@@ -1070,8 +1114,17 @@ function drawFigure(phase){
  shade.addColorStop(1,'rgba(3,7,19,'+(.96*ease(time/.75))+')');
  ctx.globalAlpha=1;ctx.fillStyle=shade;ctx.fillRect(-52,0,104,219);
  ctx.restore();
- // All visible anatomy, contours and fabric are fine Devanagari glyphs.
+ // Once manifested, all the same glyphs are composited as a single
+ // procedural sprite. Breathing remains smooth, anchored at the feet.
  ctx.globalCompositeOperation='source-over';
+ if(phase>=FIGURE_END+.05){
+   figureBuildStill();const f=figureStill;
+   const breath=Math.sin(phase*1.15)*(.29+.78*ease((phase-18.0)/2.0));
+   ctx.globalAlpha=1;ctx.save();ctx.translate(0,feet);
+   ctx.scale(1,1-breath/h);
+   ctx.drawImage(f.sprite.c,f.x,f.y-feet,f.sprite.w,f.sprite.h);
+   ctx.restore();return;
+ }
  for(const p of figureGlyphs){
    const q=figureOpacity(p,phase);if(q<.004)continue;
    const settle=1-q;
@@ -1160,7 +1213,18 @@ function makeCivilTrail(trail,unit){
        tone:clampTone(5.8+3.0*near+1.65*(1-edge)+1.65*hash(k,3)+(trail.id==='east'?.95:0)),size:pitch*(.81+.22*hash(k,4)),alpha:(.49+.24*hash(k,5)+(trail.id==='east'?.12:0))*endFade*(.80+.20*rough),edge});
    }
  }
- return {...trail,marks};
+ let settled=null;
+ if(marks.length){
+   const x=Math.floor(Math.min(...marks.map(p=>p.x))-4),y=Math.floor(Math.min(...marks.map(p=>p.y))-4);
+   const maxX=Math.ceil(Math.max(...marks.map(p=>p.x))+4),maxY=Math.ceil(Math.max(...marks.map(p=>p.y))+4);
+   const sprite=glyphCanvas(maxX-x,maxY-y);
+   for(const p of marks){
+     const sheet=p.edge>.76?humanPalette.world[5][HUMAN_COLOR_STEPS-1]:humanPalette.figure[4];
+     stampCivil(sprite.g,sheet,p.kind,p.tone,p.x-x,p.y-y,p.size,ease((1-p.t+.06)/.09)*p.alpha);
+   }
+   sprite.g.globalAlpha=1;settled={sprite,x,y};
+ }
+ return {...trail,marks,settled};
 }
 function makeCivilHouse(record,index,unit){
  const [x,y,relative,style,at]=record,h=Math.max(10,unit*relative),w=h*(style==='tower'?.63:style==='flat'?1.24:1.16);
@@ -1233,6 +1297,9 @@ function drawCivilWorld(phase){
  for(const road of civilWorld.roads){
    const lead=clamp01((phase-road.at)/road.duration);
    if(lead<=0)continue;
+   if(lead>=1&&phase-road.at>=1&&road.settled){
+     const {sprite,x,y}=road.settled;ctx.globalAlpha=1;ctx.drawImage(sprite.c,x,y,sprite.w,sprite.h);continue;
+   }
    for(const p of road.marks){
      const fade=ease((lead-p.t+.06)/.09)*ease((phase-road.at)/1.0);if(fade<.005)continue;
      humanStamp(p.edge>.76?humanPalette.world[5][HUMAN_COLOR_STEPS-1]:humanPalette.figure[4],p,p.tone,p.x,p.y,p.size,fade*p.alpha);
@@ -1280,10 +1347,14 @@ function drawHuman(t){
  ctx.fillStyle=phase<HUMAN_REVEAL_START?'#000000':'rgb('+[Math.round(3*night),Math.round(7*night),Math.round(19*night)].join(',')+')';
  ctx.fillRect(0,0,width,height);
  // UI is also absent during the black interval.
- message.style.opacity=String(.93*(1-ease(phase/.6)));
- pathsUI.classList.toggle('visible',phase<1.1);
- pathButtons.forEach((b,j)=>{b.style.opacity=String(j===0?1-ease(phase/.95):fadeOther);b.disabled=true});
- document.getElementById('humanReplay').hidden=phase<HUMAN_REVEAL_END;
+ if(phase<1.1||!humanUiSettled){
+   message.style.opacity=String(.93*(1-ease(phase/.6)));
+   pathsUI.classList.toggle('visible',phase<1.1);
+   pathButtons.forEach((b,j)=>{b.style.opacity=String(j===0?1-ease(phase/.95):fadeOther);b.disabled=true});
+   humanUiSettled=phase>=1.1;
+ }
+ const replay=document.getElementById('humanReplay'),shouldHide=phase<HUMAN_REVEAL_END;
+ if(replay.hidden!==shouldHide)replay.hidden=shouldHide;
  if(phase<HUMAN_DARK_START){
    ctx.globalCompositeOperation='lighter';
    if(fadeOther>.004){
@@ -1299,12 +1370,7 @@ function drawHuman(t){
  }
  if(phase<HUMAN_REVEAL_START)return; // true black, no stars, marks, text or controls
  if(phase>=HUMAN_REVEAL_END){
-   humanBuildStill();ctx.drawImage(humanStill,0,0,width,height);
-   for(const p of humanMoving){
-     const [x,y,tone,alpha]=humanLiving(p,phase,pitch);
-     const size=pitch*.88*p.size*(p.dyn==='star'?Math.min(1.65,p.starSize):1);
-     humanStamp(humanPalette.world[p.pal][HUMAN_COLOR_STEPS-1],p,tone,x,y,size,alpha);
-   }
+   drawHumanLandscape(phase,pitch);
    drawCivilWorld(phase);
    drawFigure(phase);
    ctx.globalAlpha=1;return;
@@ -1479,7 +1545,36 @@ function particle(x,y,size,color,alpha){
 function localPauseReady(){return pauseAt!==null&&elapsed-pauseAt>=1.6+5*narrativeSpeed;}
 function frame(now){
   const delta=Math.min(.1,Math.max(0,(now-last)/1000));last=now;
-  if(!paused&&!document.hidden)elapsed+=delta*narrativeSpeed;
+  if(!paused&&!document.hidden){
+    if(humanSkipPlan&&humanStart!==null){
+      const plan=humanSkipPlan;plan.progress=Math.min(plan.duration,plan.progress+delta);
+      elapsed=lerp(plan.start,plan.target,ease(plan.progress/plan.duration));
+      if(plan.progress>=plan.duration)humanSkipPlan=null;
+    }else elapsed+=delta*narrativeSpeed;
+  }
+  if(humanStart!==null){
+    const age=(elapsed-humanStart)/narrativeSpeed;
+    // Keep the expensive original manifestation at its original 30 Hz
+    // budget. The main narrative, walker and dialogue are never artificially
+    // throttled after the landscape has appeared.
+    if(!manual&&age<HUMAN_REVEAL_END){
+      const tick=Math.floor(age*30);
+      if(tick===humanLastDraw){requestAnimationFrame(frame);return;}
+      humanLastDraw=tick;
+    }
+    const startCost=humanPerfMode?performance.now():0;
+    ctx.setTransform(dpr,0,0,dpr,0,0);drawHuman(elapsed);
+    if(humanPerfMode&&!manual&&age>=FIGURE_END){
+      if(!humanPerfSince)humanPerfSince=now;
+      const cost=performance.now()-startCost;
+      humanPerfFrames++;humanPerfCost+=cost;humanPerfMax=Math.max(humanPerfMax,cost);
+      if(now-humanPerfSince>=1000){
+        canvas.dataset.perf=JSON.stringify({fps:Math.round(humanPerfFrames*1000/(now-humanPerfSince)),avgDrawMs:Math.round(10*humanPerfCost/humanPerfFrames)/10,maxDrawMs:Math.round(humanPerfMax),movingGlyphs:humanMoving.length,allGlyphs:humanParticles.length});
+        humanPerfSince=now;humanPerfFrames=0;humanPerfCost=0;humanPerfMax=0;
+      }
+    }
+    if(!manual)requestAnimationFrame(frame);return;
+  }
   if(!paused&&!document.hidden)updatePractice(delta);
   if(finishAt!==null&&scene===3&&elapsed-finishAt>=5.333333){scene=4;sceneStart=elapsed;pauseAt=elapsed;dissolveAt=null;layout(true)}
   if(finishAt!==null&&scene===6&&elapsed-finishAt>=8/1.5){scene=7;sceneStart=elapsed;pauseAt=elapsed;dissolveAt=null;layout(true)}
@@ -1542,15 +1637,9 @@ function frame(now){
     if(scene===2)soundStart=elapsed;
     layout(true);
   }
-  if(humanStart!==null&&!manual){
-    const age=(elapsed-humanStart)/narrativeSpeed;
-    if(age-humanLastDraw<(age>=HUMAN_REVEAL_END?1/24:1/30)){requestAnimationFrame(frame);return;}
-    humanLastDraw=age;
-  }
   ctx.setTransform(dpr,0,0,dpr,0,0);
   ctx.fillStyle='#020203';ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
   ctx.fillRect(0,0,width,height);
-  if(humanStart!==null){drawHuman(elapsed);if(!manual)requestAnimationFrame(frame);return;}
   const localTime=elapsed-sceneStart;
   const dissolving=dissolveAt!==null;
   // The disappearance alone runs at 150% speed; the initial manifestation is unchanged.
@@ -1794,19 +1883,24 @@ if(entry==='impulse'&&new URLSearchParams(location.search).has("scene")){scene=0
  }
 }
 
-layout();window.addEventListener('resize',()=>{layout(false);if(humanStart!==null){humanPrepare();if(manual)frame(last)}},{passive:true});
+layout();window.addEventListener('resize',()=>{layout(false);if(humanStart!==null){humanPrepare();humanBuildStill();figureBuildStill();civilPrepare();if(manual)frame(last)}},{passive:true});
 document.getElementById('humanReplay').onclick=()=>location.reload();
 if(new URLSearchParams(location.search).has('phase')){beginHuman();const p=Number(new URLSearchParams(location.search).get('phase'));elapsed=humanStart+Math.max(0,Math.min(48,Number.isFinite(p)?p:0))*narrativeSpeed;}
 // The approved manifestation completes in full; after it, taps advance awareness.
 function advance(){
  if(humanStart!==null){
-   const phase=(elapsed-humanStart)/narrativeSpeed;
-   if(phase<16.7)return;
-   if(phase<18){elapsed=humanStart+18.0*narrativeSpeed;}
-   else if(phase<23.8){elapsed=humanStart+23.8*narrativeSpeed;}
-   else if(phase<30.0){elapsed=humanStart+30.0*narrativeSpeed;}
-   else if(phase<42.0){elapsed=humanStart+42.0*narrativeSpeed;}
-   if(manual)frame(last);
+   const current=(elapsed-humanStart)/narrativeSpeed;
+   if(current<16.7)return;
+   const phase=humanSkipPlan?(humanSkipPlan.target-humanStart)/narrativeSpeed:current;
+   const next=phase<18?18:phase<23.8?23.8:phase<30?30:phase<42?42:null;
+   if(next===null)return;
+   const target=humanStart+next*narrativeSpeed;
+   if(manual){elapsed=target;frame(last);}
+   else{
+     // Tap accelerates through the in-between animation rather than
+     // teleporting the traveller or skipping the settlement fade.
+     humanSkipPlan={start:elapsed,target,progress:0,duration:Math.min(1.65,Math.max(.5,(next-current)*.16))};
+   }
    return;
  }
  const age=elapsed-sceneStart;
