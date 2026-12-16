@@ -95,12 +95,13 @@ html[data-button-size="wide"] :is(.game-start button,.practice button){padding:1
 html[data-button-size="wide"] .game-start button{width:min(100%,310px)}
 html[data-button-size="wide"] .practice button{flex:1}
 #humanReplay{position:absolute;z-index:10;top:max(12px,env(safe-area-inset-top));right:12px;padding:8px 12px;min-height:44px;background:#080706ba;border:1px solid #6c583c;border-radius:3px;color:#cdb78e;font:12px Georgia,serif;cursor:pointer}#humanReplay[hidden]{display:none}
-/* Compact, code-built notification window in the manner of early RPG dialogues. */
-#humanAwareness{position:absolute;z-index:3;top:24%;left:50%;transform:translate(-50%,-50%);margin:0;width:max-content;max-width:88vw;min-width:184px;box-sizing:border-box;padding:13px 30px 15px;pointer-events:none;text-align:center;color:#e8dfcb;font:400 clamp(18px,1.9vw,25px)/1.45 var(--narrative-family,Georgia,serif);letter-spacing:.035em;text-shadow:0 2px 6px #030713;opacity:0;background:#92744d;clip-path:polygon(5px 0,calc(100% - 5px) 0,calc(100% - 5px) 2px,100% 2px,100% calc(100% - 5px),calc(100% - 2px) calc(100% - 5px),calc(100% - 2px) 100%,5px 100%,5px calc(100% - 2px),0 calc(100% - 2px),0 5px,5px 5px);isolation:isolate;}
-#humanAwareness::before{content:"";position:absolute;inset:1px;background:linear-gradient(180deg,#131b24f7,#070d17fa);clip-path:polygon(4px 0,calc(100% - 4px) 0,calc(100% - 4px) 2px,100% 2px,100% calc(100% - 4px),calc(100% - 2px) calc(100% - 4px),calc(100% - 2px) 100%,4px 100%,4px calc(100% - 2px),0 calc(100% - 2px),0 4px,4px 4px);z-index:-1}
-#humanAwareness::after{content:"";position:absolute;inset:5px;border:1px solid #5b5443;border-top-color:#a48c60;border-bottom-color:#73664f;pointer-events:none;z-index:-1;background:linear-gradient(90deg,#c7a86f 0 6px,transparent 6px calc(100% - 6px),#c7a86f calc(100% - 6px)) top left/100% 2px no-repeat,linear-gradient(90deg,#c7a86f 0 6px,transparent 6px calc(100% - 6px),#c7a86f calc(100% - 6px)) bottom left/100% 2px no-repeat;}
-@media(max-width:700px){#humanAwareness{top:26%;font-size:clamp(17px,4.6vw,22px);max-width:88vw;padding:12px 24px 14px;min-width:154px}}
-@media(max-height:500px){#humanAwareness{top:25%;font-size:17px;padding:10px 24px 12px}}
+/* HUMAN 12 — a very light, transparent contour rather than a solid dialogue box. */
+#humanAwareness{position:absolute;z-index:3;top:24%;left:50%;transform:translate(-50%,-50%);margin:0;width:max-content;max-width:89vw;min-width:0;box-sizing:border-box;padding:9px 22px 10px;pointer-events:none;text-align:center;color:#e8dfcb;font:400 clamp(18px,1.9vw,25px)/1.45 var(--narrative-family,Georgia,serif);letter-spacing:.035em;text-shadow:0 2px 6px #030713,0 0 15px #030713;opacity:0;background:transparent;border:1px solid rgba(166,151,117,.34);border-radius:1px;isolation:isolate}
+#humanAwareness::before,#humanAwareness::after{content:"";position:absolute;width:7px;height:7px;pointer-events:none;border-color:rgba(191,169,126,.66);border-style:solid;border-width:0}
+#humanAwareness::before{left:-1px;top:-1px;border-top-width:1px;border-left-width:1px}
+#humanAwareness::after{right:-1px;bottom:-1px;border-right-width:1px;border-bottom-width:1px}
+@media(max-width:700px){#humanAwareness{top:26%;font-size:clamp(17px,4.6vw,22px);max-width:88vw;padding:8px 16px 9px}}
+@media(max-height:500px){#humanAwareness{top:25%;font-size:17px;padding:7px 16px 8px}}
 </style>
 <script>/* Author-selected Design Lab 02 configuration. */const selectedDesign=Object.freeze({"button":"halo","buttonSize":"compact","mottoWrap":"auto","wrap":"2","titleY":"15","mottoY":"78","actionY":"85","textY":"81","textSize":"90","cover":"4","type":"9"}),root=document.documentElement;root.dataset.design=selectedDesign.type;root.dataset.button=selectedDesign.button;root.dataset.buttonSize=selectedDesign.buttonSize;</script></head>
 <body>
@@ -1113,32 +1114,18 @@ function civilCurve(points,t){
   return .5*((2*b)+(-a+c)*u+(2*a-5*b+4*c-d)*u2+(-a+3*b-3*c+d)*u3);
  });
 }
-// The trails stay on their respective sides of the existing river.
-// Switchbacks rise towards the settlements, not straight across the mountains.
+// Two low, irregular footpaths only. Never climb into the distant mountains.
+// The left path vanishes at the bend in the valley. The right approaches the hamlet.
 const CIVIL_TRAILS=[
- {id:'east',at:21.8,duration:3.1,points:[[.81,.94],[.745,.855],[.712,.815],[.692,.768],[.659,.712],[.674,.691],[.715,.654],[.742,.617],[.767,.571],[.793,.525]],wide:1.04},
- {id:'west',at:25.8,duration:7.8,points:[[.295,.928],[.323,.875],[.354,.821],[.383,.756],[.423,.693],[.405,.632],[.426,.580],[.381,.538],[.319,.514],[.284,.480]],wide:1.15},
- {id:'branch',at:31.2,duration:6.6,points:[[.715,.654],[.766,.673],[.818,.641],[.854,.590],[.823,.543],[.793,.525]],wide:.62},
- {id:'town',at:33.0,duration:6.4,points:[[.381,.538],[.397,.505],[.445,.488],[.462,.461],[.433,.440],[.387,.433],[.347,.442]],wide:.56}
+ {id:'east',at:21.8,duration:3.1,points:[[.791,.911],[.748,.852],[.720,.826],[.691,.777],[.668,.742],[.677,.721],[.703,.706],[.735,.718],[.758,.713]],wide:.78},
+ {id:'west',at:26.7,duration:6.4,points:[[.295,.928],[.315,.895],[.333,.866],[.358,.824],[.370,.784],[.408,.746],[.426,.717],[.432,.695]],wide:.77}
 ];
-// Individual houses at ground coordinates on the hill terraces.
-// Flat stone roofs and steep wooden roofs are mixed; no modern buildings.
+// A single low hamlet on the east bank: five modest houses clustered on
+// the valley floor, with the distant mountain ridge entirely untouched.
 const CIVIL_HOUSES=[
- // Near hamlet on the east bank, the first place the eye discovers.
- [.707,.716,.050,'gable',29.0],[.754,.731,.057,'gable',29.5],[.798,.720,.051,'flat',30.0],
- [.836,.694,.043,'gable',30.45],[.777,.675,.046,'flat',30.8],[.739,.679,.035,'gable',31.1],
- [.859,.661,.037,'flat',31.7],[.814,.647,.034,'gable',32.0],
- // West village, set higher into the mountainside.
- [.312,.592,.044,'gable',31.0],[.352,.575,.039,'flat',31.3],[.265,.569,.041,'gable',31.6],
- [.287,.530,.036,'flat',32.0],[.330,.527,.032,'gable',32.3],[.369,.532,.029,'flat',32.7],
- [.231,.536,.031,'gable',33.1],[.253,.507,.027,'flat',33.4],
- // Distant terraced mountain town: roofs, lanes and a tall central house.
- [.738,.534,.029,'flat',33.2],[.772,.526,.035,'gable',33.6],[.817,.529,.027,'flat',34.0],
- [.851,.503,.023,'flat',34.3],[.789,.493,.033,'tower',34.7],[.751,.488,.024,'gable',34.9],
- [.824,.478,.023,'flat',35.3],[.870,.467,.022,'gable',35.6],[.716,.510,.022,'flat',35.8],
- // Small high settlement on the far western ridge.
- [.363,.457,.022,'flat',36.0],[.394,.460,.025,'gable',36.3],[.425,.451,.023,'flat',36.6],
- [.454,.467,.020,'flat',36.9],[.414,.427,.024,'tower',37.1],[.381,.431,.020,'gable',37.4]
+ [.716,.743,.042,'gable',29.5],[.752,.758,.046,'gable',30.35],
+ [.790,.742,.041,'flat',31.1],[.744,.716,.036,'flat',31.95],
+ [.779,.711,.034,'gable',32.8]
 ];
 function makeCivilTrail(trail,unit){
  const points=trail.points,lookup=[],segments=180;
@@ -1155,7 +1142,8 @@ function makeCivilTrail(trail,unit){
    const a=lookup[idx-1],b=lookup[idx],q=(dist-a.len)/Math.max(.001,b.len-a.len),t=lerp(a.t,b.t,q);
    const p=civilCurve(points,t),next=civilCurve(points,Math.min(1,t+.002)),prev=civilCurve(points,Math.max(0,t-.002));
    const vx=(next[0]-prev[0])*width,vy=(next[1]-prev[1])*height,l=Math.hypot(vx,vy)||1,nx=-vy/l,ny=vx/l;
-   const near=clamp01((p[1]-.43)/.51),half=(2.0+unit*.013*Math.pow(near,1.6))*trail.wide*.66;
+   const near=clamp01((p[1]-.43)/.51),varied=.83+.17*Math.sin(t*37+trail.wide*21)+.13*Math.sin(t*91);
+   const half=(1.6+unit*.011*Math.pow(near,1.6))*trail.wide*.71*varied;
    const cols=Math.max(2,Math.ceil(half*2/pitch));
    for(let j=0;j<=cols;j++){
      const off=lerp(-half,half,j/cols),k=671531+serial++;
@@ -1164,8 +1152,12 @@ function makeCivilTrail(trail,unit){
      // Keep the channel entirely intact even at a tight switchback.
      const channel=humanChannel(x/width,y/height);
      if(channel&&channel.distance<channel.w+channel.bank*.2)continue;
+     // Small patches of untouched ground break the regularity of an artificial glowing road.
+     const rough=humanNoise(x/width*48,y/height*53,601);
+     if(hash(k,6)<.055+edge*.15+(rough<.28?.13:0))continue;
+     const endFade=trail.id==='west'?1-.82*ease((t-.72)/.28):1-.62*ease((t-.83)/.17);
      marks.push({t,x,y,kind:Math.floor(hash(k,2)*humanPalette.count),
-       tone:clampTone(6+3.8*near+2.2*(1-edge)+2.2*hash(k,3)),size:pitch*(.85+.22*hash(k,4)),alpha:.64+.25*hash(k,5),edge});
+       tone:clampTone(5.8+3.0*near+1.65*(1-edge)+1.65*hash(k,3)),size:pitch*(.81+.22*hash(k,4)),alpha:(.49+.24*hash(k,5))*endFade*(.80+.20*rough),edge});
    }
  }
  return {...trail,marks};
@@ -1243,7 +1235,7 @@ function drawCivilWorld(phase){
    if(lead<=0)continue;
    for(const p of road.marks){
      const fade=ease((lead-p.t+.06)/.09)*ease((phase-road.at)/1.0);if(fade<.005)continue;
-     humanStamp(p.edge>.76?humanPalette.figure[4]:humanPalette.figure[1],p,p.tone,p.x,p.y,p.size,fade*p.alpha);
+     humanStamp(p.edge>.76?humanPalette.world[5][HUMAN_COLOR_STEPS-1]:humanPalette.figure[4],p,p.tone,p.x,p.y,p.size,fade*p.alpha);
    }
  }
  ctx.globalAlpha=1;
@@ -1258,7 +1250,7 @@ function drawCivilWorld(phase){
  const t=Math.max(0,phase-23.6),travel=ease(t/15.5);
  const road=CIVIL_TRAILS[0].points;
  // Starting at the bend in the middle distance, then walking uphill.
- const along=lerp(.42,.79,travel),p=civilCurve(road,along);
+ const along=lerp(.49,.89,travel),p=civilCurve(road,along);
  const f=civilWorld.traveller,scale=lerp(1,.70,travel),bob=Math.sin(t*5)*.65*(1-travel);
  ctx.globalAlpha=show*.98;
  ctx.drawImage(f.sprite.c,p[0]*width-f.sx*scale,p[1]*height-f.sy*scale+bob,f.sprite.w*scale,f.sprite.h*scale);
