@@ -806,6 +806,10 @@ function humanWorld(x,y){
 }
 const HUMAN_TILE=24,HUMAN_TONES=16,HUMAN_COLOR_STEPS=9;
 const humanGold=[[119,72,22],[255,233,178]];
+// Author-approved 01 + 05: lunar character contours, mobile-readable valley.
+// Keep the original pigments; raise only luminance, glyph legibility and local bloom.
+const HUMAN_MOBILE_LIGHT=[0,0,3.2,3.4,3.0,1.9,3.7,1.8,3.4,1,1];
+const HUMAN_HALO_TILE=HUMAN_TILE*2;
 
 // Fade follows the original branch's own longitudinal coordinate.
 // u=1 is its outer tip, u=0 is the nucleus. Geometry never changes.
@@ -855,11 +859,25 @@ function humanMakePalette(){
      for(let tone=0;tone<HUMAN_TONES;tone++){
        const q=tone/(HUMAN_TONES-1),rgb=pair[0].map((v,k)=>Math.round(lerp(lerp(humanGold[0][k],humanGold[1][k],q),lerp(v,pair[1][k],q),blend)));
        g.save();g.translate((tone+.5)*tile,(kind+.5)*tile);g.scale(factor,-factor);g.translate(-(x0+x1)/2,-(y0+y1)/2);
-       g.fillStyle='rgb('+rgb.join(',')+')';g.fill(shape);g.restore();
+       g.fillStyle='rgb('+rgb.map(v=>Math.round(Math.min(255,v*1.22+(pair[1][0]>40?10*q:0)))).join(',')+')';g.fill(shape);g.restore();
      }
    }return c;
  }
+ // A single, pre-baked halo per glyph and selected pigment. No per-frame
+ // blur/filter: the same atlas is used in the reveal and cached animation.
+ function halo(rgb){
+   const tile=HUMAN_HALO_TILE,c=document.createElement('canvas');
+   c.width=tile;c.height=tile*count;
+   const g=c.getContext('2d'),color='rgb('+rgb.join(',')+')';
+   for(let kind=0;kind<count;kind++){
+     const [shape,[x0,y0,x1,y1]]=shapes[kind],factor=(HUMAN_TILE-3)/Math.max(x1-x0,y1-y0);
+     g.save();g.translate(tile*.5,(kind+.5)*tile);g.scale(factor,-factor);g.translate(-(x0+x1)/2,-(y0+y1)/2);
+     g.shadowColor=color;g.shadowBlur=10;g.fillStyle=color;g.globalAlpha=.72;g.fill(shape);g.restore();
+   }
+   return c;
+ }
  humanPalette={count,gold:sheet(humanGold,0),world:humanPaletteRGB.map(pair=>Array(HUMAN_COLOR_STEPS).fill(sheet(pair,1))),
+ halo:{6:halo([115,186,202]),8:halo([178,199,210]),9:halo([255,229,173]),10:halo([255,246,218]),figure:halo([248,239,209])},
  figure:[
    sheet(WANDERER_LOOK==='hood'?[[21,36,49],[151,174,181]]:[[36,39,35],[176,174,149]],1),
    sheet([[31,27,22],[201,166,123]],1),
@@ -940,19 +958,33 @@ function humanStamp(sheet,p,tone,x,y,size,alpha){
  ctx.drawImage(sheet,tone*tile,p.kind*tile,tile,tile,x-size*.5,y-size*.5,size,size);
 }
 
+function stampHumanHalo(g,sheet,kind,x,y,size,alpha){
+ const tile=HUMAN_HALO_TILE,span=size*2.15;
+ g.globalAlpha=clamp01(alpha);
+ g.drawImage(sheet,0,kind*tile,tile,tile,x-span*.5,y-span*.5,span,span);
+}
+function stampHumanWorld(g,p,tone,x,y,pitch,alpha){
+ const isSky=p.pal<2;
+ const variation=p.pal===4||p.pal===7?.55+.45*Math.sin(p.tx*30+p.ty*30):1;
+ const shade=p.pal>=2&&p.pal<=4||p.pal===7?.21*(.5+.5*Math.sin(p.tx*12+p.ty*9)):0;
+ const light=clampTone(tone+HUMAN_MOBILE_LIGHT[p.pal]*variation-shade*1.5);
+ const size=pitch*.88*p.size*(p.dyn==='star'?Math.min(1.65,p.starSize):1)*(isSky?1:1.30);
+ const halo=humanPalette.halo[p.pal];
+ if(halo&&light>=11)stampHumanHalo(g,halo,p.kind,x,y,size*1.10,alpha*.20);
+ stampCivil(g,humanPalette.world[p.pal][HUMAN_COLOR_STEPS-1],p.kind,light,x,y,size,alpha);
+}
 function humanBuildStill(){
  if(humanStill)return;
  humanStill=document.createElement('canvas');humanStill.width=Math.round(width*dpr);humanStill.height=Math.round(height*dpr);
  const g=humanStill.getContext('2d',{alpha:false});g.setTransform(dpr,0,0,dpr,0,0);
  g.fillStyle='#030713';g.fillRect(0,0,width,height);
- const pitch=Math.min(humanGrid.dx,humanGrid.dy),tile=HUMAN_TILE;
+ const pitch=Math.min(humanGrid.dx,humanGrid.dy);
  for(const p of humanParticles){
    if(p.live)continue;
-   const size=pitch*.88*p.size,sheet=humanPalette.world[p.pal][HUMAN_COLOR_STEPS-1];
    const [x,y,tone,alpha]=p.dyn?humanLiving(p,HUMAN_REVEAL_END,pitch):[p.x,p.y,p.tone,1];
-   g.globalAlpha=alpha;
-   g.drawImage(sheet,tone*tile,p.kind*tile,tile,tile,x-size*.5,y-size*.5,size,size);
+   stampHumanWorld(g,p,tone,x,y,pitch,alpha);
  }
+ g.globalAlpha=1;
 }
 // The living landscape is an independently refreshed buffer. Moving
 // figures, text and camera-level composition can now follow every RAF.
@@ -968,8 +1000,7 @@ function drawHumanLandscape(phase,pitch){
    g.globalAlpha=1;g.globalCompositeOperation='source-over';g.drawImage(humanStill,0,0,width,height);
    for(const p of humanMoving){
      const [x,y,tone,alpha]=humanLiving(p,phase,pitch);
-     const size=pitch*.88*p.size*(p.dyn==='star'?Math.min(1.65,p.starSize):1);
-     stampCivil(g,humanPalette.world[p.pal][HUMAN_COLOR_STEPS-1],p.kind,tone,x,y,size,alpha);
+     stampHumanWorld(g,p,tone,x,y,pitch,alpha);
    }
    g.globalAlpha=1;humanLandscapeTick=tick;
  }
@@ -1086,18 +1117,25 @@ function figurePrepare(){
    const delay=vertical*2.35+hash(k,4)*.68;
    const angle=hash(k,5)*tau;
    const distance=2.2+9.4*hash(k,6);
-   figureGlyphs.push({gx,gy,delay,angle,distance,material,tone:Math.round(Math.min(15,Math.max(0,tone))),kind:Math.floor(hash(k,3)*humanPalette.count),size:.89+.08*grain,phase:hash(k,7)*tau});
+   const rim=material===2||rightEdge;
+   if(rim)material=2;
+   tone=clampTone(tone+(rim?3.2:nearEdge?1.44:.9*(.6+.4*clothFold))-.24*3.1*(1-lit));
+   const glow=rim?.82:((nearEdge&&tone>=12)||(clothFold>.94&&lit>.55&&tone>=13))?.35:0;
+   figureGlyphs.push({gx,gy,delay,angle,distance,material,tone,kind:Math.floor(hash(k,3)*humanPalette.count),size:(.89+.08*grain)*(rim?1.48:1.0816),glow,phase:hash(k,7)*tau});
  }
 }
 function figureOpacity(p,phase){return ease((phase-FIGURE_START-p.delay)/2.45);}
+function stampHumanFigure(g,p,x,y,size,alpha,tone=p.tone){
+ if(p.glow)stampHumanHalo(g,humanPalette.halo.figure,p.kind,x,y,size*1.10,alpha*p.glow);
+ stampCivil(g,humanPalette.figure[p.material],p.kind,tone,x,y,size,alpha);
+}
 function figureBuildStill(){
  if(figureStill||!figurePlacement)return;
  const {cx,top,h,scale,pitch}=figurePlacement,pad=Math.max(4,pitch*2);
  const x=cx-50*scale-pad,y=top-pad;
  const sprite=glyphCanvas(100*scale+pad*2,h+pad*2);
  for(const p of figureGlyphs){
-   stampCivil(sprite.g,humanPalette.figure[p.material],p.kind,p.tone,
-     cx+p.gx*scale-x,top+p.gy*scale-y,pitch*p.size,1);
+   stampHumanFigure(sprite.g,p,cx+p.gx*scale-x,top+p.gy*scale-y,pitch*p.size,1);
  }
  sprite.g.globalAlpha=1;figureStill={sprite,x,y};
 }
@@ -1135,7 +1173,7 @@ function drawFigure(phase){
          y=gy+Math.sin(p.angle)*p.distance*settle*settle+breath;
    const light=p.material===2?Math.round(p.tone+.48*Math.sin(phase*.56+p.gy*.027)):p.tone;
    const size=pitch*p.size*(.68+.32*q);
-   humanStamp(humanPalette.figure[p.material],p,Math.max(0,Math.min(15,light)),x,y,size,q);
+   stampHumanFigure(ctx,p,x,y,size,q,clampTone(light));
  }
  ctx.globalAlpha=1;
 }
@@ -1264,25 +1302,32 @@ function makeCivilHouse(record,index,unit){
  return {sprite,at,x:x*width-sx,y:y*height-sy,depth:y};
 }
 function makeCivilTraveller(unit){
- const h=Math.max(32,Math.min(65,unit*.067)),w=h*.30,margin=3;
+ // Approved 01 silhouette: proportionate hood, lowered shoulders, a long
+ // layered coat and separated booted legs. All visible detail is Devanagari.
+ const h=Math.max(43,Math.min(73,unit*.095)),w=h*.46,margin=5;
  const sprite=glyphCanvas(w+margin*2,h+margin*2),g=sprite.g;
- const sx=margin+w*.50,sy=margin+h;
- // The entire elongated figure wears a dark, ankle-length cloak. No skin,
- // exposed legs, or separate bare arms; hood and robe join as one silhouette.
- const outline=new Path2D('M 0 -1.00 Q -.15 -1.00 -.23 -.91 Q -.31 -.83 -.20 -.77 Q -.41 -.73 -.42 -.58 L -.25 -.36 L -.39 -.07 Q -.21 .00 -.05 -.035 Q .13 .005 .36 -.055 L .24 -.33 L .40 -.57 Q .36 -.71 .19 -.77 Q .29 -.85 .21 -.93 Q .13 -1 0 -1 Z');
+ const sx=margin+w*.50,sy=margin+h,sz=h/100;
+ const outline=new Path2D('M 0 -100 Q -5 -99 -8 -94 Q -10 -88 -7 -83 L -7 -79 Q -12 -77 -15 -73 Q -17 -69 -17 -61 L -19 -45 L -15 -42 L -12 -55 L -11 -42 L -13 -24 L -8 -22 L -9 -7 L -13 -1 L -6 0 L -1 -22 L 3 -23 L 5 -7 L 4 -2 L 11 -2 L 9 -24 L 13 -25 L 12 -46 L 16 -45 L 17 -54 L 16 -68 Q 14 -75 8 -79 L 7 -84 Q 10 -90 6 -96 Z');
  const local=document.createElement('canvas').getContext('2d');
- g.translate(sx,sy);g.scale(w,h);g.fillStyle='rgba(3,6,12,.94)';g.fill(outline);
+ g.translate(sx,sy);g.scale(sz,sz);g.fillStyle='#060b14';g.fill(outline);
  g.setTransform(Math.min(2,dpr),0,0,Math.min(2,dpr),0,0);
- const pitch=Math.max(.95,Math.min(1.65,h/25)),dx=pitch/w,dy=pitch/h;
+ const pitch=Math.max(.92,Math.min(1.14,h/45)),step=pitch/sz;
+ const inside=(x,y)=>local.isPointInPath(outline,x,y);
  let serial=0;
- for(let py=-1;py<=0;py+=dy)for(let px=-.48;px<=.48;px+=dx){
-   if(!local.isPointInPath(outline,px,py))continue;
-   const k=910401+serial++;
-   const edge=!local.isPointInPath(outline,px+dx*1.1,py)||!local.isPointInPath(outline,px-dx*1.1,py)||!local.isPointInPath(outline,px,py-dy);
-   const lit=px>-.07,fold=Math.exp(-(((px-.05-Math.sin(py*5)*.045)/.075)**2));
-   const tone=edge?(lit?13.3:10.0):7.6+3.1*fold+1.4*hash(k,1);
-   const sheet=edge?(lit?humanPalette.figure[2]:humanPalette.figure[0]):humanPalette.figure[5];
-   stampCivil(g,sheet,Math.floor(hash(k,2)*humanPalette.count),tone,sx+px*w,sy+py*h,pitch*(edge?1.22:1.04),edge?1:.94);
+ for(let y=-100+.45*step;y<0;y+=step)for(let x=-23+.45*step;x<23;x+=step){
+   const k=690000+serial++,xx=x+(hash(k,1)-.5)*.24*step,yy=y+(hash(k,2)-.5)*.24*step;
+   if(!inside(xx,yy))continue;
+   const right=!inside(xx+step*1.25,yy),left=!inside(xx-step*1.25,yy);
+   const edge=right||left||!inside(xx,yy-step*1.25)||!inside(xx,yy+step*1.25);
+   const lit=clamp01((xx+22)/44),hood=yy<-79,shoulder=yy>=-80&&yy< -66;
+   const crease=Math.exp(-(((xx-(yy<-60?0:3+(yy+60)*.08))/3)**2));
+   const fold=.5+.5*Math.sin(xx*.55+yy*.055);
+   const rim=right||((hood||shoulder)&&edge&&!left);
+   const sheet=rim?humanPalette.figure[2]:hood?humanPalette.figure[5]:humanPalette.figure[0];
+   const tone=clampTone((right?14.0:edge?10.1:hood?8.2:yy>-23?7.4:8.2)+lit*1.6+crease*2.9+fold*1.5+(right?1.44:.63)-.24*3*(1-lit));
+   const size=pitch*(edge?1.21:1.09),kind=Math.floor(hash(k,3)*humanPalette.count);
+   if(rim)stampHumanHalo(g,humanPalette.halo.figure,kind,sx+xx*sz,sy+yy*sz,size*1.12,.58);
+   stampCivil(g,sheet,kind,tone,sx+xx*sz,sy+yy*sz,size,1);
  }
  g.globalAlpha=1;return {sprite,sx,sy,h};
 }
@@ -1318,8 +1363,10 @@ function drawCivilWorld(phase){
  const road=CIVIL_TRAILS[0].points;
  // The anonymous traveller emerges at the closer bend, visibly follows the
  // low serpentine path, and recedes in perspective towards the hamlet.
- const along=lerp(.19,.91,travel),p=civilCurve(road,along);
- const f=civilWorld.traveller,scale=lerp(1.13,.70,travel),bob=Math.sin(t*5)*.65*(1-travel);
+ // Finish on the open lower bend below the hamlet, rather than becoming
+ // an unreadably small shape among roofs. The same path and easing remain.
+ const along=lerp(.19,.43,travel),p=civilCurve(road,along);
+ const f=civilWorld.traveller,scale=lerp(1.07,.91,travel),bob=Math.sin(t*5)*.52*(1-travel);
  ctx.globalAlpha=show*.98;
  ctx.drawImage(f.sprite.c,p[0]*width-f.sx*scale,p[1]*height-f.sy*scale+bob,f.sprite.w*scale,f.sprite.h*scale);
  ctx.globalAlpha=1;
@@ -1381,8 +1428,7 @@ function drawHuman(t){
    const reveal=humanReveal(p,phase);if(reveal<.004)continue;
    let x=p.x,y=p.y,tone=p.tone,alpha=1;
    if(p.dyn){[x,y,tone,alpha]=humanLiving(p,phase,pitch);}
-   const size=pitch*.88*p.size*(p.dyn==='star'?Math.min(1.65,p.starSize):1);
-   humanStamp(humanPalette.world[p.pal][HUMAN_COLOR_STEPS-1],p,tone,x,y,size,reveal*alpha);
+   stampHumanWorld(ctx,p,tone,x,y,pitch,reveal*alpha);
  }
  ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
 }
