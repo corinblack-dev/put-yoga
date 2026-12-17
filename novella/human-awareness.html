@@ -683,7 +683,7 @@ function drawThreshold(age,t,opacity=1,skipHuman=false,onlyHuman=false,frontPhas
  * The landscape is evaluated analytically at each final cell, not a loaded image.
  */
 let humanStart=null,humanAgeAtStart=0,humanParticles=[],humanPalette=null,humanGrid=null,humanLastDraw=-Infinity,humanStill=null,humanMoving=[];
-let humanLandscapeLayer=null,humanLandscapeTick=-1,humanSkipPlan=null,humanUiSettled=false;
+let humanLandscapeLayer=null,humanTerrainWash=null,humanLandscapeTick=-1,humanSkipPlan=null,humanUiSettled=false;
 const humanPerfMode=new URLSearchParams(location.search).has('perf');
 let humanPerfSince=0,humanPerfFrames=0,humanPerfCost=0,humanPerfMax=0;
 const clamp01=v=>Math.max(0,Math.min(1,v));
@@ -801,14 +801,14 @@ function humanWorld(x,y){
      pal=4;light=lerp(.60+.11*coherent+.12*rim,.33+.17*detail,shade);
    }
  }
- light=clamp01(light+(fine-.5)*.075);
- return [pal,Math.round(light*15)];
+ light=clamp01(light+(fine-.5)*.047);
+ return [pal,light*15];
 }
-const HUMAN_TILE=24,HUMAN_TONES=16,HUMAN_COLOR_STEPS=9;
+const HUMAN_TILE=24,HUMAN_TONES=32,HUMAN_COLOR_STEPS=9;
 const humanGold=[[119,72,22],[255,233,178]];
 // Author-approved 01 + 05: lunar character contours, mobile-readable valley.
 // Keep the original pigments; raise only luminance, glyph legibility and local bloom.
-const HUMAN_MOBILE_LIGHT=[0,0,3.2,3.4,3.0,1.9,3.7,1.8,3.4,1,1];
+const HUMAN_MOBILE_LIGHT=[0,0,3.15,3.25,2.9,1.9,3.5,1.8,2.85,1,1];
 const HUMAN_HALO_TILE=HUMAN_TILE*2;
 
 // Fade follows the original branch's own longitudinal coordinate.
@@ -851,15 +851,21 @@ function humanMakePalette(){
  if(humanPalette)return;
  const shapes=[[microPath,microBounds],[uMicroPath,uMicroBounds],[mMicroPath,mMicroBounds],...cosmicShapes.map(([p,b])=>[new Path2D(p),b])];
  const count=shapes.length,tile=HUMAN_TILE;
- function sheet(pair,blend){
+ function sheet(pair,blend,soft=false,boost=true){
    const c=document.createElement('canvas');c.width=tile*HUMAN_TONES;c.height=tile*count;
    const g=c.getContext('2d');
    for(let kind=0;kind<count;kind++){
      const [shape,[x0,y0,x1,y1]]=shapes[kind],factor=(tile-3)/Math.max(x1-x0,y1-y0);
      for(let tone=0;tone<HUMAN_TONES;tone++){
        const q=tone/(HUMAN_TONES-1),rgb=pair[0].map((v,k)=>Math.round(lerp(lerp(humanGold[0][k],humanGold[1][k],q),lerp(v,pair[1][k],q),blend)));
-       g.save();g.translate((tone+.5)*tile,(kind+.5)*tile);g.scale(factor,-factor);g.translate(-(x0+x1)/2,-(y0+y1)/2);
-       g.fillStyle='rgb('+rgb.map(v=>Math.round(Math.min(255,v*1.22+(pair[1][0]>40?10*q:0)))).join(',')+')';g.fill(shape);g.restore();
+       g.save();
+       // Soft pigment is baked into the original vector atlas. Clip each cell
+       // so shadows never bleed into a neighbouring sign or tone.
+       if(soft){g.beginPath();g.rect(tone*tile,kind*tile,tile,tile);g.clip();}
+       g.translate((tone+.5)*tile,(kind+.5)*tile);g.scale(factor,-factor);g.translate(-(x0+x1)/2,-(y0+y1)/2);
+       const color='rgb('+rgb.map(v=>Math.round(Math.min(255,boost?v*1.22+(pair[1][0]>40?10*q:0):v))).join(',')+')';
+       if(soft)g.globalAlpha=.98;
+       g.fillStyle=color;g.fill(shape);g.restore();
      }
    }return c;
  }
@@ -876,7 +882,7 @@ function humanMakePalette(){
    }
    return c;
  }
- humanPalette={count,gold:sheet(humanGold,0),world:humanPaletteRGB.map(pair=>Array(HUMAN_COLOR_STEPS).fill(sheet(pair,1))),
+ humanPalette={count,gold:sheet(humanGold,0),world:humanPaletteRGB.map((pair,i)=>Array(HUMAN_COLOR_STEPS).fill(sheet(pair,1,i>=2&&i<=8))),
  halo:{6:halo([115,186,202]),8:halo([178,199,210]),9:halo([255,229,173]),10:halo([255,246,218]),figure:halo([248,239,209])},
  figure:[
    sheet(WANDERER_LOOK==='hood'?[[21,36,49],[151,174,181]]:[[36,39,35],[176,174,149]],1),
@@ -885,11 +891,21 @@ function humanMakePalette(){
    sheet(WANDERER_LOOK==='hood'?[[48,48,42],[228,218,191]]:[[61,43,32],[215,177,128]],1),
    sheet(WANDERER_LOOK==='hood'?[[46,43,39],[174,149,112]]:[[51,33,28],[178,121,90]],1),
    sheet([[19,29,39],[125,150,162]],1)
+ ],
+ // Look 03: blue-grey tucked shirt, straight charcoal trousers, dark belt.
+ // These pigments are deliberately diffuse, with no luminous edge atlas.
+ clothing:[
+   sheet([[23,24,27],[155,167,174]],1,true,false), // shirt and sleeves
+   sheet([[21,23,26],[142,140,135]],1,true,false), // trousers
+   sheet([[20,22,24],[130,133,130]],1,true,false), // skin / neck
+   sheet([[9,17,23],[117,126,133]],1,true,false),   // hair
+   sheet([[14,17,20],[95,106,110]],1,true,false),  // shoes
+   sheet([[17,24,27],[98,111,113]],1,true,false)   // collar, belt
  ]};
 }
 
 function humanPrepare(){
- humanMakePalette();humanParticles=[];humanMoving=[];humanStill=null;humanLandscapeLayer=null;humanLandscapeTick=-1;humanLastDraw=-Infinity;figurePrepare();
+ humanMakePalette();humanParticles=[];humanMoving=[];humanStill=null;humanLandscapeLayer=null;humanTerrainWash=null;humanLandscapeTick=-1;humanLastDraw=-Infinity;figurePrepare();
  const target=width<700?52000:90000,cols=Math.max(2,Math.round(Math.sqrt(target*width/height))),rows=Math.max(2,Math.round(target/cols));
  const dx=width/cols,dy=height/rows;humanGrid={cols,rows,dx,dy};
  const unit=Math.min(width,height),moonR=unit*.083;
@@ -909,7 +925,10 @@ function humanPrepare(){
  // Every landscape glyph has its own permanent position and reveal delay.
  for(let col=0;col<cols;col++)for(let row=0;row<rows;row++){
    const k=8400000+col*rows+row;
-   const tx=(col+.5+(hash(k,1)-.5)*.10)/cols,ty=(row+.5+(hash(k,2)-.5)*.10)/rows;
+   // Stable stagger, organic offsets and unequal sign spacing break the
+   // conspicuous square lattice without changing any landscape silhouette.
+   const tx=clamp01((col+.5+((row&1)?.19:-.19)+(hash(k,1)-.5)*.43+.19*Math.sin(row*.21+col*.15))/cols),
+         ty=clamp01((row+.5+(hash(k,2)-.5)*.49+.16*Math.sin(col*.27-row*.13))/rows);
    const x=tx*width,y=ty*height;
    let [pal,tone]=humanWorld(tx,ty);
    const isSky=pal===0||pal===1,star=starCells.get(col*rows+row);
@@ -919,16 +938,16 @@ function humanPrepare(){
    if(isSky&&moonDistance<moonR+Math.min(dx,dy)*.20)continue;
    if(isSky&&star){pal=9;tone=9+Math.round(star.bright*6);}
    // Sky is mostly static; only gold stars and the moonlight shimmer.
-   const dyn=pal===6?'river':pal===4||pal===7?'forest':pal===8?'ridge':pal===9?'star':null;
+   const dyn=pal===6?'river':pal===4||pal===7?'forest':pal===8?'ridge':pal===9?'star':pal===2||pal===3?'stone':null;
    const wind=humanNoise(tx*11,ty*13,91)*tau;
    const ridge2=humanProfile(tx,2),ridge3=humanProfile(tx,3);
    const crestDistance=ty>=ridge3?ty-ridge3:ty>=ridge2?ty-ridge2:1;
    const edgeMotion=ease((crestDistance-.008)/.031);
-   const p={tx,ty,x,y,revealNoise:humanNoise(tx*6,ty*8,192),col,row,pal,tone,dyn,wind,edgeMotion,starSize:star?star.r:1,kind:Math.floor(hash(k,3)*humanPalette.count),size:.90+.10*hash(k,4),jitter:hash(k,5),phase:star?star.phase:hash(k,6)*tau};
+   const p={tx,ty,x,y,revealNoise:humanNoise(tx*6,ty*8,192),col,row,pal,tone,dyn,wind,edgeMotion,starSize:star?star.r:1,kind:Math.floor(hash(k,3)*humanPalette.count),size:(pal>=2&&pal<=8?.89+.22*hash(k,4):.90+.10*hash(k,4)),jitter:hash(k,5),phase:star?star.phase:hash(k,6)*tau};
    // The complete glyph lattice is preserved. Animate a spatially distributed
    // subset on a dedicated background layer; the rest retain their glyphs,
    // tones and positions in the cached landscape.
-   p.live=!!dyn&&(dyn==='star'||hash(k,39)<(dyn==='river'?.28:dyn==='forest'?.095:.15));
+   p.live=!!dyn&&(dyn==='star'||hash(k,39)<(dyn==='river'?.28:dyn==='forest'?.095:dyn==='stone'?.09:.15));
    humanParticles.push(p);
    if(p.live)humanMoving.push(p);
  }
@@ -955,7 +974,7 @@ function beginHuman(){
 }
 function humanStamp(sheet,p,tone,x,y,size,alpha){
  const tile=HUMAN_TILE;ctx.globalAlpha=clamp01(alpha);
- ctx.drawImage(sheet,tone*tile,p.kind*tile,tile,tile,x-size*.5,y-size*.5,size,size);
+ ctx.drawImage(sheet,toneIndex(tone)*tile,p.kind*tile,tile,tile,x-size*.5,y-size*.5,size,size);
 }
 
 function stampHumanHalo(g,sheet,kind,x,y,size,alpha){
@@ -967,10 +986,12 @@ function stampHumanWorld(g,p,tone,x,y,pitch,alpha){
  const isSky=p.pal<2;
  const variation=p.pal===4||p.pal===7?.55+.45*Math.sin(p.tx*30+p.ty*30):1;
  const shade=p.pal>=2&&p.pal<=4||p.pal===7?.21*(.5+.5*Math.sin(p.tx*12+p.ty*9)):0;
- const light=clampTone(tone+HUMAN_MOBILE_LIGHT[p.pal]*variation-shade*1.5);
- const size=pitch*.88*p.size*(p.dyn==='star'?Math.min(1.65,p.starSize):1)*(isSky?1:1.30);
+ const light=Math.max(0,Math.min(15,tone+HUMAN_MOBILE_LIGHT[p.pal]*variation-shade*1.5));
+ const terrain=p.pal>=2&&p.pal<=8;
+ const size=pitch*.88*p.size*(p.dyn==='star'?Math.min(1.65,p.starSize):1)*(isSky?1:terrain?1.32:1.30);
  const halo=humanPalette.halo[p.pal];
- if(halo&&light>=11)stampHumanHalo(g,halo,p.kind,x,y,size*1.10,alpha*.20);
+ // Keep the existing moon and stars distinct, but soften glints on terrain.
+ if(halo&&light>=10.5)stampHumanHalo(g,halo,p.kind,x,y,size*1.10,alpha*(terrain?.105:.20)*ease((light-10)/2));
  stampCivil(g,humanPalette.world[p.pal][HUMAN_COLOR_STEPS-1],p.kind,light,x,y,size,alpha);
 }
 function humanBuildStill(){
@@ -985,6 +1006,23 @@ function humanBuildStill(){
    stampHumanWorld(g,p,tone,x,y,pitch,alpha);
  }
  g.globalAlpha=1;
+ // Build a softened, moonlit field from the same signs at a smaller
+ // sampling scale. No per-frame blur. The original crisp sign layer
+ // remains visible and the terrain wash is clipped below the ridge.
+ const low=document.createElement('canvas');
+ low.width=Math.max(2,Math.ceil(width/3.1));low.height=Math.max(2,Math.ceil(height/3.1));
+ const lg=low.getContext('2d');lg.imageSmoothingEnabled=true;lg.imageSmoothingQuality='high';
+ lg.drawImage(humanStill,0,0,low.width,low.height);
+ humanTerrainWash=glyphCanvas(width,height);
+ const wg=humanTerrainWash.g;
+ wg.beginPath();wg.moveTo(0,height);
+ for(let i=0;i<=200;i++){const x=i/200;wg.lineTo(x*width,humanProfile(x,0)*height);}
+ wg.lineTo(width,height);wg.closePath();wg.clip();
+ wg.imageSmoothingEnabled=true;wg.imageSmoothingQuality='high';wg.drawImage(low,0,0,width,height);
+}
+function drawTerrainWash(g,amount){
+ if(!humanTerrainWash||amount<.001)return;
+ g.save();g.globalCompositeOperation='screen';g.globalAlpha=amount;g.drawImage(humanTerrainWash.c,0,0,width,height);g.restore();g.globalAlpha=1;
 }
 // The living landscape is an independently refreshed buffer. Moving
 // figures, text and camera-level composition can now follow every RAF.
@@ -1002,7 +1040,7 @@ function drawHumanLandscape(phase,pitch){
      const [x,y,tone,alpha]=humanLiving(p,phase,pitch);
      stampHumanWorld(g,p,tone,x,y,pitch,alpha);
    }
-   g.globalAlpha=1;humanLandscapeTick=tick;
+   drawTerrainWash(g,.32);g.globalAlpha=1;humanLandscapeTick=tick;
  }
  ctx.globalAlpha=1;ctx.drawImage(humanLandscapeLayer.c,0,0,width,height);
 }
@@ -1022,8 +1060,11 @@ function humanLiving(p,time,pitch){
    x+=pitch*.10*gust*motion;y+=pitch*.065*leaf*motion;
    light+=(1.25*gust+.75*leaf)*motion;
  }else if(p.dyn==='ridge'){
-   // Moving moonlight on snow; keep the silhouette geometrically still.
-   light+=1.35*Math.sin(p.tx*19-time*.39)+.60*Math.sin(p.tx*36+p.ty*10-time*.7);
+   // Broad, slow silver light crosses the ridges, rather than individual
+   // bright flashes. The contour and glyph positions stay fixed.
+   light+=.80*Math.sin(p.tx*12+p.ty*8-time*.36)+.35*Math.sin(p.tx*20+p.ty*12-time*.53);
+ }else if(p.dyn==='stone'){
+   light+=.60*Math.sin(p.tx*9+p.ty*12-time*.31)+.23*Math.sin(p.tx*17-p.ty*8-time*.47);
  }else if(p.dyn==='star'){
    // Independent, slow pulses with varied amplitudes and frequencies.
    const flicker=.5+.5*Math.sin(time*(.72+1.16*p.jitter)+p.phase);
@@ -1032,148 +1073,150 @@ function humanLiving(p,time,pitch){
  }else if(p.dyn==='moon'){
    light+=.42*Math.sin(time*.24+p.tx*6);
  }
- return [x,y,Math.round(Math.max(0,Math.min(15,light))),alpha];
+ return [x,y,Math.max(0,Math.min(15,light)),alpha];
 }
 
 
 
 /* HUMAN 08 — first human presence.
- * The approved valley and its transition remain unchanged. The outline below
- * is only a coordinate sampler / occlusion mask; all visible body detail is glyphs.
- * A quiet, ungendered figure facing the landscape. No facial details.
+ * Author-approved look 03: soft, matte tucked shirt and trousers. The
+ * paths are sampling/occlusion masks. All visible clothing detail is glyphs.
  */
 const FIGURE_START=11.2,FIGURE_END=16.7;
-// Fictional design study inspired by travel clothing across Persia and India.
-// Neither look claims to reproduce an exact historical costume.
-const WANDERER_LOOK='hood'; // author approved: lunar wanderer
-const FIGURE_BODY='M -2 12 C -12 12 -17 20 -17 30 Q -17 39 -10 44 L -9 51 Q -19 53 -29 56 Q -36 59 -38 68 L -40 85 Q -41 99 -42 112 L -44 124 Q -44 132 -39 133 Q -35 134 -33 127 L -30 114 L -28 97 L -24 80 Q -21 96 -20 109 L -22 130 Q -25 138 -23 145 L -19 165 L -17 192 L -17 204 L -22 210 Q -23 215 -17 216 L -6 216 Q -2 214 -3 207 L -5 188 L -2 162 L 1 148 L 5 163 L 9 188 L 8 207 Q 8 215 13 216 L 26 216 Q 29 213 25 210 L 20 203 L 19 189 L 20 167 L 24 145 Q 25 139 22 130 L 20 110 Q 21 96 24 80 L 29 98 L 32 114 L 35 128 Q 37 135 41 133 Q 45 131 44 125 L 42 110 L 40 86 L 38 68 Q 36 59 29 56 Q 20 53 10 51 L 10 44 Q 17 38 17 29 Q 17 12 -2 12 Z';
-const FIGURE_HOOD='M -2 0 Q -11 4 -19 14 Q -24 22 -23 35 L -19 48 Q -25 51 -28 58 Q -16 65 -1 64 Q 15 64 28 57 Q 20 52 19 46 Q 24 33 21 22 Q 16 8 -2 0 Z';
-const FIGURE_WRAP='M -4 3 Q -16 4 -20 13 Q -24 20 -21 29 L -18 36 Q -17 42 -12 47 L -14 53 Q -23 55 -24 61 Q -10 67 5 64 L 19 59 Q 17 51 12 46 Q 18 40 20 32 L 23 22 Q 24 9 10 5 Q 5 1 -4 3 Z';
-const FIGURE_COAT_LEFT='M -22 113 Q -28 127 -31 143 Q -33 157 -32 167 Q -20 169 -10 162 L -3 145 L -5 121 Z';
-const FIGURE_COAT_RIGHT='M 22 114 L 5 121 L 3 145 L 10 164 L 10.998 164.321 L 11.993 164.618 L 12.984 164.891 L 13.972 165.139 L 14.957 165.363 L 15.938 165.563 L 16.915 165.738 L 17.889 165.889 L 18.859 166.016 L 19.826 166.118 L 20.79 166.196 L 21.75 166.25 L 22.707 166.28 L 23.66 166.285 L 24.609 166.266 L 25.556 166.222 L 26.498 166.155 L 27.438 166.063 L 28.373 165.946 L 29.306 165.806 L 30.234 165.641 L 31.16 165.451 L 32.082 165.238 L 33 165 L 33.155 164.082 L 33.285 163.16 L 33.391 162.234 L 33.472 161.306 L 33.53 160.373 L 33.563 159.438 L 33.571 158.498 L 33.556 157.556 L 33.516 156.609 L 33.451 155.66 L 33.363 154.707 L 33.25 153.75 L 33.113 152.79 L 32.951 151.826 L 32.766 150.859 L 32.556 149.889 L 32.321 148.915 L 32.063 147.938 L 31.78 146.957 L 31.472 145.972 L 31.141 144.984 L 30.785 143.993 L 30.405 142.998 L 30 142 L 29.826 140.833 L 29.639 139.667 L 29.438 138.5 L 29.222 137.333 L 28.993 136.167 L 28.75 135 L 28.493 133.833 L 28.222 132.667 L 27.938 131.5 L 27.639 130.333 L 27.326 129.167 L 27 128 L 26.66 126.833 L 26.306 125.667 L 25.938 124.5 L 25.556 123.333 L 25.16 122.167 L 24.75 121 L 24.326 119.833 L 23.889 118.667 L 23.438 117.5 L 22.972 116.333 L 22.493 115.167 Z';
-const FIGURE_COAT_ASYM='M -23 108 Q -28 128 -32 147 Q -35 157 -36 164 Q -24 168 -13 160 Q 1 152 6 143 L 12 119 Z';
-const FIGURE_HEAD=WANDERER_LOOK==='hood'?FIGURE_HOOD:FIGURE_WRAP;
-const FIGURE_COAT=WANDERER_LOOK==='hood'?FIGURE_COAT_LEFT+' '+FIGURE_COAT_RIGHT:FIGURE_COAT_ASYM+' '+FIGURE_COAT_RIGHT;
-const FIGURE_OUTLINE=FIGURE_BODY+' '+FIGURE_HEAD+' '+FIGURE_COAT;
-let figureShape=null,figureBodyShape=null,figureHatShape=null,figureCoatShape=null,figureMaskContext=null,figureGlyphs=[],figurePlacement=null,figureStill=null;
+const WANDERER_LOOK='hood'; // legacy civil pigments / distant traveller only
+const FIGURE_CLOTHING=[
+ {d:'M -20 200 L -9 200 L -7 210 L -6 214 Q -13 217 -22 215 Q -25 214 -24 211 L -21 207 Z M 9 201 L 21 201 L 23 208 Q 27 212 24 215 Q 17 217 8 214 L 8 209 Z',material:4,part:'boot'},
+ {d:'M -21 94 Q -23 112 -22 135 L -19 164 L -17 203 L -7 204 L -4 167 L 0 132 L 5 165 L 9 204 L 19 204 L 21 166 L 23 133 Q 24 112 21 95 Z',material:1,part:'pants'},
+ {d:'M -37 111 Q -39 116 -40 122 Q -40 127 -37 130 L -33 130 Q -29 125 -30 121 L -29 112 Z M 35 110 Q 39 115 39 121 Q 40 127 36 129 L 32 129 Q 29 125 30 120 L 29 111 Z',material:2,part:'skin'},
+ {d:'M -8 22 L -8 33 Q -10 36 -11 38 L 10 38 Q 8 35 8 31 L 8 22 Z',material:2,part:'neck'},
+ {d:'M -21 39 Q -31 39 -33 51 L -35 74 Q -37 92 -39 111 Q -33 115 -28 113 L -25 93 L -22 72 L -18 54 Z M 21 39 Q 30 39 33 51 L 35 74 Q 37 92 39 110 Q 34 114 28 113 L 25 94 L 22 73 L 18 54 Z',material:0,part:'sleeves'},
+ {d:'M -8 34 Q -18 36 -25 40 L -28 47 L -24 62 Q -20 74 -19 87 L -20 99 Q 0 102 20 99 L 21 86 L 23 71 L 27 46 Q 24 41 8 34 Q 0 37 -8 34 Z',material:0,part:'shirt'},
+ {d:'M -21 97 Q 0 99 21 97 L 21 102 Q 0 105 -21 102 Z',material:5,part:'belt'},
+ {d:'M -9 32 Q 0 35 9 32 L 13 38 Q 0 43 -13 38 Z',material:5,part:'collar'},
+ {d:'M -2 0 Q -12 0 -15 9 Q -16 15 -14 22 Q -18 21 -16 27 Q -14 31 -11 29 Q -7 33 0 33 Q 8 33 12 29 Q 16 31 17 26 Q 18 21 14 22 Q 16 14 14 8 Q 10 0 -2 0 Z',material:2,part:'head'},
+ {d:'M -2 0 Q -12 0 -15 9 Q -16 15 -14 23 L -11 25 L -8 28 Q -3 26 0 28 Q 5 26 10 25 L 14 20 Q 16 13 14 8 Q 10 0 -2 0 Z',material:3,part:'hair'}
+];
+let figureLayers=null,figureMaskContext=null,figureGlyphs=[],figurePlacement=null,figureStill=null;
 function figurePrepare(){
- if(!figureShape){figureShape=new Path2D(FIGURE_OUTLINE);figureBodyShape=new Path2D(FIGURE_BODY);figureHatShape=new Path2D(FIGURE_HEAD);figureCoatShape=new Path2D(FIGURE_COAT);figureMaskContext=document.createElement('canvas').getContext('2d');}
+ if(!figureLayers){
+   figureLayers=FIGURE_CLOTHING.map(l=>({...l,path:new Path2D(l.d)}));
+   figureMaskContext=document.createElement('canvas').getContext('2d');
+ }
  const h=Math.min(height*.285,width*.57,290),scale=h/216;
  const cx=width*.275,feet=height*.925,top=feet-h;
- const pitch=Math.max(1.22,Math.min(1.87,h/132)),step=pitch/scale;
- figurePlacement={cx,feet,top,h,scale,pitch};
- figureGlyphs=[];figureStill=null;
- // Explicit union for glyph sampling, independent of path winding.
- const inside=(x,y)=>figureMaskContext.isPointInPath(figureBodyShape,x,y)||figureMaskContext.isPointInPath(figureHatShape,x,y)||figureMaskContext.isPointInPath(figureCoatShape,x,y);
- let i=0;
- for(let y=.4;y<216;y+=step)for(let x=-48;x<=48;x+=step){
-   const k=810100+i++;
-   const gx=x+(hash(k,1)-.5)*step*.17,gy=y+(hash(k,2)-.5)*step*.17;
-   if(!inside(gx,gy))continue;
-   const nearEdge=!inside(gx+2.6,gy)||!inside(gx-2.6,gy)||!inside(gx,gy+2.6)||!inside(gx,gy-2.6);
-   const rightEdge=!inside(gx+2.4,gy);
-   const hat=figureMaskContext.isPointInPath(figureHatShape,gx,gy);
-   const coat=figureMaskContext.isPointInPath(figureCoatShape,gx,gy);
-   const arm=gy>76&&gy<135&&Math.abs(gx)>25&&!coat;
-   const lit=clamp01((gx+48)/96),grain=hash(k,8);
-   const clothFold=.5+.5*Math.sin(gx*.28+gy*.048+.75*Math.sin(gy*.062));
-   const hooded=WANDERER_LOOK==='hood';
-   let material=0,tone=8.1+3.1*lit+1.6*clothFold;
-   if(hat){
-     // Hood or wrapped cloth, not overlapping head glyphs.
-     material=3;
-     if(hooded){
-       const seam=Math.abs(gx-1)<1.9&&gy<48;
-       const contour=1-ease(Math.abs(gx)/24);
-       tone=7.6+3.0*lit+1.8*contour+1.1*clothFold;
-       if(seam)tone+=1.3;
-       if(gy>49){material=4;tone=8.5+2.6*lit+1.1*Math.sin(gx*.22);}
-     }else{
-       const wrapWave=.5+.5*Math.sin(gy*.76+gx*.16+1.1*Math.sin(gx*.11));
-       tone=8.5+2.8*lit+2.4*wrapWave;
-       if(gy>=34){material=gy>48?4:3;tone=8.3+2.8*lit+1.3*clothFold;}
-     }
-   }else if(arm){
-     material=gy<112?0:1;
-     tone=8.2+3.0*lit+1.2*clothFold;
-     if(gy>=105&&gy<109){material=4;tone=10.4+1.4*lit;}
-   }else if(coat||gy<145){
-     material=0;tone=8.4+3.1*lit+1.5*clothFold;
-     // Long lightweight coat, shoulder shaping, and one narrow textile closure.
-     const shoulder=Math.exp(-(((Math.abs(gx)-16)/9)**2)-(((gy-73)/18)**2));
-     tone+=1.0*shoulder;
-     if(gy>58&&gy<115&&Math.abs(gx-(hooded?0:7-(gy-58)*.12))<1.6){material=4;tone=10.2+1.7*lit;}
-     if(gy>=118&&gy<124){material=4;tone=9.6+2.0*lit;}
-     if(coat&&gy>149&&nearEdge){material=4;tone=9.6+2.1*lit;}
-   }else{
-     material=5;tone=7.6+3.1*lit+1.3*clothFold;
+ const pitch=Math.max(1.30,Math.min(1.97,h/137)),step=pitch/scale;
+ figurePlacement={cx,feet,top,h,scale,pitch};figureGlyphs=[];figureStill=null;
+ const region=(x,y)=>{for(let k=figureLayers.length-1;k>=0;k--)if(figureMaskContext.isPointInPath(figureLayers[k].path,x,y))return k;return -1};
+ let serial=0,row=0;
+ for(let y=.4;y<216;y+=step,row++){
+  let col=0;
+  for(let x=-42;x<=42;x+=step,col++){
+   const k=810100+serial++;
+   // Irregular, gently curved staggered sampling, not a pixel-square grid.
+   const gx=x+((row&1)?.20:-.20)*step+(hash(k,1)-.5)*.48*step+.23*step*Math.sin(y*.078+x*.045),
+         gy=y+(hash(k,2)-.5)*.49*step+.20*step*Math.sin(x*.13+y*.038);
+   const ri=region(gx,gy);if(ri<0)continue;
+   const {part,material}=figureLayers[ri],lit=clamp01((gx+42)/84);
+   const right=region(gx+2.25,gy)<0,edge=right||region(gx-2.25,gy)<0||region(gx,gy+2.25)<0||region(gx,gy-2.25)<0;
+   const grain=hash(k,7);
+   // Continuous folds, light falloff from shoulder to hem, matte cloth.
+   const fold=.5+.5*Math.sin(gx*.23+gy*.018+.78*Math.sin(gy*.048));
+   let tone=9.35+2.55*lit+1.50*fold;
+   if(part==='hair')tone=9.0+2.6*lit+1.12*(.5+.5*Math.sin(gx*.39+gy*.11));
+   if(part==='skin'||part==='neck'||part==='head')tone=9.3+2.1*lit;
+   if(part==='neck')tone+=.65;
+   if(part==='boot')tone=8.8+1.7*lit;
+   if(part==='pants'){
+     const vertical=.5+.5*Math.sin((Math.abs(gx)-12)*.36+gy*.035);
+     tone=9.1+2.3*lit+1.85*vertical;
+     if(Math.abs(Math.abs(gx)-11)<1.25&&gy>120)tone+=.40;
    }
-   if(nearEdge){
-     if(rightEdge){material=2;tone=12.3+1.7*grain;}
-     else tone=Math.max(tone,9.0+1.2*grain);
+   if(part==='shirt'||part==='sleeves'){
+     const yoke=gy<60&&gy>44?Math.exp(-((gy-51-Math.abs(gx)*.12)**2)/20):0;
+     const shoulderLight=Math.exp(-((gy-49)**2)/170)*Math.exp(-((Math.abs(gx)-18)**2)/120);
+     tone+=yoke*.60+shoulderLight*.95;
+     if(part==='shirt'&&gy>78)tone+=.45*Math.sin(gx*.2+(gy-78)*.11);
+     if(part==='shirt'&&gy>94)tone-=.6;
    }
-   if(gy>207){material=5;tone=7.4+2.4*lit;}
-   const vertical=1-gy/216;
-   const delay=vertical*2.35+hash(k,4)*.68;
-   const angle=hash(k,5)*tau;
-   const distance=2.2+9.4*hash(k,6);
-   const rim=material===2||rightEdge;
-   if(rim)material=2;
-   tone=clampTone(tone+(rim?3.2:nearEdge?1.44:.9*(.6+.4*clothFold))-.24*3.1*(1-lit));
-   const glow=rim?.82:((nearEdge&&tone>=12)||(clothFold>.94&&lit>.55&&tone>=13))?.35:0;
-   figureGlyphs.push({gx,gy,delay,angle,distance,material,tone,kind:Math.floor(hash(k,3)*humanPalette.count),size:(.89+.08*grain)*(rim?1.48:1.0816),glow,phase:hash(k,7)*tau});
+   if(part==='collar'||part==='belt')tone=9.6+1.7*lit;
+   if(edge)tone+=right?.58:.15;
+   tone+=(grain-.5)*.38;
+   const lightWeight=(part==='shirt'||part==='sleeves'||part==='pants')?(.28+.72*lit)*(.6+.4*Math.sin(gy*.015+.35)):0;
+   const vertical=1-gy/216,delay=vertical*2.35+hash(k,4)*.68;
+   const angle=hash(k,5)*tau,distance=2.2+9.4*hash(k,6);
+   figureGlyphs.push({gx,gy,delay,angle,distance,material,tone:Math.max(0,Math.min(15,tone)),lightWeight,kind:Math.floor(hash(k,3)*humanPalette.count),size:(1.10+.18*grain)*(right?1.02:1)});
+  }
  }
 }
 function figureOpacity(p,phase){return ease((phase-FIGURE_START-p.delay)/2.45);}
 function stampHumanFigure(g,p,x,y,size,alpha,tone=p.tone){
- if(p.glow)stampHumanHalo(g,humanPalette.halo.figure,p.kind,x,y,size*1.10,alpha*p.glow);
- stampCivil(g,humanPalette.figure[p.material],p.kind,tone,x,y,size,alpha);
+ stampCivil(g,humanPalette.clothing[p.material],p.kind,tone,x,y,size,alpha);
+}
+function figureMask(g,edgeY,alpha){
+ // Occlude the landscape only within the actual body and clothing union.
+ // Dark base, no painted illustration or bright geometric rim.
+ g.globalAlpha=1;
+ const shade=g.createLinearGradient(0,edgeY-17,0,edgeY+40);
+ shade.addColorStop(0,'rgba(3,7,19,0)');
+ shade.addColorStop(1,'rgba(3,7,19,'+alpha+')');
+ g.fillStyle=shade;
+ for(const l of figureLayers)g.fill(l.path);
 }
 function figureBuildStill(){
  if(figureStill||!figurePlacement)return;
  const {cx,top,h,scale,pitch}=figurePlacement,pad=Math.max(4,pitch*2);
  const x=cx-50*scale-pad,y=top-pad;
- const sprite=glyphCanvas(100*scale+pad*2,h+pad*2);
- for(const p of figureGlyphs){
-   stampHumanFigure(sprite.g,p,cx+p.gx*scale-x,top+p.gy*scale-y,pitch*p.size,1);
+ function make(lift){
+   const sprite=glyphCanvas(100*scale+pad*2,h+pad*2),g=sprite.g;
+   g.save();g.translate(cx-x,top-y);g.scale(scale,scale);figureMask(g,-50,.97);g.restore();
+   for(const p of figureGlyphs){
+     stampHumanFigure(g,p,cx+p.gx*scale-x,top+p.gy*scale-y,pitch*p.size,1,p.tone+lift*p.lightWeight);
+   }
+   g.globalAlpha=1;return sprite;
  }
- sprite.g.globalAlpha=1;figureStill={sprite,x,y};
+ // A matte, softened field is obtained from the very same glyphs.
+ // Its blend keeps the fine signs visible while smoothing tonal steps.
+ function soften(original){
+   const low=document.createElement('canvas');
+   low.width=Math.max(2,Math.ceil(original.w/1.85));low.height=Math.max(2,Math.ceil(original.h/1.85));
+   const lg=low.getContext('2d');lg.imageSmoothingEnabled=true;lg.imageSmoothingQuality='high';
+   lg.drawImage(original.c,0,0,low.width,low.height);
+   const v=glyphCanvas(original.w,original.h),g=v.g;
+   g.drawImage(original.c,0,0,v.w,v.h);
+   g.globalCompositeOperation='screen';g.globalAlpha=.26;g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+   g.drawImage(low,0,0,v.w,v.h);g.globalAlpha=1;g.globalCompositeOperation='source-over';return v;
+ }
+ const raw=make(0);
+ // Three small precomputed sprites rather than thousands of per-frame draws.
+ figureStill={sprite:raw,soft:soften(raw),highlight:soften(make(1.0)),x,y};
 }
 function drawFigure(phase){
  if(phase<=FIGURE_START||!figurePlacement)return;
  const {cx,feet,top,h,scale,pitch}=figurePlacement;
  const time=phase-FIGURE_START,whole=ease(time/(FIGURE_END-FIGURE_START));
  const rise=ease(time/3.3),edgeY=216*(1-rise);
- // Negative space, not painted character art: obscure the landscape only
- // inside the forming silhouette so background marks do not stack over it.
- ctx.save();ctx.translate(cx,top);ctx.scale(scale,scale);ctx.clip(figureShape);
- const shade=ctx.createLinearGradient(0,edgeY-17,0,edgeY+40);
- shade.addColorStop(0,'rgba(3,7,19,0)');
- shade.addColorStop(1,'rgba(3,7,19,'+(.96*ease(time/.75))+')');
- ctx.globalAlpha=1;ctx.fillStyle=shade;ctx.fillRect(-52,0,104,219);
- ctx.restore();
- // Once manifested, all the same glyphs are composited as a single
- // procedural sprite. Breathing remains smooth, anchored at the feet.
  ctx.globalCompositeOperation='source-over';
  if(phase>=FIGURE_END+.05){
    figureBuildStill();const f=figureStill;
    const breath=Math.sin(phase*1.15)*(.29+.78*ease((phase-18.0)/2.0));
-   ctx.globalAlpha=1;ctx.save();ctx.translate(0,feet);
-   ctx.scale(1,1-breath/h);
-   ctx.drawImage(f.sprite.c,f.x,f.y-feet,f.sprite.w,f.sprite.h);
-   ctx.restore();return;
+   ctx.globalAlpha=1;ctx.save();ctx.translate(0,feet);ctx.scale(1,1-breath/h);
+   const mellow=ease((phase-FIGURE_END-.05)/.85);
+   if(mellow<1){ctx.drawImage(f.sprite.c,f.x,f.y-feet,f.sprite.w,f.sprite.h);ctx.globalAlpha=mellow;}
+   ctx.drawImage(f.soft.c,f.x,f.y-feet,f.soft.w,f.soft.h);
+   ctx.globalAlpha=mellow*(.18+.30*(.5+.5*Math.sin(phase*.39)));
+   ctx.drawImage(f.highlight.c,f.x,f.y-feet,f.highlight.w,f.highlight.h);
+   ctx.restore();ctx.globalAlpha=1;return;
  }
+ ctx.save();ctx.translate(cx,top);ctx.scale(scale,scale);figureMask(ctx,edgeY,.97*ease(time/.75));ctx.restore();
  for(const p of figureGlyphs){
    const q=figureOpacity(p,phase);if(q<.004)continue;
    const settle=1-q;
    const gx=cx+p.gx*scale,gy=top+p.gy*scale;
    const awareness=ease((phase-18.0)/2.0);
    const breath=ease((216-p.gy)/190)*Math.sin(phase*1.15)*(.29+.78*awareness)*whole;
-   const x=gx+Math.cos(p.angle)*p.distance*settle*settle,
-         y=gy+Math.sin(p.angle)*p.distance*settle*settle+breath;
-   const light=p.material===2?Math.round(p.tone+.48*Math.sin(phase*.56+p.gy*.027)):p.tone;
+   const x=gx+Math.cos(p.angle)*p.distance*settle*settle,y=gy+Math.sin(p.angle)*p.distance*settle*settle+breath;
    const size=pitch*p.size*(.68+.32*q);
-   stampHumanFigure(ctx,p,x,y,size,q,clampTone(light));
+   stampHumanFigure(ctx,p,x,y,size,q);
  }
  ctx.globalAlpha=1;
 }
@@ -1187,6 +1230,7 @@ const awarenessText=document.getElementById('humanAwareness');
 const AWARENESS_FIRST=18.0,AWARENESS_SECOND=23.8,SETTLEMENT_START=29.2;
 let awarenessBeat=-1,civilWorld=null;
 const clampTone=n=>Math.max(0,Math.min(15,Math.round(n)));
+const toneIndex=n=>Math.max(0,Math.min(HUMAN_TONES-1,Math.round(n*(HUMAN_TONES-1)/15)));
 function glyphCanvas(w,h){
  const c=document.createElement('canvas'),r=Math.min(2,dpr);
  c.width=Math.ceil(w*r);c.height=Math.ceil(h*r);
@@ -1195,7 +1239,7 @@ function glyphCanvas(w,h){
 }
 function stampCivil(g,sheet,kind,tone,x,y,size,alpha=1){
  const tile=HUMAN_TILE;g.globalAlpha=clamp01(alpha);
- g.drawImage(sheet,clampTone(tone)*tile,kind*tile,tile,tile,x-size*.5,y-size*.5,size,size);
+ g.drawImage(sheet,toneIndex(tone)*tile,kind*tile,tile,tile,x-size*.5,y-size*.5,size,size);
 }
 function poly(pts){const p=new Path2D();pts.forEach(([x,y],i)=>i?p.lineTo(x,y):p.moveTo(x,y));p.closePath();return p;}
 function civilCurve(points,t){
@@ -1430,6 +1474,7 @@ function drawHuman(t){
    if(p.dyn){[x,y,tone,alpha]=humanLiving(p,phase,pitch);}
    stampHumanWorld(ctx,p,tone,x,y,pitch,reveal*alpha);
  }
+ drawTerrainWash(ctx,.32*ease((phase-8.25)/(HUMAN_REVEAL_END-8.25)));
  ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
 }
 function updatePaths(age){
