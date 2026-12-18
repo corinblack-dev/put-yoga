@@ -97,6 +97,21 @@ html[data-button-size="wide"] .practice button{flex:1}
 /* The same narrative type, size and tracking on every individual scene. */
 .message{width:min(88vw,850px);font-size:clamp(16px,4.7vw,27px)!important;line-height:1.55!important}
 .message .line{display:block;white-space:normal!important;text-wrap:balance;overflow-wrap:anywhere}
+/* Final approved incarnation threshold: only one narrative-sized subtitle, no plaques on the ribbons. */
+#paths .ribbon-control{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden;padding:0;border:0;clip-path:inset(50%);}
+.message.muted-for-caption{visibility:hidden}
+.ribbon-caption{
+ --path-rgb:244,223,184;
+ position:absolute;z-index:4;left:50%;top:89%;transform:translate(-50%,-50%);width:max-content;max-width:min(88vw,850px);
+ text-align:center;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .42s ease,visibility 0s linear .42s;
+ font-family:var(--narrative-family);font-size:clamp(16px,4.7vw,27px);font-weight:var(--narrative-weight);font-style:var(--narrative-style);letter-spacing:var(--narrative-tracking);line-height:1.55;
+ padding:0;border:0;background:none;color:var(--narrative-ink);text-shadow:0 0 5px #020203,0 0 12px #020203,0 2px 6px #020203;
+}
+.ribbon-caption.revealed{visibility:visible;opacity:1;transition:opacity .42s ease,visibility 0s}
+.ribbon-caption h2,.ribbon-caption p{display:inline;font:inherit;letter-spacing:inherit;margin:0;color:inherit;white-space:normal}
+.ribbon-caption p::before{content:" — ";color:inherit}
+.ribbon-caption::before{content:"";position:absolute;top:-8px;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent 0%,rgba(var(--path-rgb),.54) 12%,rgba(var(--path-rgb),.54) 88%,transparent 100%);pointer-events:none}
+
 </style>
 <script>/* Author-selected Design Lab 02 configuration. */const selectedDesign=Object.freeze({"button":"halo","buttonSize":"compact","mottoWrap":"auto","wrap":"2","titleY":"15","mottoY":"78","actionY":"85","textY":"81","textSize":"90","cover":"4","type":"9"}),root=document.documentElement;root.dataset.design=selectedDesign.type;root.dataset.button=selectedDesign.button;root.dataset.buttonSize=selectedDesign.buttonSize;</script></head>
 <body>
@@ -108,11 +123,12 @@ html[data-button-size="wide"] .practice button{flex:1}
     <p class="hint" id="hint" aria-live="polite">Выбери способ звучания.</p>
   </div>
   <div id="paths" aria-label="Направления воплощения">
-    <button class="path-choice" style="left:23%;top:23%" data-path="human" disabled>Человек</button>
-    <button class="path-choice" style="left:77%;top:23%" data-path="nature" disabled>Природа</button>
-    <button class="path-choice" style="left:23%;top:73%" data-path="myth" disabled>Сказания</button>
-    <button class="path-choice" style="left:77%;top:73%" data-path="unknown" disabled>Неведомое</button>
+    <button class="ribbon-control" type="button" style="left:23%;top:23%" data-path="human" aria-label="Человек — среди людей" aria-pressed="false" disabled>Человек</button>
+    <button class="ribbon-control" type="button" style="left:77%;top:23%" data-path="nature" aria-label="Природа — жизнь вдали от человека" aria-pressed="false" disabled>Природа</button>
+    <button class="ribbon-control" type="button" style="left:23%;top:73%" data-path="myth" aria-label="Сказания — мир древних преданий" aria-pressed="false" disabled>Сказания</button>
+    <button class="ribbon-control" type="button" style="left:77%;top:73%" data-path="unknown" aria-label="Неведомое — выйти за пределы" aria-pressed="false" disabled>Неведомое</button>
   </div>
+  <div id="ribbonCaption" class="ribbon-caption" aria-live="polite" aria-atomic="true"><h2></h2><p></p></div>
 </main>
 <script type="module">
 /* This scene is drawn in code: no photograph, static illustration, image warp,
@@ -133,7 +149,36 @@ let elapsed=0,dissolveAt=null,paused=false,density=1,last=performance.now();
 let scene=-4, sceneStart=0, nextWave=Infinity, waveBirths=[], growthStart=null, soundStart=null, uStart=null, mStart=null, omStart=null, omRelease=null, silenceDone=false, cosmosStart=null, weaveStart=null, distanceStart=null, shardStart=null, coreStart=null, breathStart=null, elementsStart=null;
 let nameIndex=0,thresholdStart=null,selectedPath=null,waveOffset=0;
 const pathsUI=document.querySelector('#paths'),pathButtons=[...pathsUI.querySelectorAll('button')];
-pathButtons.forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();if(scene!==25||b.disabled)return;selectedPath=b.dataset.path;try{localStorage.setItem('yogapath.novella.incarnation',selectedPath)}catch{};pathButtons.forEach(p=>p.setAttribute('aria-pressed',String(p===b)));}));
+const ribbonCaption=document.querySelector('#ribbonCaption'),captionTitle=ribbonCaption.querySelector('h2'),captionDescription=ribbonCaption.querySelector('p');
+const ribbonNames=["Человек","Природа","Сказания","Неведомое"],ribbonDescriptions=["среди людей","жизнь вдали от человека","мир древних преданий","выйти за пределы"];
+let hoveredRibbon=-1,captionRibbon=-1,highlightLevels=[1,1,1,1],lastChoicePointer='mouse';
+function activeRibbon(){return hoveredRibbon>=0?hoveredRibbon:pathButtons.findIndex(b=>b.dataset.path===selectedPath);}
+function revealRibbon(j){
+ if(j===captionRibbon)return;
+ captionRibbon=j;
+ message.classList.toggle('muted-for-caption',j>=0);
+ if(j<0){ribbonCaption.classList.remove('revealed');return;}
+ captionTitle.textContent=ribbonNames[j];captionDescription.textContent=ribbonDescriptions[j];
+ ribbonCaption.style.setProperty('--path-rgb',thresholdDefs[j].colors[1].join(','));
+ positionCaption(j);ribbonCaption.classList.add('revealed');
+}
+function setRibbon(j){
+ if(scene!==25)return;
+ hoveredRibbon=j>=0&&!pathButtons[j]?.disabled?j:-1;
+ canvas.style.cursor=hoveredRibbon>=0?'pointer':'default';
+ revealRibbon(activeRibbon());
+}
+function chooseRibbon(j){
+ if(scene!==25||j<0||!pathButtons[j]||pathButtons[j].disabled)return;
+ selectedPath=pathButtons[j].dataset.path;
+ try{localStorage.setItem('yogapath.novella.incarnation',selectedPath)}catch{}
+ pathButtons.forEach((b,k)=>b.setAttribute('aria-pressed',String(k===j)));
+ setRibbon(j);
+}
+pathButtons.forEach((b,i)=>{
+ b.addEventListener('focus',()=>setRibbon(i));b.addEventListener('blur',()=>setRibbon(-1));
+ b.addEventListener('click',e=>{e.stopPropagation();chooseRibbon(i);});
+});
 const elementNames=["Пространство","Воздух","Огонь","Вода","Земля"];
 const nameDuration=3; // Original accent animation, not a scene timer.
 const subtitleFadeIn=3.3,subtitleFadeOut=1.5;
@@ -617,18 +662,51 @@ const thresholdMarks=thresholdDefs.map((d,j)=>Array.from({length:thresholdRows*t
  return {u:(col+hash(k,1)*.86+row*.013)/thresholdCols,lane:((row+.5+(.5-hash(k,2))*.65)/thresholdRows)*2-1,phase:hash(k,3)*tau,size:.74+.42*hash(k,4),kind:Math.floor(hash(k,5)*cosmicAtlases.length),strength:.65+.35*hash(k,6),rate:.997+.006*hash(k,7)};
 }));
 const thresholdStars=Array.from({length:1360},(_,i)=>({x:hash(i+981000,1),y:hash(i+981000,2),size:.50+1.55*Math.pow(hash(i+981000,3),4),phase:hash(i+981000,4)*tau,warm:hash(i+981000,5)>.43,depth:hash(i+981000,6)}));
-const nucleusDust=Array.from({length:1200},(_,i)=>({angle:hash(i+883000,1)*tau,r:Math.pow(hash(i+883000,2),i%4===0?1.38:.64),phase:hash(i+883000,3)*tau,kind:Math.floor(hash(i+883000,4)*cosmicAtlases.length),strength:.23+.77*hash(i+883000,5),size:.6+hash(i+883000,6)*1.3}));
+// Crisp vector glyph atlas for the nucleus only. Existing ribbon sprites are unchanged.
+const nucleusShapes=[[microPath,microBounds],[uMicroPath,uMicroBounds],[mMicroPath,mMicroBounds],...cosmicShapes.map(([p,b])=>[new Path2D(p),b])];
+const nucleusInk=nucleusShapes.map(([shape,bounds])=>Array.from({length:8},(_,j)=>{
+ const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');
+ const [x0,y0,x1,y1]=bounds,scale=48/Math.max(x1-x0,y1-y0),q=j/7;
+ g.translate(32,32);g.scale(scale,-scale);g.translate(-(x0+x1)/2,-(y0+y1)/2);
+ g.fillStyle='rgb('+[Math.round(lerp(220,248,q)),Math.round(lerp(161,239,q)),Math.round(lerp(85,221,q))].join(',')+')';
+ g.fill(shape);return c;
+}));
+const nucleusDust=Array.from({length:620},(_,i)=>{
+ const k=i+883000;return {angle:i*2.39996323+(hash(k,1)-.5)*.11,r:Math.pow((i+.5)/620,.56),phase:hash(k,4)*tau,kind:Math.floor(hash(k,5)*nucleusInk.length),strength:.48+.52*hash(k,6),size:.83+.38*hash(k,7)};
+});
+// Fine, irregular layers of smaller glyphs follow the spherical contour, not a hard ring.
+const nucleusRim=Array.from({length:96},(_,i)=>{
+ const k=i+887000;
+ return {angle:i*tau/96+(hash(k,1)-.5)*.11,r:.67+.34*hash(k,2),phase:hash(k,4)*tau,kind:Math.floor(hash(k,5)*nucleusInk.length),strength:.52+.48*hash(k,6),size:.76+.34*hash(k,7)};
+});
+function nucleusPulse(t){return 1+.05*Math.cos(t*tau/9.3);}
+function nucleusEdge(r){return 1-ease((r-.48)/.54);}
+function nucleusGlyphSize(r){return lerp(1,.48,ease((r-.53)/.49));}
 function drawThresholdStars(age,t){
  const fade=ease(age/9);ctx.globalCompositeOperation='lighter';
  for(const p of thresholdStars){if(width<700&&p.depth<.36)continue;const tw=.35+.65*ease(.5+.5*Math.sin(t*.42+p.phase));const x=p.x*width,y=p.y*height;ctx.globalAlpha=fade*(.17+.64*p.depth)*tw;ctx.fillStyle=p.warm?'#ecd0a0':'#b8cce8';ctx.beginPath();ctx.arc(x,y,p.size*.5,0,tau);ctx.fill();if(p.size>1.45){ctx.globalAlpha*=.25;ctx.beginPath();ctx.arc(x,y,p.size*1.35,0,tau);ctx.fill();}}
  ctx.globalAlpha=1;
 }
 function drawThresholdNucleus(age,t){
- const f=ease(age/7),unit=Math.min(width,height),pulse=.79+.21*Math.sin(t*tau/6.2),extent=unit*.235*(.91+.09*pulse),haloR=extent*.90;
- // A diffuse cluster rather than an outlined sphere or an overexposed point.
- const halo=ctx.createRadialGradient(coreX,coreY,0,coreX,coreY,haloR);halo.addColorStop(0,'rgba(255,230,187,.34)');halo.addColorStop(.12,'rgba(247,188,112,.20)');halo.addColorStop(.48,'rgba(177,115,55,.075)');halo.addColorStop(1,'rgba(140,90,45,0)');
- ctx.globalAlpha=f*pulse;ctx.fillStyle=halo;ctx.fillRect(coreX-haloR,coreY-haloR,2*haloR,2*haloR);
- for(const p of nucleusDust){const a=p.angle+.13*Math.sin(t*.13+p.phase)+.13*t/(1+2*p.r),r=extent*p.r*(.92+.08*Math.sin(t*.52+p.phase));const x=coreX+Math.cos(a)*r*(1+.10*Math.sin(3*a)),y=coreY+Math.sin(a)*r*(.8+.15*Math.cos(2*a));const wave=.32+.68*ease(.5+.5*Math.sin(t*.63-r*.07+p.phase*.36));const alpha=f*pulse*p.strength*Math.pow(1-p.r,.93)*wave;const sz=(width<700?2.2:3.1)*p.size*96/42;ctx.globalAlpha=Math.min(.78,alpha*.91);ctx.drawImage(cosmicAtlases[p.kind][Math.round(23*(.30+.7*wave))],x-sz/2,y-sz/2,sz,sz);}
+ const f=ease(age/7),unit=Math.min(width,height),small=width<700;
+ // One continuous oscillator: no secondary easing or pause at either extreme.
+ const scale=nucleusPulse(t),beat=(scale-.95)/.10;
+ const extent=unit*.222*scale,haloR=extent*.58;
+ const halo=ctx.createRadialGradient(coreX,coreY,0,coreX,coreY,haloR);
+ halo.addColorStop(0,'rgba(249,218,162,.036)');halo.addColorStop(.35,'rgba(231,187,115,.012)');halo.addColorStop(1,'rgba(140,90,45,0)');
+ ctx.globalAlpha=f;ctx.fillStyle=halo;ctx.fillRect(coreX-haloR,coreY-haloR,2*haloR,2*haloR);
+ function paint(p,rim){
+  const a=p.angle+.025*t;
+  const r=extent*p.r*(.983+.017*Math.sin(3*a+p.phase));
+  const x=coreX+Math.cos(a)*r,y=coreY+Math.sin(a)*r*.96;
+  const shimmer=.90+.10*Math.sin(t*.52+p.phase);
+  const alpha=f*(.78+.08*beat)*p.strength*nucleusEdge(p.r)*shimmer*(rim ? .92 : 1);
+  const ink=(small?4.6:5.7)*p.size*scale*nucleusGlyphSize(p.r)*(rim ? .75 : 1),sz=ink*64/48;
+  ctx.globalAlpha=Math.min(.94,alpha*1.35);
+  ctx.drawImage(nucleusInk[p.kind][3+Math.floor(p.strength*4)],x-sz/2,y-sz/2,sz,sz);
+ }
+ for(let i=0;i<nucleusDust.length;i++){if(small&&i%2===1)continue;paint(nucleusDust[i],false);}
+ for(let i=0;i<nucleusRim.length;i++){paint(nucleusRim[i],true);}
  ctx.globalAlpha=1;
 }
 function drawThreshold(age,t){
@@ -638,7 +716,7 @@ function drawThreshold(age,t){
  for(let j=0;j<4;j++){
   const d=thresholdDefs[j],a=age-d.delay;if(a<0)continue;
   const open=ease(a/3.2),sx=d.side,sy=d.vert;
-  const highlight=selectedPath===null?1:(pathButtons[j].dataset.path===selectedPath?1.32:.47);
+  const highlight=highlightLevels[j];
   for(const p of thresholdMarks[j]){
    const u=(p.u+d.speed*a*p.rate)%1;
    const appear=ease((open*1.10-u)/.15);if(appear<.005)continue;
@@ -652,7 +730,7 @@ function drawThreshold(age,t){
    const tangentY=sy*height*.5*(cy(Math.min(1,u+.002))-cy(Math.max(0,u-.002)));
    const length=Math.hypot(tangentX,tangentY)||1,nx=-tangentY/length,ny=tangentX/length;
    const bendWave=(.025*Math.sin(u*7.1-t*.37+d.phase)+.012*Math.sin(u*10.3+t*.23+d.phase))*ease(u/.28);
-   const broad=Math.min(width,height)*(.008+.41*Math.pow(u,1.32))*(.84+.16*Math.cos(u*6.4-t*.21+d.phase));
+   const broad=Math.min(width,height)*(.008+.54*Math.pow(u,1.32))*(.84+.16*Math.cos(u*6.4-t*.21+d.phase));
    const cross=(p.lane*broad)+bendWave*Math.min(width,height);
    const x=coreX+sx*width*.5*cx(u)+nx*cross;
    const y=coreY+sy*height*.5*cy(u)+ny*cross;
@@ -673,9 +751,55 @@ function drawThreshold(age,t){
  }
  ctx.globalAlpha=1;
 }
-function updatePaths(age){
- pathsUI.classList.toggle('visible',scene>=24);pathsUI.classList.toggle('choosing',scene===25);
- pathButtons.forEach((b,j)=>{const opacity=scene>=24?ease((elapsed-thresholdStart-j*2.5)/1.4):0;b.style.opacity=String(opacity);b.disabled=scene!==25||opacity<.95||elapsed-thresholdStart-j*2.5<3.2;});
+// Hit-test the original curved ribbon, including its changing perpendicular width.
+function ribbonPoint(d,u,t){
+ const bez=(a,b,c,d,u)=>{const v=1-u;return v*v*v*a+3*v*v*u*b+3*v*u*u*c+u*u*u*d;};
+ const cx=v=>bez(0,d.bend[0],d.bend[2],1.30,v),cy=v=>bez(0,d.bend[1],d.bend[3],1.30,v);
+ const tx=d.side*width*.5*(cx(Math.min(1,u+.002))-cx(Math.max(0,u-.002)));
+ const ty=d.vert*height*.5*(cy(Math.min(1,u+.002))-cy(Math.max(0,u-.002)));
+ const length=Math.hypot(tx,ty)||1,nx=-ty/length,ny=tx/length;
+ const unit=Math.min(width,height),bendWave=(.025*Math.sin(u*7.1-t*.37+d.phase)+.012*Math.sin(u*10.3+t*.23+d.phase))*ease(u/.28);
+ const broad=unit*(.008+.54*Math.pow(u,1.32))*(.84+.16*Math.cos(u*6.4-t*.21+d.phase));
+ return {x:coreX+d.side*width*.5*cx(u)+nx*bendWave*unit,y:coreY+d.vert*height*.5*cy(u)+ny*bendWave*unit,broad,tx,ty};
+}
+function hitRibbon(x,y,touch=false){
+ const unit=Math.min(width,height);
+ if(Math.hypot(x-coreX,y-coreY)<unit*.115)return -1;
+ let best=-1,score=Infinity;
+ for(let j=0;j<4;j++){
+  if(pathButtons[j].disabled)continue;
+  const d=thresholdDefs[j];
+  for(let k=4;k<=45;k++){
+   const q=ribbonPoint(d,k/45,elapsed);
+   const v=Math.hypot(x-q.x,y-q.y)/(q.broad+(touch?25:10));
+   if(v<score&&v<=1.05){score=v;best=j;}
+  }
+ }
+ return best;
+}
+function positionCaption(j){
+ if(j<0||width<2)return;
+ const box=message.getBoundingClientRect();
+ ribbonCaption.style.left=width*.5+'px';
+ ribbonCaption.style.top=(box.height>0?box.top+box.height*.5:height*.89)+'px';
+}
+function pointerRibbon(e,touch=false){
+ if(scene!==25)return -1;
+ const r=canvas.getBoundingClientRect();
+ return hitRibbon(e.clientX-r.left,e.clientY-r.top,touch);
+}
+canvas.addEventListener('pointermove',e=>{if(scene===25&&(e.pointerType==='mouse'||e.pointerType==='pen'))setRibbon(pointerRibbon(e,e.pointerType!=='mouse'));});
+canvas.addEventListener('pointerleave',e=>{if(scene===25&&(e.pointerType==='mouse'||e.pointerType==='pen'))setRibbon(-1);});
+canvas.addEventListener('pointerdown',e=>{if(scene!==25)return;lastChoicePointer=e.pointerType||'mouse';if(lastChoicePointer!=='mouse')setRibbon(pointerRibbon(e,true));});
+window.addEventListener('keydown',e=>{if(scene===25&&e.key==='Escape')setRibbon(-1);});
+function updatePaths(age,delta){
+ pathsUI.classList.toggle('visible',scene>=24);
+ pathButtons.forEach((b,j)=>{const opacity=scene>=24?ease((elapsed-thresholdStart-j*2.5)/1.4):0;b.disabled=scene!==25||opacity<.95||elapsed-thresholdStart-j*2.5<3.2;});
+ const active=scene===25?activeRibbon():-1;
+ for(let j=0;j<4;j++){
+  const target=active<0?1:j===active?1.42:.22;
+  highlightLevels[j]+=(target-highlightLevels[j])*(1-Math.exp(-Math.max(0,delta)*7));
+ }
 }
 await document.fonts.load('24px YogapathCode');
 function layout(keepField=false){
@@ -753,7 +877,7 @@ function frame(now){
     const duration=scene>=19?labelDissolveDuration:dissolveDuration;
     if(elapsed-dissolveAt>=duration)finishTransition();
   }
-  if(scene>=23)updatePaths(elapsed-sceneStart);
+  if(scene>=23)updatePaths(elapsed-sceneStart,delta);
   ctx.setTransform(dpr,0,0,dpr,0,0);
   ctx.fillStyle='#020203';ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
   ctx.fillRect(0,0,width,height);
@@ -945,7 +1069,7 @@ if(entry==='impulse'&&new URLSearchParams(location.search).has("scene")){scene=0
  scene=14;elapsed=216.4;sceneStart=elapsed;cosmosStart=elapsed;resetPractice();silenceDone=true;
 }
 
-layout();window.addEventListener('resize',()=>layout(false),{passive:true});
+layout();window.addEventListener('resize',()=>{layout(false);if(captionRibbon>=0)positionCaption(captionRibbon);},{passive:true});
 // All pages stay in place until the player taps. When touched very early,
  // finish the current subtitle's reveal, rather than silently skipping the story.
 function subtitleReveal(){
@@ -998,8 +1122,8 @@ function finishTransition(){
  layout(true);
 }
 // For visual regression only: deterministic time stepping via the same renderer.
-window.__yogaTest={seekShard(age){if(!manual||scene!==17)return;elapsed=shardStart+age;frame(last)},get state(){return {scene,elapsed,sceneStart,waveBirths:[...waveBirths],growthStart,soundStart,uStart,mStart,omStart,omRelease,practiceProgress,finishAt,pauseAt,complete,dissolveAt,mode,holding,voiceActive,silenceDone,cosmosStart,weaveStart,distanceStart,shardStart,coreStart,breathStart,elementsStart,thresholdStart,selectedPath,nameIndex,shaktiStage,subtitleOpacity:subtitleReveal(),elementProgress:elementsStart===null?[]:elementColors.map((_,i)=>ease((elapsed-elementsStart-i*3)/3)),elementGlyphCount:cosmicStrands.reduce((n,s)=>n+s.elementParticles.length,0),shardCount:shardParticles.filter(p=>!p.newCore||coreStart!==null).length}},advance,sample(seconds){if(!manual)return;elapsed+=seconds;frame(last)},step(seconds){if(!manual)return;const n=Math.max(1,Math.ceil(seconds/.05));for(let i=0;i<n;i++)frame(last+seconds*1000/n)}};
-canvas.addEventListener('click',()=>{if(practicePointer){practicePointer=false;return;}advance()});
+window.__yogaTest={seekShard(age){if(!manual||scene!==17)return;elapsed=shardStart+age;frame(last)},get state(){return {scene,elapsed,sceneStart,waveBirths:[...waveBirths],growthStart,soundStart,uStart,mStart,omStart,omRelease,practiceProgress,finishAt,pauseAt,complete,dissolveAt,mode,holding,voiceActive,silenceDone,cosmosStart,weaveStart,distanceStart,shardStart,coreStart,breathStart,elementsStart,thresholdStart,selectedPath,hoveredRibbon,captionRibbon,highlightLevels:[...highlightLevels],nameIndex,shaktiStage,subtitleOpacity:subtitleReveal(),elementProgress:elementsStart===null?[]:elementColors.map((_,i)=>ease((elapsed-elementsStart-i*3)/3)),elementGlyphCount:cosmicStrands.reduce((n,s)=>n+s.elementParticles.length,0),shardCount:shardParticles.filter(p=>!p.newCore||coreStart!==null).length}},advance,sample(seconds){if(!manual)return;elapsed+=seconds;frame(last)},step(seconds){if(!manual)return;const n=Math.max(1,Math.ceil(seconds/.05));for(let i=0;i<n;i++)frame(last+seconds*1000/n)}};
+canvas.addEventListener('click',e=>{if(practicePointer){practicePointer=false;return;}if(scene===25){const j=pointerRibbon(e,(e.pointerType||lastChoicePointer)!=='mouse');if(j>=0)chooseRibbon(j);else setRibbon(-1);return;}advance()});
 window.addEventListener('keydown',e=>{if(e.target instanceof HTMLButtonElement||e.repeat)return;if(e.code==='Space'&&practiceReady()&&mode!=='voice'){e.preventDefault();if(!holding){chooseTouch();holding=true;}}else if(e.code==='Space'||e.code==='Enter'){e.preventDefault();advance();}});
 window.addEventListener('keyup',e=>{if(e.code==='Space')holdEnd()});
 if(manual)frame(last);else requestAnimationFrame(frame);
