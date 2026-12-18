@@ -94,6 +94,9 @@ html[data-button-size="compact"] :is(.game-start button,.practice button,.path-c
 html[data-button-size="wide"] :is(.game-start button,.practice button){padding:14px 25px!important;min-height:52px!important;max-width:100%;font-size:clamp(12px,3.8vw,15px)!important}
 html[data-button-size="wide"] .game-start button{width:min(100%,310px)}
 html[data-button-size="wide"] .practice button{flex:1}
+/* The same narrative type, size and tracking on every individual scene. */
+.message{width:min(88vw,850px);font-size:clamp(16px,4.7vw,27px)!important;line-height:1.55!important}
+.message .line{display:block;white-space:normal!important;text-wrap:balance;overflow-wrap:anywhere}
 </style>
 <script>/* Author-selected Design Lab 02 configuration. */const selectedDesign=Object.freeze({"button":"halo","buttonSize":"compact","mottoWrap":"auto","wrap":"2","titleY":"15","mottoY":"78","actionY":"85","textY":"81","textSize":"90","cover":"4","type":"9"}),root=document.documentElement;root.dataset.design=selectedDesign.type;root.dataset.button=selectedDesign.button;root.dataset.buttonSize=selectedDesign.buttonSize;</script></head>
 <body>
@@ -128,11 +131,14 @@ const tau=Math.PI*2;
 let width=1,height=1,dpr=1,anchors=[],ambient=[],glimmers=[],seeds=[],coreX=0,coreY=0;
 let elapsed=0,dissolveAt=null,paused=false,density=1,last=performance.now();
 let scene=-4, sceneStart=0, nextWave=Infinity, waveBirths=[], growthStart=null, soundStart=null, uStart=null, mStart=null, omStart=null, omRelease=null, silenceDone=false, cosmosStart=null, weaveStart=null, distanceStart=null, shardStart=null, coreStart=null, breathStart=null, elementsStart=null;
-let nameIndex=0,thresholdStart=null,selectedPath=null;
+let nameIndex=0,thresholdStart=null,selectedPath=null,waveOffset=0;
 const pathsUI=document.querySelector('#paths'),pathButtons=[...pathsUI.querySelectorAll('button')];
 pathButtons.forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();if(scene!==25||b.disabled)return;selectedPath=b.dataset.path;try{localStorage.setItem('yogapath.novella.incarnation',selectedPath)}catch{};pathButtons.forEach(p=>p.setAttribute('aria-pressed',String(p===b)));}));
 const elementNames=["Пространство","Воздух","Огонь","Вода","Земля"];
-const nameDuration=3, worldDuration=4;
+const nameDuration=3; // Original accent animation, not a scene timer.
+const subtitleFadeIn=3.3,subtitleFadeOut=1.5;
+let shaktiStage=0,revealBoostAt=null,revealBoostFrom=0;
+const dissolveDuration=8/1.5, labelDissolveDuration=.65;
 const narrativeSpeed=1.5;
 const earlyPhrases=[["До появления света","не существовало даже темноты."],["Не было времени, чтобы ждать.","Не было пространства, в котором","могло бы случиться движение."],["И всё же — нечто было","готово откликнуться."],["Сознание ещё не назвало","себя сознанием."]];
 function titleEnvelope(t,d,fade=.65){return ease(t/fade)*(1-ease((t-d+fade)/fade));}
@@ -166,7 +172,7 @@ function updatePractice(delta){
  const active=(mode==='touch'&&holding)||(mode==='voice'&&voiceActive);
  energy+=(Number(active)-energy)*Math.min(1,delta*3.5);
  if(active){practiceProgress=Math.min(5,practiceProgress+delta);const n=Math.floor(practiceProgress+1e-8);if(n>mark){mark=n;if(navigator.vibrate)navigator.vibrate(12)}}
- if(practiceProgress>=5-1e-8){practiceProgress=5;finishAt=elapsed;holding=false;stopMic();practice.classList.remove('visible');dissolveAt=elapsed;}
+ if(practiceProgress>=5-1e-8){practiceProgress=5;finishAt=elapsed;holding=false;stopMic();practice.classList.remove('visible');}
 }
 function resetPractice(){
  stopMic();mode=null;holding=false;practiceProgress=0;finishAt=null;pauseAt=null;complete=false;energy=0;mark=0;checkAt=-1;
@@ -177,8 +183,10 @@ function holdEnd(){if(holding){holding=false;if(practiceReady())setHint('Уде�
 voiceBtn.addEventListener('click',chooseVoice);
 touchBtn.addEventListener('pointerdown',e=>{if(mode!=='touch'){chooseTouch();holdStart(e)}else holdStart(e)});
 for(const el of [canvas,touchBtn]){el.addEventListener('pointerup',holdEnd);el.addEventListener('pointercancel',holdEnd);el.addEventListener('lostpointercapture',holdEnd)}
-canvas.addEventListener('pointerdown',holdStart);window.addEventListener('blur',holdEnd);document.addEventListener('visibilitychange',()=>{if(document.hidden){holdEnd();stopMic();if(mode==='voice'&&practiceReady())chooseTouch()}});window.addEventListener('pagehide',stopMic);
+let practicePointer=false;
+canvas.addEventListener('pointerdown',e=>{practicePointer=practiceReady();holdStart(e)});window.addEventListener('blur',holdEnd);document.addEventListener('visibilitychange',()=>{if(document.hidden){holdEnd();stopMic();if(mode==='voice'&&practiceReady())chooseTouch()}});window.addEventListener('pagehide',stopMic);
 
+const shaktiIntroduction='Шива — сознание. Шакти — сила его проявления.';
 const phrases=[
  ['Едва различимый импульс','нарушил неподвижность.'],
  ['Встреча сознания и действия —','Шива и Шакти — не обрела лица.','Она стала первым движением.'],
@@ -194,7 +202,7 @@ const phrases=[
  ['Звук исчез. Осталась вибрация.'],
  ['Не нужно ничего делать.'],
  ['Теперь исчезла даже вибрация.'],
- ['Звук отступил. Но не исчезло','движение, которое он пробудил.'],
+ ['Движение, которое пробудил импульс,','не исчезло.'],
  ['Ты не видишь звёзд и планет.','Лишь бесконечные знаки, способные','сложиться в пространство.'],
  ['Один знак касается другого,','и между ними впервые','возникает расстояние.'],
  ['Среди бесчисленных движений','собирается первое присутствие.'],
@@ -500,8 +508,8 @@ function drawCosmos(t,weaveAge=null,distanceAge=null,shardAge=null){
  // A short, local color accent follows the active label; all waves keep moving.
  const labelAge=elapsed-sceneStart;
  // Only the currently named / emerging element gains light. No global dimming.
- const activeElement=scene===21?Math.min(4,Math.floor(Math.max(0,labelAge)/nameDuration)):(scene===20&&elementAge>=0&&elementAge<15?Math.floor(elementAge/3):-1);
- const accentAge=scene===21?labelAge-activeElement*nameDuration:elementAge-activeElement*3;
+ const activeElement=scene===21?nameIndex:(scene===20&&elementAge>=0&&elementAge<15?Math.floor(elementAge/3):-1);
+ const accentAge=scene===21?labelAge:elementAge-activeElement*3;
  const activeAccent=activeElement<0?0:ease(accentAge/.45)*(1-ease((accentAge-2.45)/.55));
  // Once the title dissolves, the five living sheets unfold into the entire viewport.
  const fullSpace=ease((elementAge-1.0)/10.0);
@@ -675,104 +683,17 @@ function layout(keepField=false){
   dpr=Math.min(2,window.devicePixelRatio||1);
   canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
   const small=width<700;
-  let textLines=scene<0?earlyPhrases[scene+4].slice():scene===21?[elementNames[nameIndex]]:scene===22?(small?["Мир обретает плотность,","движение и возможность","прикосновения."]:phrases[22]):scene===2?["Из импульса рождается","творение."]:scene===3?(small?['Позволь созданию','вселенной пройти','через звучание.']:phrases[3]):scene===5?(small?["Импульс разворачивается","в вибрацию, рождая","пространство."]:phrases[5]):scene===8?(small?["Вибрация постепенно","растворяется, возвращаясь","к своему источнику."]:phrases[8]):scene===11?(small?["Звук исчез.","Осталась вибрация."]:phrases[11]):scene===12?(small?["Не нужно ничего делать."]:phrases[12]):scene===13?(small?["Теперь исчезла","даже вибрация."]:phrases[13]):scene===14?(small?["Звук отступил.","Но не исчезло движение,","которое он пробудил."]:phrases[14]):scene===15?(small?["Ты не видишь звёзд и планет.","Лишь бесконечные знаки,","способные сложиться","в пространство."]:phrases[15]):phrases[scene];
-   if(scene===-3&&small)textLines.splice(0,textLines.length,"Не было времени,","чтобы ждать.","Не было пространства,","в котором могло бы","случиться движение.");
-   if(scene===23&&small)textLines.splice(0,textLines.length,'Ты стоишь у порога','воплощения.');
-   if(scene===25&&small)textLines.splice(0,textLines.length,'Выбери воплощение,','чтобы начать.');
-   if(scene===17&&width<700)textLines.splice(0,textLines.length,'Среди бесчисленных','движений собирается','первое присутствие.');
-   if(scene===18&&width<700)textLines.splice(0,textLines.length,'Ядро. Форма ищет себя.','Её очертания ещё','не предрешены.');
-   if(width<340&&scene===16)textLines.splice(0,textLines.length,"Один знак касается","другого, и между ними","впервые возникает","расстояние.");
-   if(width<340&&scene===15)textLines.splice(0,textLines.length,"Ты не видишь звёзд","и планет. Лишь бесконечные","знаки, способные сложиться","в пространство.");
-   if(width<340&&scene===12)textLines.splice(0,textLines.length,'Не нужно','ничего делать.');
-  // Optional balanced wrapping: same words, no editorial changes.
-  textLines=textLines.slice();
-  const settings=new URLSearchParams(selectedDesign),wrapCount=Number(settings.get('wrap'));
-  if(wrapCount>=1&&wrapCount<=5&&textLines.length){
-    const words=textLines.join(' ').trim().split(/\s+/).filter(Boolean);
-    const count=Math.min(wrapCount,words.length);
-    if(count>0){
-      const metric=document.createElement('canvas').getContext('2d'),css=getComputedStyle(message);
-      metric.font=css.fontStyle+' '+css.fontWeight+' 24px '+css.fontFamily;
-      const lengths=Array.from({length:words.length},(_,i)=>Array.from({length:words.length-i},(_,j)=>metric.measureText(words.slice(i,i+j+1).join(' ')).width));
-      const n=words.length,avg=metric.measureText(words.join(' ')).width/count;
-      const dp=Array.from({length:count+1},()=>Array(n+1).fill(Infinity)),prev=Array.from({length:count+1},()=>Array(n+1).fill(-1));dp[0][0]=0;
-      for(let k=1;k<=count;k++)for(let end=k;end<=n;end++)for(let start=k-1;start<end;start++){const cost=dp[k-1][start]+(lengths[start][end-start-1]-avg)**2;if(cost<dp[k][end]){dp[k][end]=cost;prev[k][end]=start}}
-      const lines=[];let end=n;for(let k=count;k>=1;k--){const start=prev[k][end];if(start<0)break;lines.unshift(words.slice(start,end).join(' '));end=start}if(lines.length===count)textLines=lines;
-    }
-  }
-  message.replaceChildren(...textLines.map(t=>{const span=document.createElement('span');span.className='line';span.textContent=t;return span}));
-  message.style.left="50%";message.style.textAlign="center";
-  message.style.bottom=scene===25?"max(5vh, calc(env(safe-area-inset-bottom) + 10px))":"";
-  const y=settings.get('textY');
-  message.style.top='';message.style.transform='translateX(-50%)';
-  if(y!==null&&y!=='auto'&&Number.isFinite(Number(y))){
-    message.style.setProperty('top',Math.max(8,Math.min(90,Number(y)))+'%','important');
-    message.style.setProperty('bottom','auto','important');
-    message.style.transform='translate(-50%,-50%)';
-  }
-  message.style.textShadow=scene>=21?"0 0 5px #020203, 0 0 12px #020203, 0 2px 6px #020203":"";
-  let fontSize=small?Math.max(16,Math.min(22,width*.048)):Math.max(21,Math.min(31,width*.031));
-  const scale=Number(settings.get('textSize')||100);if(Number.isFinite(scale))fontSize*=Math.min(1.6,Math.max(.7,scale/100));
-  const style=getComputedStyle(message);const test=document.createElement('canvas').getContext('2d');
-  const fontFor=(size)=>style.fontStyle+' '+style.fontWeight+' '+size+'px '+style.fontFamily;
-  test.font=fontFor(fontSize);
-  const spacing=parseFloat(style.letterSpacing)||0;
-  const maxWidth=Math.max(1,...textLines.map(line=>test.measureText(line).width+Math.max(0,spacing)*Array.from(line).length));
-  fontSize=Math.min(fontSize,fontSize*(width*.86)/maxWidth);
-  message.style.fontSize=fontSize+'px';
-  // Keep the author's 81% position except when it physically overlaps A/U/M controls.
-  if(scene===3||scene===6||scene===9){
-    const textRect=message.getBoundingClientRect(),controlRect=practice.getBoundingClientRect();
-    const overlap=textRect.bottom-(controlRect.top-12);
-    if(overlap>0&&textRect.top-overlap>=12)message.style.setProperty('top',((textRect.top+textRect.height/2-overlap)/height*100)+'%','important');
-  }
+  const textLines=scene<0?earlyPhrases[scene+4]:scene===1&&shaktiStage===0?[shaktiIntroduction]:scene===21?[elementNames[nameIndex]]:phrases[scene];
+  const line=document.createElement('span');line.className='line';line.textContent=textLines.join(' ');
+  message.replaceChildren(line);
+  message.style.left='50%';message.style.textAlign='center';
+  message.style.setProperty('top',scene===25?'89%':'81%','important');
+  message.style.setProperty('bottom','auto','important');
+  message.style.transform='translate(-50%,-50%)';
+  message.style.textShadow=scene>=21?'0 0 5px #020203, 0 0 12px #020203, 0 2px 6px #020203':'';
   const bounds=message.getBoundingClientRect();
-  const lineHeight=parseFloat(getComputedStyle(message).lineHeight),textTop=bounds.top+bounds.height/2;
   const fieldCenterY=height*(small?(height<600?.42:.49):(height<600?.42:.55));
-  const ghost=document.createElement('canvas');
-  ghost.width=Math.ceil(Math.min(width*.93,970));ghost.height=Math.ceil(lineHeight*(textLines.length+.55));
-  const g=ghost.getContext('2d');g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';
-  // Match the final monospaced sentence precisely with the code-formed
-  // letter-shaped particle field. Nimbus Mono PS is the selected code font;
-  // the approved first-frame figure and its lettering stay untouched.
-  g.font=fontFor(fontSize);
-  // Use the same tracking for the DOM text and its particle targets.
-  const tracking=parseFloat(getComputedStyle(message).letterSpacing)||0;
-  textLines.forEach((line,j)=>{
-    const y=ghost.height/2+(j-(textLines.length-1)/2)*lineHeight;
-    if('letterSpacing' in g){
-      g.letterSpacing=tracking+'px';
-      g.fillText(line,ghost.width/2,y);
-    }else{
-      // Older Safari: reproduce tracking by placing each character explicitly.
-      const chars=Array.from(line);
-      const widths=chars.map(ch=>g.measureText(ch).width);
-      const total=widths.reduce((sum,w)=>sum+w,0)+tracking*chars.length;
-      let x=(ghost.width-total)/2;
-      chars.forEach((ch,i)=>{g.fillText(ch,x+widths[i]/2,y);x+=widths[i]+tracking;});
-    }
-  });
-  const pixels=g.getImageData(0,0,ghost.width,ghost.height).data;
-  const next=[];
-  const step=small?3:4;
-  let count=0;
-  for(let y=1;y<ghost.height-1;y+=step)for(let x=1;x<ghost.width-1;x+=step){
-    const coverage=pixels[(y*ghost.width+x)*4+3];
-    if(coverage<110)continue;
-    const h=hash(count+1);count++;
-    const tx=(width-ghost.width)/2+x;
-    const ty=textTop-ghost.height/2+y;
-    const spreadX=(hash(count,2)*2-1)*Math.min(width*.31,190);
-    const spreadY=(hash(count,3)*2-1)*Math.min(height*.18,130);
-    const phase=hash(count,4)*tau;
-    next.push({tx,ty,ox:tx+spreadX,oy:ty+spreadY,phase,
-               c:Math.floor(hash(count,5)*palette.length),
-               delay:hash(count,7)*2.5,
-               strength:.56+.40*h,
-               size:small?1.25:1.65,
-               key:count});
-  }
-  anchors=next;
+  anchors=[];
   if(keepField===true)return;
   // Sparse full-screen field, distributed in jittered cells so that the
   // outer areas do not remain empty. Brightness and onset are independent.
@@ -825,68 +746,14 @@ function localPauseReady(){return pauseAt!==null&&elapsed-pauseAt>=1.6+5*narrati
 function frame(now){
   const delta=Math.min(.1,Math.max(0,(now-last)/1000));last=now;
   if(!paused&&!document.hidden)elapsed+=delta*narrativeSpeed;
-  if(!paused&&!document.hidden)updatePractice(delta);
-  if(finishAt!==null&&scene===3&&elapsed-finishAt>=5.333333){scene=4;sceneStart=elapsed;pauseAt=elapsed;dissolveAt=null;layout(true)}
-  if(finishAt!==null&&scene===6&&elapsed-finishAt>=8/1.5){scene=7;sceneStart=elapsed;pauseAt=elapsed;dissolveAt=null;layout(true)}
-  if(finishAt!==null&&scene===9&&elapsed-finishAt>=8/1.5){scene=10;sceneStart=elapsed;pauseAt=elapsed;dissolveAt=null;layout(true)}
-  if((scene===4||scene===7||scene===10)&&elapsed-pauseAt>=5*narrativeSpeed+1.6)complete=true;
-   if((scene===12||scene===13)&&elapsed-sceneStart>=1.6+5*narrativeSpeed&&dissolveAt===null&&!silenceDone)dissolveAt=elapsed;
-   if(scene===12&&dissolveAt!==null&&elapsed-dissolveAt>=8/1.5){
-     scene=13;sceneStart=elapsed;dissolveAt=null;layout(true);
-   }
-   if(scene===13&&dissolveAt!==null&&elapsed-dissolveAt>=8/1.5){silenceDone=true;complete=true;}
-   if(scene===14&&dissolveAt!==null&&elapsed-dissolveAt>=8/1.5){
-     scene=15;sceneStart=elapsed;dissolveAt=null;complete=false;layout(true);
-   }
-   if(scene===15&&dissolveAt!==null&&elapsed-dissolveAt>=8/1.5){
-     scene=16;sceneStart=elapsed;dissolveAt=null;complete=false;layout(true);
-   }
-   if(scene===16&&dissolveAt!==null&&elapsed-dissolveAt>=8/1.5){
-     scene=17;sceneStart=elapsed;dissolveAt=null;complete=false;layout(true);
-   }
-   if(scene===17&&dissolveAt!==null&&elapsed-dissolveAt>=8/1.5){
-     scene=18;sceneStart=elapsed;dissolveAt=null;complete=false;layout(true);
-   }
-   if(scene===18&&dissolveAt!==null&&elapsed-dissolveAt>=8/1.5){
-      scene=19;sceneStart=elapsed;breathStart=elapsed;dissolveAt=null;complete=false;layout(true);
-    }
-    if(scene===19&&elapsed-sceneStart>=8)complete=true;
-    if(scene===21){
-      const age=elapsed-sceneStart;
-      if(age>=nameDuration*elementNames.length){
-        scene=22;sceneStart+=nameDuration*elementNames.length;dissolveAt=null;complete=false;layout(true);
-      }else{
-        const idx=Math.floor(Math.max(0,age)/nameDuration);
-        if(idx!==nameIndex){nameIndex=idx;layout(true);}
-      }
-    }
-    if(scene===22&&elapsed-sceneStart>=worldDuration)complete=true;
-    if(scene>=23)updatePaths(elapsed-sceneStart);
-  if(scene===4&&complete&&dissolveAt!==null&&elapsed-dissolveAt>=8/1.5){
-    scene=5; sceneStart=elapsed; uStart=elapsed; dissolveAt=null; complete=false; layout(true);
+  // A/U/M practice is intentionally inactive in this preview.
+  // No autonomous narrative clock. Only a tap sets dissolveAt.
+  // Elapsed time keeps the particles, practice input, and initiated transitions alive.
+  if(dissolveAt!==null){
+    const duration=scene>=19?labelDissolveDuration:dissolveDuration;
+    if(elapsed-dissolveAt>=duration)finishTransition();
   }
-  if(scene===5&&dissolveAt!==null&&elapsed-dissolveAt>=8/1.5){
-    scene=6;sceneStart=elapsed;dissolveAt=null;resetPractice();layout(true);
-  }
-   if(scene===7&&complete&&dissolveAt!==null&&elapsed-dissolveAt>=8/1.5){
-     scene=8;sceneStart=elapsed;mStart=elapsed;dissolveAt=null;resetPractice();layout(true);
-   }
-  if(scene===8&&dissolveAt!==null&&elapsed-dissolveAt>=8/1.5){
-    scene=9;sceneStart=elapsed;dissolveAt=null;resetPractice();layout(true);
-  }
-  if(scene===10&&complete&&dissolveAt!==null&&elapsed-dissolveAt>=8/1.5){
-    scene=11;sceneStart=elapsed;omStart=elapsed;dissolveAt=null;resetPractice();layout(true);
-  }
-   if(scene===11&&omRelease!==null&&elapsed-omRelease>=8/1.5){
-     scene=12;sceneStart=elapsed;pauseAt=elapsed;dissolveAt=null;complete=false;layout(true);
-   }
-   // IMPULSE.01: retain the approved field and add one small converging point.
-  if(dissolveAt!==null && elapsed-dissolveAt>=8/1.5 && scene<3){
-    scene++; sceneStart=elapsed; dissolveAt=null;
-    if(scene===0){nextWave=elapsed+11.1;}
-    if(scene===2)soundStart=elapsed;
-    layout(true);
-  }
+  if(scene>=23)updatePaths(elapsed-sceneStart);
   ctx.setTransform(dpr,0,0,dpr,0,0);
   ctx.fillStyle='#020203';ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
   ctx.fillRect(0,0,width,height);
@@ -925,12 +792,13 @@ function frame(now){
     const x=coreX+p.x*(1-a)+Math.cos(p.phase+elapsed*.28)*(.6+.5*(1-a));
     const y=coreY+p.y*(1-a)+Math.sin(p.phase+elapsed*.21)*(.6+.5*(1-a));
     const alpha=(.21+.17*a)*(1-.78*formed)*pulse*(soundStart===null?1:1-.90*ease((elapsed-soundStart)/8.5));
-    if(scene>=-1&&scene<12)particle(x,y,p.size,p.c,alpha*formed);
+    if(scene>=-1&&scene<12)particle(x,y,p.size,p.c,alpha*formed*(cosmosStart===null?1:1-ease((elapsed-cosmosStart)/dissolveDuration)));
   }
   // A soft, radially fading stellar glow, without an outlined ring.
   // The core stays at the same location and persists after text dissolution.
   const glyphProgress=soundStart===null?0:ease((elapsed-soundStart-.8)/8.5);
-  const coreFade=(1-.98*glyphProgress)*(scene>=5?1-ease((elapsed-uStart)/2):1);
+  const universeBridge=cosmosStart===null?0:ease((elapsed-cosmosStart)/dissolveDuration);
+  const coreFade=(1-.98*glyphProgress)*(1-universeBridge);
   const radius=lerp(9,11,growth)+lerp(5,7,growth)*ease(cycle);
   const halo=ctx.createRadialGradient(coreX,coreY,0,coreX,coreY,radius);
   halo.addColorStop(0,'rgba(255,221,165,0.48)');
@@ -944,12 +812,14 @@ function frame(now){
   // IMPULSE.02: a single outward-moving wave of individual gold/silver points.
   // No geometric stroke, no raster, no Devanagari, no second ring.
   // Start the wave when the subtitle is fully formed, then disperse it.
-  while(scene>=0 && scene<14 && elapsed>=nextWave && (soundStart===null || nextWave<soundStart)){
+  while(scene>=0 && scene<14 && cosmosStart===null && elapsed>=nextWave && (soundStart===null || nextWave<soundStart)){
     waveBirths.push(nextWave);
-    nextWave+=waveBirths.length%2===0?2.9:2.6;
+    nextWave+=(waveOffset+waveBirths.length)%2===0?2.9:2.6;
   }
-  for(let waveIndex=0;scene>=0&&scene<14 && waveIndex<waveBirths.length;waveIndex++){
-  const waveAge=elapsed-waveBirths[waveIndex];
+  while(waveBirths.length&&elapsed-waveBirths[0]>=7.2){waveBirths.shift();waveOffset++;}
+  for(let waveSlot=0;scene>=0&&scene<14 && waveSlot<waveBirths.length;waveSlot++){
+  const waveIndex=waveOffset+waveSlot;
+  const waveAge=elapsed-waveBirths[waveSlot];
   const waveDuration=7.2;
   if(waveAge>=0 && waveAge<waveDuration){
     const u=waveAge/waveDuration;
@@ -973,7 +843,7 @@ function frame(now){
       const fade=1-ease((u-fadeStart)/(1-fadeStart));
       const alpha=waveVisible*sector*shimmer*(.19+.46*hash(k,25))*fade;
       const size=.85+hash(k,26)*.95;
-      particle(coreX+Math.cos(angle)*r,coreY+Math.sin(angle)*r,size,i%5<2?1:3,alpha);
+      particle(coreX+Math.cos(angle)*r,coreY+Math.sin(angle)*r,size,i%5<2?1:3,alpha*(1-universeBridge));
     }
   }
   }
@@ -984,12 +854,13 @@ function frame(now){
     const t=elapsed-(isOm?omStart:isM?mStart:isU?uStart:soundStart);
     const points=isOm?omPoints:isM?mPoints:isU?uPoints:aPoints, atlas=isM?mAtlas:isU?uAtlas:microAtlas, glows=isM?mGlowAtlas:isU?uGlowAtlas:glowAtlas;
     const glyphH=Math.min(width*.52,height*.31,250);
-    const retreat=scene===5||finishAt===null?0:ease((elapsed-finishAt)/3.6);
+    const waitingAfterPractice=(scene===3||scene===6||scene===9)&&dissolveAt===null;
+    const retreat=scene===5||finishAt===null||waitingAfterPractice?0:ease((elapsed-finishAt)/3.6);
     const glyphScale=1-.88*retreat;
     const glyphY=coreY+height*.34*retreat;
     const releaseAge=isOm&&omRelease!==null?Math.max(0,elapsed-omRelease):0;
     const disperse=isOm?ease(releaseAge/(8/1.5)):0;
-    const glyphOpacity=(isOm?.57:1)*(1-.96*retreat)*(scene===4?1-ease(localTime/5):1)*(scene>=6&&finishAt!==null?1-ease((elapsed-finishAt-3.6)/(8/1.5-3.6)):1);
+    const glyphOpacity=(isOm?.57:1)*(1-.96*retreat)*(scene===4?1-ease(localTime/5):1)*(scene>=6&&finishAt!==null&&!waitingAfterPractice?1-ease((elapsed-finishAt-3.6)/(8/1.5-3.6)):1);
     // Preserve the original 1619 anchors and trajectories. Coherent light
     // travels in two overlapping fields, instead of random flashing.
     const formedGlow=ease((t-3)/5.5);
@@ -1031,70 +902,30 @@ function frame(now){
       }
     }
   }
-   if(scene>=14&&cosmosStart!==null){
+   if((scene>=14||scene===2)&&cosmosStart!==null){
      drawCosmos(elapsed-cosmosStart,weaveStart===null?null:elapsed-weaveStart,distanceStart===null?null:elapsed-distanceStart,shardStart===null?null:elapsed-shardStart);
      if(thresholdStart!==null){drawThresholdStars(elapsed-thresholdStart,elapsed);drawThreshold(elapsed-thresholdStart,elapsed);drawThresholdNucleus(elapsed-thresholdStart,elapsed);}
      if(shardStart!==null&&(thresholdStart===null||elapsed-thresholdStart<7))drawShard(elapsed-shardStart,elapsed,coreStart===null?null:elapsed-coreStart);
    }
    // Five quiet dots, no numerical timer or enclosing circle.
-  if((scene===3||scene===6||scene===9)&&finishAt===null){
-    const vis=ease((localTime-9.8)/1.3),y=coreY+Math.min(width*.52,height*.31,250)*.5+25;
+  if(scene===3||scene===6||scene===9){
+    const vis=(dissolving?1-ease(dt/6.5):1)*ease((localTime-9.8)/1.3),y=coreY+Math.min(width*.52,height*.31,250)*.5+25;
     for(let i=0;i<5;i++){
       const v=Math.max(0,Math.min(1,practiceProgress-i));
       particle(coreX+(i-2)*15,y,3.2,3,vis*(.16+.78*ease(v)));
       if(v>0)particle(coreX+(i-2)*15,y,1.6,1,vis*.86*ease(v));
     }
   }
-   if(scene<20&&(!silenceDone||scene!==13))for(let i=0;i<anchors.length;i++){
-    const p=anchors[i];if(hash(p.key,17)>density)continue;
-    const arrive=(scene===4||scene===7||scene===10||scene===12||scene===13)?ease(localTime/1.6):ease((localTime-1.25-p.delay)/7.3);
-    const drift=1-arrive;
-    const localBreath=.89+.11*Math.sin(elapsed*.23+p.phase);
-    const x=lerp(p.ox,p.tx,arrive)+drift*.55*Math.sin(elapsed*.25+p.phase);
-    const y=lerp(p.oy,p.ty,arrive)+drift*.55*Math.cos(elapsed*.19+p.phase);
-    // Let the particles form a readable sentence only once. As the clean text
-    // appears, individual particles fade down, so there is no doubled, glitching
-    // text layer (the earlier prototype problem).
-    const textArrival=(scene===4||scene===7||scene===10||scene===12||scene===13)?ease(localTime/1.6):ease((localTime-8.0)/3.0);
-    // Particles are visible in their loose, unformed state too.
-    // Their brightness grows organically while they travel toward the text,
-    // then recedes smoothly as the clean monospaced sentence becomes readable.
-    const preformation=.24*(1-arrive)*ease((localTime-.25)/2.2)*localBreath;
-    const steady=.55*(1-.86*textArrival);
-    const arc=preformation+steady*p.strength*arrive*localBreath;
-    const scatterX=Math.cos(p.phase+i*.27)*outward*(15+hash(i,18)*75);
-    const scatterY=Math.sin(p.phase+i*.29)*outward*(10+hash(i,19)*60);
-    const returning=dissolving?(1-ease(dt/6.8)):1;
-    particle(x+scatterX,y+scatterY,p.size,p.c,
-         arc*returning+(dissolving?.17*(1-ease(dt/3))*outward:0));
-  }
-  const readable=(scene===4||scene===7||scene===10||scene===12||scene===13)?ease(localTime/1.6):ease((localTime-8.1)/3.0);
-   if(scene===20){
-    // 2.5-second title: same glyph anchor field, faster dedicated manifestation.
-    const enter=ease(localTime/.65),exit=1-ease((localTime-1.85)/.65);
-    if(localTime<2.5)for(const p of anchors){
-      const q=ease((localTime-.13*p.delay)/.65),a=(1-enter)*q*exit*.55;
-      particle(lerp(p.ox,p.tx,q),lerp(p.oy,p.ty,q),p.size,p.c,a);
-    }
-    message.style.opacity=String(.87*enter*exit);
-   }else if(scene===21||scene===22){
-     const duration=scene===21?nameDuration:worldDuration;
-     const age=scene===21?localTime-nameIndex*nameDuration:localTime;
-     const fadeIn=ease(age/.65), fadeOut=1-ease((age-duration+.65)/.65);
-     if(age<duration)for(const p of anchors){
-       const q=ease((age-.13*p.delay)/.65),a=(1-fadeIn)*q*fadeOut*.55;
-       particle(lerp(p.ox,p.tx,q),lerp(p.oy,p.ty,q),p.size,p.c,a);
-     }
-     message.style.opacity=String(.93*fadeIn*fadeOut);
-   }else if(scene>=23){message.style.opacity=String(.93*ease(localTime/1.6));
-   }else message.style.opacity=String((scene===19||(scene===13&&silenceDone)?0:readable*(dissolving?1-ease(dt/6.5):1))*.87);
+  const fadeIn=subtitleReveal();
+  const fadeOut=dissolving?1-ease((elapsed-dissolveAt)/Math.min(subtitleFadeOut,scene>=19?labelDissolveDuration:dissolveDuration)):1;
+  message.style.opacity=String(scene===19?0:.93*fadeIn*fadeOut);
   ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
   if(!manual)requestAnimationFrame(frame);
 }
 const manual=new URLSearchParams(location.search).has("manual");
 const allowCosmos=true;
 const entry=new URLSearchParams(location.search).get('scene')||'beginning';
-if(entry==='impulse'&&new URLSearchParams(location.search).has("scene")){scene=0;nextWave=11.1;}else if(entry==='threshold'||entry==='world'||entry==='choice'){
+if(entry==='impulse'&&new URLSearchParams(location.search).has("scene")){scene=0;nextWave=2.4;}else if(entry==='threshold'||entry==='world'||entry==='choice'){
  scene=entry==='world'?22:entry==='choice'?25:23;elapsed=362;sceneStart=elapsed;cosmosStart=216.4;weaveStart=232.6666667;distanceStart=265;shardStart=281.5;coreStart=292.6666667;breathStart=315;elementsStart=331;silenceDone=true;resetPractice();if(scene>=23)thresholdStart=scene===25?elapsed-12:elapsed;
 }else if(entry==='names'){
  scene=21;elapsed=347;sceneStart=elapsed;cosmosStart=216.4;weaveStart=232.6666667;distanceStart=265;shardStart=281.5;coreStart=292.6666667;breathStart=315;elementsStart=331;silenceDone=true;resetPractice();
@@ -1111,60 +942,64 @@ if(entry==='impulse'&&new URLSearchParams(location.search).has("scene")){scene=0
 }else if(entry==='weave'){
  scene=15;elapsed=238;sceneStart=elapsed;cosmosStart=216.4;weaveStart=elapsed-8/1.5;silenceDone=true;resetPractice();
 }else if(entry==='cosmos'){
- scene=14;elapsed=216.4;sceneStart=elapsed;cosmosStart=elapsed;omStart=171;omRelease=187.2;mStart=122.4;uStart=74;growthStart=14;soundStart=30;waveBirths=[11.1,13.7,16.6,19.2,22.1,24.7,27.6];nextWave=30.2;resetPractice();silenceDone=true;
-}else if(entry==='om-pause'||entry==='om'){
- scene=11;elapsed=171;sceneStart=elapsed;omStart=elapsed;mStart=122.4;uStart=74;growthStart=14;soundStart=30;waveBirths=[11.1,13.7,16.6,19.2,22.1,24.7,27.6];nextWave=30.2;resetPractice();
- if(entry==='om-pause'){elapsed=187.2;omRelease=elapsed;dissolveAt=elapsed;}
-}else if(entry==='m-pause'||entry==='m-practice'){
- scene=9;elapsed=138.9;sceneStart=elapsed;mStart=122.4;uStart=74;growthStart=14;soundStart=30;waveBirths=[11.1,13.7,16.6,19.2,22.1,24.7,27.6];nextWave=30.2;resetPractice();
- if(entry==='m-pause'){elapsed=155.1;practiceProgress=5;finishAt=elapsed;dissolveAt=elapsed;energy=1;mark=5;}
-}else if(entry==='m'){
- scene=8;elapsed=122.4;sceneStart=elapsed;mStart=elapsed;uStart=74;growthStart=14;soundStart=30;waveBirths=[11.1,13.7,16.6,19.2,22.1,24.7,27.6];nextWave=30.2;resetPractice();
-}else if(entry==='u-practice'||entry==='u-pause'){
- scene=6;elapsed=90.5;sceneStart=90.5;uStart=74;growthStart=14;soundStart=30;waveBirths=[11.1,13.7,16.6,19.2,22.1,24.7,27.6];nextWave=30.2;resetPractice();
- if(entry==='u-pause'){elapsed=106.7;practiceProgress=5;finishAt=elapsed;dissolveAt=elapsed;energy=1;mark=5;}
-}else if(entry==='u'){
- scene=5;elapsed=74;sceneStart=74;uStart=74;growthStart=14;soundStart=30;waveBirths=[11.1,13.7,16.6,19.2,22.1,24.7,27.6];nextWave=30.2;finishAt=58.2;pauseAt=63.533333;practiceProgress=5;
-}else if(entry==='practice'||entry==='pause'){
- scene=3; elapsed=42;sceneStart=42;growthStart=14;soundStart=30;waveBirths=[11.1,13.7,16.6,19.2,22.1,24.7,27.6];nextWave=30.2;
- if(entry==='pause'){
-   // Standalone preview starts at the completed sounding, not at a new field.
-   elapsed=58.2;practiceProgress=5;finishAt=elapsed;dissolveAt=elapsed;energy=1;mark=5;
- }
+ scene=14;elapsed=216.4;sceneStart=elapsed;cosmosStart=elapsed;resetPractice();silenceDone=true;
 }
 
 layout();window.addEventListener('resize',()=>layout(false),{passive:true});
-// The player controls the pace; the following scene is not included in this preview.
+// All pages stay in place until the player taps. When touched very early,
+ // finish the current subtitle's reveal, rather than silently skipping the story.
+function subtitleReveal(){
+ if(revealBoostAt!==null)return lerp(revealBoostFrom,1,ease((elapsed-revealBoostAt)/.35));
+ return ease((elapsed-sceneStart)/subtitleFadeIn);
+}
 function advance(){
- const age=elapsed-sceneStart;
- if(scene===3||scene===6||scene===9)return; // never bypass active practice
- if(scene===12||scene===13){
-   if(scene===13&&silenceDone&&allowCosmos){scene=14;sceneStart=elapsed;cosmosStart=elapsed;dissolveAt=null;complete=false;layout(true);}return;
+ if(scene===25||dissolveAt!==null)return;
+ if(scene!==19&&subtitleReveal()<.999){
+   if(revealBoostAt===null){revealBoostFrom=subtitleReveal();revealBoostAt=elapsed;}
+   return;
  }
- if(scene===4||scene===7||scene===10){if(complete&&dissolveAt===null)dissolveAt=elapsed;return;}
- if(scene===25)return;
- if(dissolveAt!==null){dissolveAt=elapsed-8/1.5;return;}
- if(scene===19){scene=20;sceneStart=elapsed;elementsStart=elapsed;dissolveAt=null;complete=false;layout(true);return;}
- if(scene===20){if(elapsed-elementsStart>=15){scene=21;nameIndex=0;sceneStart=elapsed;layout(true);}return;}
- if(scene===21){if(nameIndex<elementNames.length-1){sceneStart=elapsed-(nameIndex+1)*nameDuration;nameIndex++;layout(true);}else{scene=22;sceneStart=elapsed;complete=false;layout(true);}return;}
- if(scene===22){scene=23;thresholdStart=elapsed;sceneStart=elapsed;complete=false;layout(true);return;}
- if(scene===23){if(age<1.6){sceneStart=elapsed-1.6;return;}scene=24;sceneStart=elapsed;layout(true);return;}
- if(scene===24){if(age<1.6){sceneStart=elapsed-1.6;return;}scene=25;sceneStart=elapsed;layout(true);return;}
- // First tap during formation finishes the text; the next begins its disappearance.
- const min=scene===11?16.1:11.1;
- if(age<min){sceneStart=elapsed-min;if(scene===0&&waveBirths.length===0)nextWave=elapsed;return;}
- if((scene===2&&elapsed-soundStart<8.5)||(scene===5&&elapsed-uStart<8.5)||(scene===8&&elapsed-mStart<8.5)||(scene===11&&elapsed-omStart<8.5))return;
  dissolveAt=elapsed;
+ if(scene===3||scene===6||scene===9)finishAt=elapsed; // retreat starts with consent
  if(scene===11)omRelease=elapsed;
  if(scene===0)growthStart=elapsed;
+ if(scene===2)cosmosStart=elapsed;
  if(scene===14)weaveStart=elapsed;
  if(scene===15)distanceStart=elapsed;
  if(scene===16)shardStart=elapsed;
  if(scene===17)coreStart=elapsed;
 }
+function finishTransition(){
+ const previous=scene;
+ dissolveAt=null;
+ sceneStart=elapsed;
+ revealBoostAt=null;revealBoostFrom=0;
+ complete=false;
+ if(previous===1&&shaktiStage===0){
+   shaktiStage=1;
+ }else if(previous===21&&nameIndex<elementNames.length-1){
+   nameIndex++;
+ }else{
+   // A/U/M and their prior pause scenes (3–13) are out of this version.
+   scene=previous===2?14:previous+1;
+   if(scene===0)nextWave=elapsed+2.4;
+   if(scene===1)shaktiStage=0;
+
+   if(scene===3||scene===6||scene===9)resetPractice();
+   if(scene===4||scene===7||scene===10||scene===12)pauseAt=elapsed;
+   if(scene===5)uStart=elapsed;
+   if(scene===8){mStart=elapsed;resetPractice();}
+   if(scene===11){omStart=elapsed;resetPractice();}
+   if(scene===14){silenceDone=true;if(cosmosStart===null)cosmosStart=elapsed;}
+   if(scene===19)breathStart=elapsed;
+   if(scene===20)elementsStart=elapsed;
+   if(scene===21)nameIndex=0;
+   if(scene===23)thresholdStart=elapsed;
+ }
+ layout(true);
+}
 // For visual regression only: deterministic time stepping via the same renderer.
-window.__yogaTest={seekShard(age){if(!manual||scene!==17)return;elapsed=shardStart+age;frame(last)},get state(){return {scene,elapsed,sceneStart,waveBirths:[...waveBirths],growthStart,soundStart,uStart,mStart,omStart,omRelease,practiceProgress,finishAt,pauseAt,complete,dissolveAt,mode,holding,voiceActive,silenceDone,cosmosStart,weaveStart,distanceStart,shardStart,coreStart,breathStart,elementsStart,thresholdStart,selectedPath,elementProgress:elementsStart===null?[]:elementColors.map((_,i)=>ease((elapsed-elementsStart-i*3)/3)),elementGlyphCount:cosmicStrands.reduce((n,s)=>n+s.elementParticles.length,0),shardCount:shardParticles.filter(p=>!p.newCore||coreStart!==null).length}},advance,sample(seconds){if(!manual)return;elapsed+=seconds;frame(last)},step(seconds){if(!manual)return;const n=Math.max(1,Math.ceil(seconds/.05));for(let i=0;i<n;i++)frame(last+seconds*1000/n)}};
-canvas.addEventListener('click',advance);
+window.__yogaTest={seekShard(age){if(!manual||scene!==17)return;elapsed=shardStart+age;frame(last)},get state(){return {scene,elapsed,sceneStart,waveBirths:[...waveBirths],growthStart,soundStart,uStart,mStart,omStart,omRelease,practiceProgress,finishAt,pauseAt,complete,dissolveAt,mode,holding,voiceActive,silenceDone,cosmosStart,weaveStart,distanceStart,shardStart,coreStart,breathStart,elementsStart,thresholdStart,selectedPath,nameIndex,shaktiStage,subtitleOpacity:subtitleReveal(),elementProgress:elementsStart===null?[]:elementColors.map((_,i)=>ease((elapsed-elementsStart-i*3)/3)),elementGlyphCount:cosmicStrands.reduce((n,s)=>n+s.elementParticles.length,0),shardCount:shardParticles.filter(p=>!p.newCore||coreStart!==null).length}},advance,sample(seconds){if(!manual)return;elapsed+=seconds;frame(last)},step(seconds){if(!manual)return;const n=Math.max(1,Math.ceil(seconds/.05));for(let i=0;i<n;i++)frame(last+seconds*1000/n)}};
+canvas.addEventListener('click',()=>{if(practicePointer){practicePointer=false;return;}advance()});
 window.addEventListener('keydown',e=>{if(e.target instanceof HTMLButtonElement||e.repeat)return;if(e.code==='Space'&&practiceReady()&&mode!=='voice'){e.preventDefault();if(!holding){chooseTouch();holding=true;}}else if(e.code==='Space'||e.code==='Enter'){e.preventDefault();advance();}});
 window.addEventListener('keyup',e=>{if(e.code==='Space')holdEnd()});
 if(manual)frame(last);else requestAnimationFrame(frame);
