@@ -103,6 +103,7 @@ html[data-button-size="wide"] .practice button{flex:1}
 #paths .ribbon-control{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden;padding:0;border:0;clip-path:inset(50%);}
 .ribbon-caption{--path-ink:#f4dfb8;--path-rgb:244,223,184;position:absolute;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);width:min(43vw,290px);text-align:center;pointer-events:none;opacity:0;transition:opacity .42s ease;filter:none;background:none;border:0;color:var(--path-ink);text-shadow:0 1px 5px #020203,0 0 11px #020203,0 0 20px #020203;}
 .ribbon-caption.revealed{opacity:1}
+.ribbon-caption.no-description p{display:none}
 .ribbon-caption h2{color:inherit;margin:0;font:400 clamp(18px,4.6vw,32px)/1.18 Georgia,'Times New Roman',serif;letter-spacing:.025em;white-space:nowrap;transform-origin:50% 50%}
 .ribbon-caption p{color:#e1dccd;margin:8px 0 0;font:400 clamp(11px,3vw,15px)/1.44 Georgia,'Times New Roman',serif;letter-spacing:.016em;text-wrap:pretty;}
 .ribbon-caption .ornament{display:none;}
@@ -124,6 +125,8 @@ html[data-button-size="wide"] .practice button{flex:1}
 .ribbon-caption[data-style="5"] p{margin-top:5px;color:#ddd5c5;}
 #variantLab{position:absolute;z-index:6;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;max-width:96vw;color:#b9ac96;font:11px/1.35 system-ui,sans-serif;pointer-events:none;text-align:center}
 #variantLab .variants{display:flex;gap:6px;pointer-events:auto}
+#variantLab .variant-meta{display:flex;align-items:center;justify-content:center;gap:9px;white-space:nowrap;pointer-events:auto}
+#variantLab #descriptionToggle{font-size:11px;min-width:0;min-height:32px;padding:5px 10px}
 #variantLab button{font:500 13px/1 system-ui,sans-serif;color:#b9ac96;background:#050505d9;border:1px solid #484136;border-radius:3px;min-width:36px;min-height:36px;cursor:pointer}
 #variantLab button[aria-pressed=true]{color:#fff3d8;border-color:#c3a77a;background:#211b14}
 #variantLab button:focus-visible{outline:2px solid #d5b887;outline-offset:2px}
@@ -143,15 +146,15 @@ html[data-button-size="wide"] .practice button{flex:1}
     <p class="hint" id="hint" aria-live="polite">Выбери способ звучания.</p>
   </div>
   <div id="paths" aria-label="Направления воплощения">
-    <button class="ribbon-control" data-path="human" aria-label="Человек. Прожить жизнь среди людей." style="left:23%;top:23%" type="button">Человек</button>
-    <button class="ribbon-control" data-path="nature" aria-label="Природа. Ощутить жизнь вне человеческого мира." style="left:77%;top:23%" type="button">Природа</button>
-    <button class="ribbon-control" data-path="myth" aria-label="Сказания. Войти в мир древних преданий." style="left:23%;top:73%" type="button">Сказания</button>
-    <button class="ribbon-control" data-path="unknown" aria-label="Неведомое. Прикоснуться к тому, что не имеет привычной формы." style="left:77%;top:73%" type="button">Неведомое</button>
+    <button class="ribbon-control" data-path="human" aria-label="Человек. Среди людей" style="left:23%;top:23%" type="button">Человек</button>
+    <button class="ribbon-control" data-path="nature" aria-label="Природа. Жизнь вдали от человека" style="left:77%;top:23%" type="button">Природа</button>
+    <button class="ribbon-control" data-path="myth" aria-label="Сказания. Мир древних преданий" style="left:23%;top:73%" type="button">Сказания</button>
+    <button class="ribbon-control" data-path="unknown" aria-label="Неведомое. Выйти за пределы" style="left:77%;top:73%" type="button">Неведомое</button>
   </div>
   <div id="ribbonCaption" class="ribbon-caption" aria-live="polite" data-style="1"><h2></h2><i class="ornament" aria-hidden="true"></i><p></p></div>
   <nav id="variantLab" aria-label="Варианты оформления подписей">
     <div class="variants"><button type="button" data-variant="1" aria-label="Вариант 1: Нить" aria-pressed="true">1</button><button type="button" data-variant="2" aria-label="Вариант 2: Свечение" aria-pressed="false">2</button><button type="button" data-variant="3" aria-label="Вариант 3: Рукопись" aria-pressed="false">3</button><button type="button" data-variant="4" aria-label="Вариант 4: Вдоль потока" aria-pressed="false">4</button><button type="button" data-variant="5" aria-label="Вариант 5: Выносная подпись" aria-pressed="false">5</button></div>
-    <div id="variantName"></div>
+    <div class="variant-meta"><div id="variantName"></div><button id="descriptionToggle" type="button" aria-pressed="true" aria-label="Показать краткие описания">Описание</button></div>
     <div id="labHint">Наведи на полотно или коснись его</div>
   </nav>
 </main>
@@ -176,9 +179,11 @@ let nameIndex=0,thresholdStart=null,selectedPath=null,waveOffset=0;
 const pathsUI=document.querySelector('#paths'),pathButtons=[...pathsUI.querySelectorAll('button')];
 
 const ribbonCaption=document.querySelector('#ribbonCaption'),captionTitle=ribbonCaption.querySelector('h2'),captionDescription=ribbonCaption.querySelector('p');
-const variantButtons=[...document.querySelectorAll('#variantLab button')];
+const variantButtons=[...document.querySelectorAll('#variantLab .variants button')];
+const descriptionToggle=document.querySelector('#descriptionToggle');
+let showDescriptions=true;
 const variantNames=['Нить','Свечение','Рукопись','Вдоль потока','Выносная подпись'];
-const ribbonNames=["Человек","Природа","Сказания","Неведомое"],ribbonDescriptions=["Прожить жизнь среди людей.","Ощутить жизнь вне человеческого мира.","Войти в мир древних преданий.","Прикоснуться к тому, что не имеет привычной формы."];
+const ribbonNames=["Человек","Природа","Сказания","Неведомое"],ribbonDescriptions=["Среди людей","Жизнь вдали от человека","Мир древних преданий","Выйти за пределы"];
 let hoveredRibbon=-1,captionRibbon=-1,variant=1,highlightLevels=[1,1,1,1];
 const query=new URLSearchParams(location.search);
 function setVariant(v){
@@ -187,6 +192,11 @@ function setVariant(v){
  variantButtons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===variant-1)));
  document.querySelector('#variantName').textContent=variantNames[variant-1];
  if(hoveredRibbon>=0)positionCaption(hoveredRibbon);
+}
+function setDescription(show){
+ showDescriptions=Boolean(show);
+ descriptionToggle.setAttribute('aria-pressed',String(showDescriptions));
+ ribbonCaption.classList.toggle('no-description',!showDescriptions);
 }
 function setRibbon(j){
  if(j===hoveredRibbon)return;
@@ -203,6 +213,7 @@ function setRibbon(j){
  ribbonCaption.classList.add('revealed');
 }
 variantButtons.forEach((b,i)=>b.addEventListener('click',()=>setVariant(i+1)));
+descriptionToggle.addEventListener('click',()=>setDescription(!showDescriptions));
 pathButtons.forEach((b,i)=>{
  b.addEventListener('focus',()=>setRibbon(i)); b.addEventListener('blur',()=>setRibbon(-1));
  b.addEventListener('click',e=>{e.stopPropagation();setRibbon(i)});
@@ -701,8 +712,16 @@ const nucleusInk=nucleusShapes.map(([shape,bounds])=>Array.from({length:8},(_,j)
  g.fill(shape);return c;
 }));
 const nucleusDust=Array.from({length:620},(_,i)=>{
- const k=i+883000;return {angle:i*2.39996323+(hash(k,1)-.5)*.11,r:Math.sqrt((i+.5)/620),phase:hash(k,4)*tau,kind:Math.floor(hash(k,5)*nucleusInk.length),strength:.48+.52*hash(k,6),size:.83+.38*hash(k,7)};
+ const k=i+883000;return {angle:i*2.39996323+(hash(k,1)-.5)*.11,r:Math.pow((i+.5)/620,.56),phase:hash(k,4)*tau,kind:Math.floor(hash(k,5)*nucleusInk.length),strength:.48+.52*hash(k,6),size:.83+.38*hash(k,7)};
 });
+// Fine, irregular layers of smaller glyphs follow the spherical contour, not a hard ring.
+const nucleusRim=Array.from({length:96},(_,i)=>{
+ const k=i+887000;
+ return {angle:i*tau/96+(hash(k,1)-.5)*.11,r:.67+.34*hash(k,2),phase:hash(k,4)*tau,kind:Math.floor(hash(k,5)*nucleusInk.length),strength:.52+.48*hash(k,6),size:.76+.34*hash(k,7)};
+});
+function nucleusPulse(t){return 1+.05*Math.cos(t*tau/9.3);}
+function nucleusEdge(r){return 1-ease((r-.48)/.54);}
+function nucleusGlyphSize(r){return lerp(1,.48,ease((r-.53)/.49));}
 function drawThresholdStars(age,t){
  const fade=ease(age/9);ctx.globalCompositeOperation='lighter';
  for(const p of thresholdStars){if(width<700&&p.depth<.36)continue;const tw=.35+.65*ease(.5+.5*Math.sin(t*.42+p.phase));const x=p.x*width,y=p.y*height;ctx.globalAlpha=fade*(.17+.64*p.depth)*tw;ctx.fillStyle=p.warm?'#ecd0a0':'#b8cce8';ctx.beginPath();ctx.arc(x,y,p.size*.5,0,tau);ctx.fill();if(p.size>1.45){ctx.globalAlpha*=.25;ctx.beginPath();ctx.arc(x,y,p.size*1.35,0,tau);ctx.fill();}}
@@ -710,22 +729,24 @@ function drawThresholdStars(age,t){
 }
 function drawThresholdNucleus(age,t){
  const f=ease(age/7),unit=Math.min(width,height),small=width<700;
- // Heart/star-like pulse: glyphs breathe radially and change actual ink size together.
- const beat=ease(.5+.5*Math.cos(t*tau/9.3)),scale=lerp(.86,1.12,beat);
- const extent=unit*.222*scale,haloR=extent*.70;
+ // One continuous oscillator: no secondary easing or pause at either extreme.
+ const scale=nucleusPulse(t),beat=(scale-.95)/.10;
+ const extent=unit*.222*scale,haloR=extent*.58;
  const halo=ctx.createRadialGradient(coreX,coreY,0,coreX,coreY,haloR);
- halo.addColorStop(0,'rgba(249,218,162,.055)');halo.addColorStop(.35,'rgba(231,187,115,.018)');halo.addColorStop(1,'rgba(140,90,45,0)');
+ halo.addColorStop(0,'rgba(249,218,162,.036)');halo.addColorStop(.35,'rgba(231,187,115,.012)');halo.addColorStop(1,'rgba(140,90,45,0)');
  ctx.globalAlpha=f;ctx.fillStyle=halo;ctx.fillRect(coreX-haloR,coreY-haloR,2*haloR,2*haloR);
- for(let i=0;i<nucleusDust.length;i++){
-  // Preserve even radial coverage at mobile sizes without overprinting.
-  if(small&&i%2===1)continue;
-  const p=nucleusDust[i],a=p.angle+.045*t+.045*Math.sin(p.phase+t*.22);
-  const r=extent*p.r*(.92+.045*Math.sin(3*a+p.phase)),x=coreX+Math.cos(a)*r*(1+.055*Math.sin(3*a)),y=coreY+Math.sin(a)*r*(.87+.04*Math.cos(2*a));
-  const shimmer=.55+.45*ease(.5+.5*Math.sin(t*.68-r*.055+p.phase*.36));
-  const edge=1-ease((p.r-.64)/.36),alpha=f*(.57+.20*beat)*p.strength*(.22+.78*edge)*shimmer;
-  const ink=(small?4.6:5.7)*p.size*scale,sz=ink*64/48;
-  ctx.globalAlpha=Math.min(.94,alpha*1.35);ctx.drawImage(nucleusInk[p.kind][Math.round(7*(.35+.65*shimmer))],x-sz/2,y-sz/2,sz,sz);
+ function paint(p,rim){
+  const a=p.angle+.025*t;
+  const r=extent*p.r*(.983+.017*Math.sin(3*a+p.phase));
+  const x=coreX+Math.cos(a)*r,y=coreY+Math.sin(a)*r*.96;
+  const shimmer=.90+.10*Math.sin(t*.52+p.phase);
+  const alpha=f*(.78+.08*beat)*p.strength*nucleusEdge(p.r)*shimmer*(rim ? .92 : 1);
+  const ink=(small?4.6:5.7)*p.size*scale*nucleusGlyphSize(p.r)*(rim ? .75 : 1),sz=ink*64/48;
+  ctx.globalAlpha=Math.min(.94,alpha*1.35);
+  ctx.drawImage(nucleusInk[p.kind][3+Math.floor(p.strength*4)],x-sz/2,y-sz/2,sz,sz);
  }
+ for(let i=0;i<nucleusDust.length;i++){if(small&&i%2===1)continue;paint(nucleusDust[i],false);}
+ for(let i=0;i<nucleusRim.length;i++){paint(nucleusRim[i],true);}
  ctx.globalAlpha=1;
 }
 function drawThreshold(age,t){
@@ -1092,7 +1113,7 @@ if(entry==='impulse'&&new URLSearchParams(location.search).has("scene")){scene=0
  scene=14;elapsed=216.4;sceneStart=elapsed;cosmosStart=elapsed;resetPractice();silenceDone=true;
 }
 
-layout();setVariant(query.get('variant')||1);window.addEventListener('resize',()=>{layout(false);if(captionRibbon>=0)positionCaption(captionRibbon)},{passive:true});
+layout();setVariant(query.get('variant')||1);setDescription(query.get('description')!=='0');window.addEventListener('resize',()=>{layout(false);if(captionRibbon>=0)positionCaption(captionRibbon)},{passive:true});
 // All pages stay in place until the player taps. When touched very early,
  // finish the current subtitle's reveal, rather than silently skipping the story.
 function subtitleReveal(){
