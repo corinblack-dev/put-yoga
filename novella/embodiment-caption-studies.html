@@ -148,7 +148,9 @@ html[data-button-size="wide"] .practice button{flex:1}
 /* 7 · A line of text following the ribbon's direction. */
 .ribbon-caption[data-style="7"]{--caption-face:'Palatino Linotype',Palatino,Georgia,serif;transform:translate(-50%,-50%) rotate(var(--slope,0deg));padding:6px 6px 8px;border-bottom:1px solid rgba(var(--path-rgb),.65);letter-spacing:.035em}
 /* 8 · A scene subtitle outside the ribbons, in free space below the image. */
-.ribbon-caption[data-style="8"]{--caption-face:system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:.035em;font-size:clamp(12px,3.15vw,15px);padding:7px 14px;border-top:1px solid rgba(var(--path-rgb),.48);background:linear-gradient(180deg,#050507b3,transparent)}
+.ribbon-caption[data-style="8"]{--caption-face:var(--narrative-family);font-size:clamp(16px,4.7vw,27px);font-weight:var(--narrative-weight);font-style:var(--narrative-style);letter-spacing:var(--narrative-tracking);line-height:1.55;max-width:min(88vw,850px);padding:0;border:0;background:none;color:var(--narrative-ink);text-shadow:0 0 5px #020203,0 0 12px #020203,0 2px 6px #020203}
+.ribbon-caption[data-style="8"] :is(h2,p),.ribbon-caption[data-style="8"] p::before{color:inherit}
+.ribbon-caption[data-style="8"]::before{content:"";position:absolute;top:-8px;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent 0%,rgba(var(--path-rgb),.54) 12%,rgba(var(--path-rgb),.54) 88%,transparent 100%);pointer-events:none}
 .ribbon-caption[data-font="serif"]{--caption-font:Georgia,'Times New Roman',serif}
 .ribbon-caption[data-font="classic"]{--caption-font:'Times New Roman',Georgia,serif}
 .ribbon-caption[data-font="book"]{--caption-font:'Palatino Linotype',Palatino,Georgia,serif}
@@ -165,7 +167,7 @@ html[data-button-size="wide"] .practice button{flex:1}
 #variantLab button:focus-visible,#variantLab select:focus-visible{outline:2px solid #d5b887;outline-offset:2px}
 #variantName{font-size:11px;letter-spacing:.025em;color:#d4c2a1;}
 #labHint{font-size:10px;color:#a49b8b;}
-@media(max-width:480px){#variantLab{top:max(8px,env(safe-area-inset-top));gap:4px}#variantLab .variants{gap:4px}#variantLab .variants button{width:min(36px,calc((100vw - 48px)/8));min-height:38px}#variantLab .variant-meta{gap:5px}#variantLab select{min-height:32px}#variantLab #descriptionToggle{min-height:32px}.ribbon-caption{padding-inline:6px;max-width:calc(100vw - 22px)}.ribbon-caption:is([data-style="3"],[data-style="4"],[data-style="5"]){padding:9px 13px}.ribbon-caption[data-style="6"]{padding:10px 12px}.ribbon-caption[data-style="7"]{letter-spacing:.012em}}
+@media(max-width:480px){#variantLab{top:max(8px,env(safe-area-inset-top));gap:4px}#variantLab .variants{gap:4px}#variantLab .variants button{width:min(36px,calc((100vw - 48px)/8));min-height:38px}#variantLab .variant-meta{gap:5px}#variantLab select{min-height:32px}#variantLab #descriptionToggle{min-height:32px}.ribbon-caption{padding-inline:6px;max-width:calc(100vw - 22px)}.ribbon-caption:is([data-style="3"],[data-style="4"],[data-style="5"]){padding:9px 13px}.ribbon-caption[data-style="6"]{padding:10px 12px}.ribbon-caption[data-style="7"]{letter-spacing:.012em}.ribbon-caption[data-style="8"]{padding:0;max-width:min(88vw,850px)}}
 @media(max-height:500px){#variantLab{top:8px;gap:3px}#labHint{display:none}}
 
 </style>
@@ -184,9 +186,9 @@ html[data-button-size="wide"] .practice button{flex:1}
     <button class="ribbon-control" data-path="myth" aria-label="Сказания. Мир древних преданий" style="left:23%;top:73%" type="button">Сказания</button>
     <button class="ribbon-control" data-path="unknown" aria-label="Неведомое. Выйти за пределы" style="left:77%;top:73%" type="button">Неведомое</button>
   </div>
-  <div id="ribbonCaption" class="ribbon-caption" aria-live="polite" data-style="1"><h2></h2><i class="ornament" aria-hidden="true"></i><p></p></div>
+  <div id="ribbonCaption" class="ribbon-caption" aria-live="polite" data-style="8"><h2></h2><i class="ornament" aria-hidden="true"></i><p></p></div>
   <nav id="variantLab" aria-label="Варианты оформления подписей">
-    <div class="variants"><button type="button" data-variant="1" aria-label="Вариант 1: Одна строка" aria-pressed="true">1</button><button type="button" data-variant="2" aria-label="Вариант 2: Тонкая линия" aria-pressed="false">2</button><button type="button" data-variant="3" aria-label="Вариант 3: Тихая рукопись" aria-pressed="false">3</button><button type="button" data-variant="4" aria-label="Вариант 4: Прозрачный контур" aria-pressed="false">4</button><button type="button" data-variant="5" aria-label="Вариант 5: Уголки · RPG" aria-pressed="false">5</button><button type="button" data-variant="6" aria-label="Вариант 6: Мягкая подложка" aria-pressed="false">6</button><button type="button" data-variant="7" aria-label="Вариант 7: Вдоль потока" aria-pressed="false">7</button><button type="button" data-variant="8" aria-label="Вариант 8: Подпись внизу" aria-pressed="false">8</button></div>
+    <div class="variants"><button type="button" data-variant="1" aria-label="Вариант 1: Одна строка" aria-pressed="false">1</button><button type="button" data-variant="2" aria-label="Вариант 2: Тонкая линия" aria-pressed="false">2</button><button type="button" data-variant="3" aria-label="Вариант 3: Тихая рукопись" aria-pressed="false">3</button><button type="button" data-variant="4" aria-label="Вариант 4: Прозрачный контур" aria-pressed="false">4</button><button type="button" data-variant="5" aria-label="Вариант 5: Уголки · RPG" aria-pressed="false">5</button><button type="button" data-variant="6" aria-label="Вариант 6: Мягкая подложка" aria-pressed="false">6</button><button type="button" data-variant="7" aria-label="Вариант 7: Вдоль потока" aria-pressed="false">7</button><button type="button" data-variant="8" aria-label="Вариант 8: Подпись внизу" aria-pressed="true">8</button></div>
     <div id="variantName"></div><div class="variant-meta"><select id="captionFont" aria-label="Шрифт подписи"><option value="auto">Шрифт: авто</option><option value="serif">Антиква</option><option value="classic">Классический</option><option value="book">Книжный</option><option value="sans">Гротеск</option><option value="mono">Моноширинный</option></select><button id="descriptionToggle" type="button" aria-pressed="true" aria-label="Показать краткие описания">Описание</button></div>
     <div id="labHint">Коснись полотна или наведи указатель</div>
   </nav>
@@ -1166,7 +1168,7 @@ if(entry==='impulse'&&new URLSearchParams(location.search).has("scene")){scene=0
  scene=14;elapsed=216.4;sceneStart=elapsed;cosmosStart=elapsed;resetPractice();silenceDone=true;
 }
 
-layout();setVariant(query.get('variant')||1);setDescription(query.get('description')!=='0');setFont(query.get('font')||'auto');window.addEventListener('resize',()=>{layout(false);if(captionRibbon>=0)positionCaption(captionRibbon)},{passive:true});
+layout();setVariant(query.get('variant')||8);setDescription(query.get('description')!=='0');setFont(query.get('font')||'auto');window.addEventListener('resize',()=>{layout(false);if(captionRibbon>=0)positionCaption(captionRibbon)},{passive:true});
 // All pages stay in place until the player taps. When touched very early,
  // finish the current subtitle's reveal, rather than silently skipping the story.
 function subtitleReveal(){
