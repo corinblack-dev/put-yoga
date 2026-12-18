@@ -110,6 +110,7 @@ html[data-button-size="wide"] .practice button{flex:1}
  letter-spacing:.015em;text-shadow:0 1px 3px #000,0 0 7px #000,0 0 14px #000;
 }
 .ribbon-caption.revealed{opacity:1}
+.message.muted-for-caption{visibility:hidden}
 .ribbon-caption h2,.ribbon-caption p{font:inherit;letter-spacing:inherit;margin:0;color:inherit;white-space:normal}
 .ribbon-caption h2{color:var(--path-ink)}
 .ribbon-caption p{color:#f2e8da}
@@ -221,6 +222,7 @@ const query=new URLSearchParams(location.search);
 function setVariant(v){
  variant=Math.max(1,Math.min(variantNames.length,Number(v)||1));
  ribbonCaption.dataset.style=String(variant);
+ message.classList.toggle('muted-for-caption',variant===8&&hoveredRibbon>=0);
  variantButtons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===variant-1)));
  document.querySelector('#variantName').textContent=variantNames[variant-1];
  if(hoveredRibbon>=0){updateCaptionText(hoveredRibbon);positionCaption(hoveredRibbon);}
@@ -245,6 +247,7 @@ function restorePreview(){if(hoveredRibbon<0)setRibbon(captionRibbon>=0?captionR
 function setRibbon(j){
  if(j===hoveredRibbon)return;
  hoveredRibbon=j;
+ message.classList.toggle('muted-for-caption',variant===8&&j>=0);
  canvas.style.cursor=j>=0?'pointer':'default';
  if(j<0){ribbonCaption.classList.remove('revealed');return;}
  captionRibbon=j;
@@ -865,7 +868,7 @@ function positionCaption(j){
  const d=thresholdDefs[j],small=width<700,q=ribbonPoint(d,variant===5?.63:.68,0);
  let x=q.x,y=q.y;
  // The last layout leaves the illuminated ribbon itself untouched.
- if(variant===8){x=width*.5;y=height*.91;}
+ if(variant===8){const box=message.getBoundingClientRect();x=width*.5;y=box.height>0?box.top+box.height*.5:height*.86;}
  else{
   const lower=d.vert>0;
   y=lower?Math.max(height*.58,Math.min(height*.77,y)):Math.max(height*.20,Math.min(height*.36,y));
