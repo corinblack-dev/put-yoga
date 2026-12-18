@@ -770,7 +770,7 @@ function drawThreshold(age,t){
    const tangentY=sy*height*.5*(cy(Math.min(1,u+.002))-cy(Math.max(0,u-.002)));
    const length=Math.hypot(tangentX,tangentY)||1,nx=-tangentY/length,ny=tangentX/length;
    const bendWave=(.025*Math.sin(u*7.1-t*.37+d.phase)+.012*Math.sin(u*10.3+t*.23+d.phase))*ease(u/.28);
-   const broad=Math.min(width,height)*(.008+.41*Math.pow(u,1.32))*(.84+.16*Math.cos(u*6.4-t*.21+d.phase));
+   const broad=Math.min(width,height)*(.008+.54*Math.pow(u,1.32))*(.84+.16*Math.cos(u*6.4-t*.21+d.phase));
    const cross=(p.lane*broad)+bendWave*Math.min(width,height);
    const x=coreX+sx*width*.5*cx(u)+nx*cross;
    const y=coreY+sy*height*.5*cy(u)+ny*cross;
@@ -799,7 +799,7 @@ function ribbonPoint(d,u,t){
  const ty=d.vert*height*.5*(cy(Math.min(1,u+.002))-cy(Math.max(0,u-.002)));
  const length=Math.hypot(tx,ty)||1,nx=-ty/length,ny=tx/length;
  const unit=Math.min(width,height),bendWave=(.025*Math.sin(u*7.1-t*.37+d.phase)+.012*Math.sin(u*10.3+t*.23+d.phase))*ease(u/.28);
- const broad=unit*(.008+.41*Math.pow(u,1.32))*(.84+.16*Math.cos(u*6.4-t*.21+d.phase));
+ const broad=unit*(.008+.54*Math.pow(u,1.32))*(.84+.16*Math.cos(u*6.4-t*.21+d.phase));
  return {x:coreX+d.side*width*.5*cx(u)+nx*bendWave*unit,y:coreY+d.vert*height*.5*cy(u)+ny*bendWave*unit,broad,tx,ty};
 }
 function hitRibbon(x,y,touch=false){
