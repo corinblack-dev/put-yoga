@@ -56,7 +56,7 @@ const logoCtx=wordmark.getContext('2d');
 function buildTitle(){
  const mask=sheet(1620,220),m=mask.getContext('2d',{willReadFrequently:true});
  const face=getComputedStyle(motto).fontFamily;
- m.font='400 260px '+face;m.fillStyle='#fff';m.strokeStyle='#fff';m.lineWidth=5;
+ m.font='400 260px '+face;m.fillStyle='#fff';m.strokeStyle='#fff';m.lineWidth=8;
  m.textBaseline='alphabetic';m.textAlign='center';
  const word='YOGAPATH';
  const metrics=m.measureText('H'),ascent=metrics.actualBoundingBoxAscent||170;
@@ -66,7 +66,7 @@ function buildTitle(){
   m.strokeText(word[j],x,baseline,176);m.fillText(word[j],x,baseline,176);
  }
  const a=m.getImageData(0,0,mask.width,mask.height).data;
- const signs=[],pitch=14;
+ const signs=[],pitch=13;
  for(let y=0;y<220;y+=pitch)for(let x=0;x<1620;x+=pitch){
   let sum=0,sx=0,sy=0;
   for(let yy=y;yy<Math.min(y+pitch,220);yy++)for(let xx=x;xx<Math.min(x+pitch,1620);xx++){
@@ -83,10 +83,12 @@ function drawTitle(t){
  if(t-lastLogo<.09)return;
  lastLogo=t;logoCtx.clearRect(0,0,1620,220);
  logoCtx.textAlign='center';logoCtx.textBaseline='middle';logoCtx.font='21px Devanagari';
+ logoCtx.lineWidth=.65;logoCtx.lineJoin='round';
  for(const [x,y,a,s,k] of letters){
   const light=.5+.5*Math.cos(x*.0054+y*.012-t*.45);
   logoCtx.globalAlpha=a*(.82+.17*light);
-  logoCtx.fillStyle=k<.38?'#f0c784':k<.73?'#ffe3b3':'#e7dfd0';
+  logoCtx.strokeStyle=logoCtx.fillStyle=k<.38?'#f0c784':k<.73?'#ffe3b3':'#e7dfd0';
+  logoCtx.strokeText(s,x,y);
   logoCtx.fillText(s,x,y);
  }
  logoCtx.globalAlpha=1;
@@ -314,7 +316,7 @@ void main(){
  gl_FragColor=vec4(light*coverage,1.0);
 }`;
 function accelerated(surface){
- const gl=surface.getContext('webgl',{alpha:false,antialias:false,depth:false,stencil:false,powerPreference:'low-power'});
+ const gl=surface.getContext('webgl',{alpha:false,antialias:false,depth:false,stencil:false,powerPreference:'low-power',failIfMajorPerformanceCaveat:true});
  if(!gl)return null;
  const program=gl.createProgram();
  function attach(type,src){
@@ -361,7 +363,28 @@ function accelerated(surface){
 // the canvas fallback from issuing hundreds of thousands of drawing calls.
 function raster(surface){
  const ctx=surface.getContext('2d',{alpha:false});
- let pixels,bytes,bodyStamps,dustStamps;
+ let pixels,bytes,bodyStamps,dustStamps,phases;
+ // Resolve the angle-dependent values once for a full turn. The software
+ // path can then draw the same two currents without evaluating ten
+ // trigonometric functions for every character, every frame.
+ const turn=16384,unit=turn/(Math.PI*2),mask=turn-1;
+ const sine=new Float32Array(turn),cosine=new Float32Array(turn),crest=new Float32Array(turn);
+ for(let i=0;i<turn;i++){
+  sine[i]=Math.sin(i/unit);cosine[i]=Math.cos(i/unit);
+  crest[i]=(.5+.5*cosine[i])**2.45;
+ }
+ function angles(buf){
+  const a=new Int32Array(buf.length/STRIDE*5);
+  for(let i=0,k=0;i<buf.length;i+=STRIDE,k+=5){
+   const x=buf[i]-350,y=buf[i+1];
+   const lane=(x+34*Math.sin(y*.020)+13*Math.sin(x*.016))*.024;
+   const g=lane+y*.033,s=-lane+y*.029+1.6;
+   a[k]=Math.round(g*unit);a[k+1]=Math.round(s*unit);
+   a[k+2]=Math.round(g*.87*unit);a[k+3]=Math.round(s*.91*unit);
+   a[k+4]=Math.round(buf[i+3]*unit);
+  }
+  return a;
+ }
  function stamps(scale,units){
   const side=units*scale,r=Math.ceil(side/2)+1,w=2*r+1;
   const temp=sheet(w*4*glyphs.length,w*4),g=temp.getContext('2d');
@@ -383,6 +406,7 @@ function raster(surface){
  return {
   setup(field){
    pixels=ctx.createImageData(field.W,field.H);bytes=pixels.data;
+   phases=angles(field.buf);
    bodyStamps=stamps(field.scale,7.1);dustStamps=stamps(field.scale,6.4);
   },
   paint(field,t,reveal,wave,fade){
@@ -390,7 +414,10 @@ function raster(surface){
    const f=reveal*fade,breath=.965+.035*Math.sin(t*.16-.8);
    bytes.fill(0);
    if(fade<=0){ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);return;}
-   for(let i=0;i<n;i+=STRIDE){
+   const tA=Math.round(t*unit*.45),tB=Math.round(t*unit*.36);
+   const tY1=Math.round(tA*.87),tY2=Math.round(tB*.91);
+   const tx=Math.round(t*unit*.23),ty=Math.round(t*unit*.21);
+   for(let i=0,k=0;i<n;i+=STRIDE,k+=5){
     const start=buf[i+15];
     if(wave<=start)continue;
     const appear=start<0?1:smooth((wave-start)/.145),phase=buf[i+3];
@@ -404,13 +431,12 @@ function raster(surface){
      const depth=clamp(-1-start);
      const mix=start<0?smooth((wave-.10*depth)/(.155+.68*depth)):1;
      const keep=1-mix,inner=buf[i+12]*keep+mix,act=.80*inner*(buf[i+13]*keep+mix);
-     const X=x-350,lane=(X+34*Math.sin(y*.020)+13*Math.sin(X*.016))*.024;
-     const a=lane+y*.033-t*.45,b=-lane+y*.029+t*.36+1.6;
-     if(appear<1){const loss=(1-appear)*7/Math.max(.01,Math.sqrt(X*X+(y-346)**2));x-=X*loss;y-=(y-346)*loss;}
-     x+=act*(2.75*Math.sin(a)+1.65*Math.sin(b))+.08*Math.sin(t*.23+phase);
-     y+=act*(1.65*Math.cos(a*.87)-1.60*Math.cos(b*.91))+.08*Math.cos(t*.21+phase);
+     const a=(phases[k]-tA)&mask,b=(phases[k+1]+tB)&mask;
+     if(appear<1){const X=x-350,loss=(1-appear)*7/Math.max(.01,Math.sqrt(X*X+(y-346)**2));x-=X*loss;y-=(y-346)*loss;}
+     x+=act*(2.75*sine[a]+1.65*sine[b])+.08*sine[(tx+phases[k+4])&mask];
+     y+=act*(1.65*cosine[(phases[k+2]-tY1)&mask]-1.60*cosine[(phases[k+3]+tY2)&mask])+.08*cosine[(ty+phases[k+4])&mask];
      const reach=(.24+.76*inner)*(buf[i+14]*keep+mix);
-     const gold=reach*.35*(.5+.5*Math.cos(a))**2.45,silver=reach*.33*(.5+.5*Math.cos(b))**2.45;
+     const gold=reach*.35*crest[a],silver=reach*.33*crest[b];
      opacity=f*appear*breath*(buf[i+7]*keep+buf[i+11]*mix);
      red=buf[i+4]*keep+buf[i+8]*mix+gold+silver*216/255;
      green=buf[i+5]*keep+buf[i+9]*mix+gold*227/255+silver*229/255;
@@ -482,20 +508,23 @@ function render(now){
  if(leaving)return;
  if(document.hidden){previous=0;requestAnimationFrame(render);return;}
  if(dirty)layout();
- const dt=previous?Math.min(.10,Math.max(0,(now-previous)/1000)):0;
+ // Let the animation keep real time even on slower software renderers.
+ const dt=previous?Math.min(.65,Math.max(0,(now-previous)/1000)):0;
  previous=now;clock+=dt*1.5;
  let reveal=smooth(clock/11.8),wave=0,fade=1;
  if(age>=0){
-  age+=dt;
   // Even an immediate tap brings the whole body into view before the spill.
   const lead=.10+.72*(1-initial);
+  const fadeAt=lead+spreadDuration+fullDuration;
+  const blackAt=fadeAt+fadeDuration;
+  // Always present a completely black frame before loading the first phrase.
+  age=age<blackAt?Math.min(blackAt,age+dt):age+dt;
   reveal=Math.max(reveal,initial+(1-initial)*smooth(age/.92));
   const progress=clamp((age-lead)/spreadDuration);
   wave=1.15*(.32*progress+.68*smooth(progress));
-  const fadeAt=lead+spreadDuration+fullDuration;
   fade=1-smooth((age-fadeAt)/fadeDuration);
   setOpacity(1-smooth(age/.92),1-smooth(age/.55));
-  if(age>=fadeAt+fadeDuration+blackDuration){
+  if(age>=blackAt+blackDuration){
    leaving=true;
    window.location.assign('prologue.html');
    return;
