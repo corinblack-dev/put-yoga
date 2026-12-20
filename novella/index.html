@@ -177,35 +177,47 @@ function material(x,y,k){
  return p;
 }
 
-// Distance in the four-unit material lattice, seeded along every part of the figure.
-// The two passes reach the most distant corner even in a very wide viewport.
+// Sweep across the nearest silhouette coordinates, not a series of rings.
+// The squared distances give the leading meniscus a round, continuous edge.
 function distances(w,h,dist){
- const corner=Math.SQRT2;
- for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-  const i=x+y*w;
-  if(x)dist[i]=Math.min(dist[i],dist[i-1]+1);
-  if(y){
-   dist[i]=Math.min(dist[i],dist[i-w]+1);
-   if(x)dist[i]=Math.min(dist[i],dist[i-w-1]+corner);
-   if(x+1<w)dist[i]=Math.min(dist[i],dist[i-w+1]+corner);
+ const xy=new Int32Array(w*h).fill(-1);
+ for(let i=0;i<xy.length;i++)if(dist[i]===0)xy[i]=i;
+ function visit(i,j,x,y){
+  const origin=xy[j];
+  if(origin<0)return;
+  const dx=x-origin%w,dy=y-Math.floor(origin/w);
+  const d=dx*dx+dy*dy;
+  if(d<dist[i]){dist[i]=d;xy[i]=origin;}
+ }
+ for(let pass=0;pass<2;pass++){
+  const step=pass?-1:1,begin=pass?w-1:0,end=pass?0:w-1;
+  for(let y=pass?h-1:0;y>=0&&y<h;y+=step){
+   for(let x=begin;x>=0&&x<w;x+=step){
+    const i=x+y*w;
+    if(dist[i]===0)continue;
+    if(x!==begin)visit(i,i-step,x,y);
+    if(y===0&&step===1||y===h-1&&step===-1)continue;
+    const prev=i-w*step;
+    visit(i,prev,x,y);
+    if(x>0)visit(i,prev-1,x,y);
+    if(x<w-1)visit(i,prev+1,x,y);
+   }
+   for(let x=end-step;x>=0&&x<w;x-=step){
+    const i=x+y*w;
+    if(dist[i]>0)visit(i,i+step,x,y);
+   }
   }
  }
- for(let y=h-1;y>=0;y--)for(let x=w-1;x>=0;x--){
-  const i=x+y*w;
-  if(x+1<w)dist[i]=Math.min(dist[i],dist[i+1]+1);
-  if(y+1<h){
-   dist[i]=Math.min(dist[i],dist[i+w]+1);
-   if(x)dist[i]=Math.min(dist[i],dist[i+w-1]+corner);
-   if(x+1<w)dist[i]=Math.min(dist[i],dist[i+w+1]+corner);
-  }
- }
+ for(let i=0;i<dist.length;i++)dist[i]=Math.sqrt(dist[i]);
 }
 const STRIDE=16;
 function makeField(W,H,scale,cy){
- const x0=Math.floor((350-W/2/scale)/pitch)-3,y0=Math.floor((346-cy/scale)/pitch)-3;
- const cols=Math.ceil(W/scale/pitch)+7,rows=Math.ceil(H/scale/pitch)+7,count=cols*rows;
- const near=new Float32Array(count).fill(1e6);
- const outside=new Float32Array(count).fill(1e6);
+ // Extra rows outside the viewport accommodate refraction at the very edges.
+ const bleed=6;
+ const x0=Math.floor((350-W/2/scale)/pitch)-bleed,y0=Math.floor((346-cy/scale)/pitch)-bleed;
+ const cols=Math.ceil(W/scale/pitch)+2*bleed+1,rows=Math.ceil(H/scale/pitch)+2*bleed+1,count=cols*rows;
+ const near=new Float32Array(count).fill(Infinity);
+ const outside=new Float32Array(count).fill(Infinity);
  function sourceIndex(x,y){return x>=0&&y>=0&&x<gridW&&y<gridH?x+y*gridW:-1}
  let coreCount=0;
  for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
@@ -231,8 +243,8 @@ function makeField(W,H,scale,cy){
   const n=col+row*cols;
   if(p){buf[i+15]=-1-Math.min(1,outside[n]/23);continue;}
   const d=near[n];
-  const curl=.105*Math.sin(.012*x+.023*y)+.078*Math.cos(.021*x-.014*y)+.044*Math.sin(.052*y+.041*x);
-  const arrival=d*(1+curl*50/(50+d))+.77*hash(k+74);
+  const curl=.142*Math.sin(.006*x+.012*y)+.10*Math.cos(.011*x-.008*y)+.046*Math.sin(.014*y+.019*x);
+  const arrival=d*(1+curl*63/(63+d))+.19*hash(k+74);
   buf[i+15]=arrival;
   maxTime=Math.max(maxTime,arrival);
  }
@@ -257,13 +269,18 @@ attribute vec4 tone;
 attribute vec4 flow;
 uniform vec4 view;
 uniform vec4 time;
+uniform float pour;
 varying highp vec4 glyph;
 varying mediump vec3 light;
+float glint(float x,float width){
+ float a=x/width;
+ return 1.0/(1.0+a*a);
+}
 void main(){
  float t=time.x;
  float start=flow.w;
  float wave=time.z;
- float appear=start<0.0?1.0:smoothstep(0.0,.145,wave-start);
+ float appear=start<0.0?1.0:smoothstep(.009,.089,wave-start);
  if(appear<=0.0){
   gl_Position=vec4(2.0,2.0,0.0,1.0);gl_PointSize=1.0;
   glyph=vec4(0.0);light=vec3(0.0);return;
@@ -295,6 +312,37 @@ void main(){
   vec3 crest=(.35*gold*vec3(255.0,227.0,179.0)+.33*silver*vec3(216.0,229.0,237.0))/255.0;
   float reach=(.24+.76*inner)*mix(flow.z,1.0,flood);
   light=(pigment.rgb+crest*reach)*pigment.a*appear*(.965+.035*sin(t*.16-.8));
+  if(wave>0.0){
+   // One unbroken surface. Local bending displaces the letters themselves
+   // and steers two reflected lights across them, with no solid overlay.
+   float wet=smoothstep(.012,.362,wave)*flood;
+   float u=(.61*x-.37*(y-346.0))*.0064;
+   float v=(.51*x+.94*(y-346.0))*.0064;
+   float z=pour;
+   float s=sin(.86*v+.62*sin(.87*u+.39*z)-.38*z);
+   float h=cos(.91*u+.42*v-.29*z);
+   float U=u+.82*s+.39*cos(1.12*u+.70*v-.23*z);
+   float V=v+.67*h+.34*sin(-1.36*u+.53*v+.28*z);
+   float A=sin(1.16*V+.28*z+.59*cos(.77*U+.16*z));
+   float B=cos(1.31*U-.53*V-.30*z);
+   float C=sin(1.98*V+.51*U-.34*z);
+   float E=sin(1.42*U+.78*V+.36*z);
+   float bend=.62*A+.27*B+.22*C;
+   float n=sin(1.53*(V+.33*B+.41*E+.46*sin(.75*U+.31*z)+.47*z))+.18*B-.16*s;
+   p+=wet*vec2(8.0*s+3.0*B-1.6*n,6.0*h-3.1*E+1.6*bend);
+   float face=smoothstep(-.13,.11,n);
+   float first=glint(n,.107);
+   float second=glint(bend+.39,.145);
+   float edge=start<0.0?0.0:glint(wave-start-.055,.013);
+   float dusk=1.0-time.w;
+   float gleam=(.82+.17*E)*first+.39*glint(n-.13,.43)*face+.95*edge;
+   float warm=.39*second+.23*glint(n+.32,.114);
+   float base=.144+.074*h+.049*C+.154*face+.060*bend;
+   vec3 reflection=max(.044,base)*vec3(.94,.89,.81)*(1.0-.65*dusk)
+     +gleam*vec3(.88,.947,.985)*(1.0+.72*dusk)
+     +warm*vec3(1.0,.782,.512)*(1.0+.23*dusk);
+   light=light*(1.0-wet*(.77+.14*dusk))+wet*appear*reflection;
+  }
  }
  light*=time.y*time.w;
  vec2 center=vec2(view.x*.5,view.w)+(p-vec2(350.0,346.0))*view.z;
@@ -343,6 +391,7 @@ function accelerated(surface){
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
  gl.generateMipmap(gl.TEXTURE_2D);
  const view=gl.getUniformLocation(program,'view'),time=gl.getUniformLocation(program,'time');
+ const pourTime=gl.getUniformLocation(program,'pour');
  gl.disable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.clearColor(0,0,0,1);
  return {
   setup(field){
@@ -350,10 +399,11 @@ function accelerated(surface){
    gl.uniform4f(view,field.W,field.H,field.scale,field.cy);
    gl.bufferData(gl.ARRAY_BUFFER,field.buf,gl.STATIC_DRAW);
   },
-  paint(field,t,reveal,wave,fade){
+  paint(field,t,reveal,wave,fade,pour){
    gl.clear(gl.COLOR_BUFFER_BIT);
    if(fade<=0)return;
    gl.uniform4f(time,t,reveal,wave,fade);
+   gl.uniform1f(pourTime,pour);
    gl.drawArrays(gl.POINTS,0,wave>0?field.total:field.rest);
   }
  };
@@ -373,6 +423,8 @@ function raster(surface){
   sine[i]=Math.sin(i/unit);cosine[i]=Math.cos(i/unit);
   crest[i]=(.5+.5*cosine[i])**2.45;
  }
+ const sin=x=>sine[(x*unit+turn*8+.5)&mask],cos=x=>cosine[(x*unit+turn*8+.5)&mask];
+ const glint=(x,w)=>1/(1+x*x/(w*w));
  function angles(buf){
   const a=new Int32Array(buf.length/STRIDE*5);
   for(let i=0,k=0;i<buf.length;i+=STRIDE,k+=5){
@@ -409,7 +461,7 @@ function raster(surface){
    phases=angles(field.buf);
    bodyStamps=stamps(field.scale,7.1);dustStamps=stamps(field.scale,6.4);
   },
-  paint(field,t,reveal,wave,fade){
+  paint(field,t,reveal,wave,fade,pour){
    const {W,H,buf,scale,cy}=field,n=(wave>0?field.total:field.rest)*STRIDE;
    const f=reveal*fade,breath=.965+.035*Math.sin(t*.16-.8);
    bytes.fill(0);
@@ -417,10 +469,12 @@ function raster(surface){
    const tA=Math.round(t*unit*.45),tB=Math.round(t*unit*.36);
    const tY1=Math.round(tA*.87),tY2=Math.round(tB*.91);
    const tx=Math.round(t*unit*.23),ty=Math.round(t*unit*.21);
+   const z=pour,dusk=1-fade,glass=smooth((wave-.012)/.35);
    for(let i=0,k=0;i<n;i+=STRIDE,k+=5){
     const start=buf[i+15];
     if(wave<=start)continue;
-    const appear=start<0?1:smooth((wave-start)/.145),phase=buf[i+3];
+    const appear=start<0?1:smooth((wave-start-.009)/.08),phase=buf[i+3];
+    if(appear<=0)continue;
     let x=buf[i],y=buf[i+1],red,green,blue,opacity,table=bodyStamps;
     if(start< -3){
      const u=.5-.5*Math.cos(t*buf[i+10]+phase),reach=buf[i+11]*u,sway=1.3*Math.sin(t*.115+phase);
@@ -441,6 +495,35 @@ function raster(surface){
      red=buf[i+4]*keep+buf[i+8]*mix+gold+silver*216/255;
      green=buf[i+5]*keep+buf[i+9]*mix+gold*227/255+silver*229/255;
      blue=buf[i+6]*keep+buf[i+10]*mix+gold*179/255+silver*237/255;
+     // Keep the reflection in the glyph colour and the refraction in its
+     // position, exactly as in the vertex program. Only the lookup differs.
+     if(glass>0){
+      const wet=glass*mix;
+      const X=buf[i]-350,Y=buf[i+1]-346;
+      const u=(.61*X-.37*Y)*.0064,v=(.51*X+.94*Y)*.0064;
+      const s=sin(.86*v+.62*sin(.87*u+.39*z)-.38*z);
+      const h=cos(.91*u+.42*v-.29*z);
+      const U=u+.82*s+.39*cos(1.12*u+.70*v-.23*z);
+      const V=v+.67*h+.34*sin(-1.36*u+.53*v+.28*z);
+      const A=sin(1.16*V+.28*z+.59*cos(.77*U+.16*z));
+      const B=cos(1.31*U-.53*V-.30*z);
+      const C=sin(1.98*V+.51*U-.34*z);
+      const E=sin(1.42*U+.78*V+.36*z);
+      const bend=.62*A+.27*B+.22*C;
+      const n=sin(1.53*(V+.33*B+.41*E+.46*sin(.75*U+.31*z)+.47*z))+.18*B-.16*s;
+      x+=wet*(8*s+3*B-1.6*n);y+=wet*(6*h-3.1*E+1.6*bend);
+      const face=smooth((n+.13)/.24);
+      const first=glint(n,.107),second=glint(bend+.39,.145);
+      const edge=start<0?0:glint(wave-start-.055,.013);
+      const gleam=((.82+.17*E)*first+.39*glint(n-.13,.43)*face+.95*edge)*(1+.72*dusk);
+      const warm=(.39*second+.23*glint(n+.32,.114))*(1+.23*dusk);
+      const base=Math.max(.044,.144+.074*h+.049*C+.154*face+.060*bend)*(1-.65*dusk);
+      const source=opacity*(1-wet*(.77+.14*dusk)),reflected=f*wet*appear;
+      red=red*source+reflected*(.94*base+.88*gleam+warm);
+      green=green*source+reflected*(.89*base+.947*gleam+.782*warm);
+      blue=blue*source+reflected*(.81*base+.985*gleam+.512*warm);
+      opacity=1;
+     }
     }
     const px=Math.round(((x-350)*scale+W*.5)*4),py=Math.round(((y-346)*scale+cy)*4);
     const x0=px>>2,y0=py>>2;
@@ -464,7 +547,7 @@ function raster(surface){
 
 let field,renderer,stage=canvas,dirty=true;
 let clock=0,previous=0,age=-1,initial=0,requested=false,ready=false,leaving=false;
-const spreadDuration=4.65,fullDuration=.85,fadeDuration=1.5,blackDuration=.22;
+const spreadDuration=4.55,fullDuration=.58,fadeDuration=3.10,blackDuration=.22;
 function setOpacity(heading,interfaceAlpha){
  title.style.opacity=String(heading);
  motto.style.opacity=action.style.opacity=String(interfaceAlpha);
@@ -511,7 +594,7 @@ function render(now){
  // Let the animation keep real time even on slower software renderers.
  const dt=previous?Math.min(.65,Math.max(0,(now-previous)/1000)):0;
  previous=now;clock+=dt*1.5;
- let reveal=smooth(clock/11.8),wave=0,fade=1;
+ let reveal=smooth(clock/11.8),wave=0,fade=1,pour=0;
  if(age>=0){
   // Even an immediate tap brings the whole body into view before the spill.
   const lead=.10+.72*(1-initial);
@@ -520,7 +603,9 @@ function render(now){
   // Always present a completely black frame before loading the first phrase.
   age=age<blackAt?Math.min(blackAt,age+dt):age+dt;
   reveal=Math.max(reveal,initial+(1-initial)*smooth(age/.92));
-  const progress=clamp((age-lead)/spreadDuration);
+  // The reflecting surface keeps flowing after the leading edge has left the screen.
+  pour=Math.max(0,age-lead);
+  const progress=clamp(pour/spreadDuration);
   wave=1.15*(.32*progress+.68*smooth(progress));
   fade=1-smooth((age-fadeAt)/fadeDuration);
   setOpacity(1-smooth(age/.92),1-smooth(age/.55));
@@ -531,7 +616,7 @@ function render(now){
   }
  }
  if(age<.92)drawTitle(clock);
- renderer.paint(field,clock,reveal,wave,fade);
+ renderer.paint(field,clock,reveal,wave,fade,pour);
  requestAnimationFrame(render);
 }
 window.addEventListener('resize',()=>{dirty=true},{passive:true});
