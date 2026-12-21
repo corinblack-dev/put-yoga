@@ -182,13 +182,13 @@ pathButtons.forEach((b,i)=>{
  b.addEventListener('click',e=>{e.stopPropagation();chooseRibbon(i);});
 });
 const elementNames=["Пространство","Воздух","Огонь","Вода","Земля"];
-const nameDuration=3; // Original accent animation, not a scene timer.
+// Each colour starts on its own tap. The preceding waves keep travelling.
+const elementStarts=elementNames.map(()=>Infinity);
 const subtitleFadeIn=3.3,subtitleFadeOut=1.5;
 let shaktiStage=0,revealBoostAt=null,revealBoostFrom=0;
 const dissolveDuration=8/1.5, labelDissolveDuration=.65;
 const narrativeSpeed=1.5;
 const earlyPhrases=[["До появления света","не существовало даже темноты."],["Не было времени, чтобы ждать.","Не было пространства, в котором","могло бы случиться движение."],["И всё же — нечто было","готово откликнуться."],["Сознание ещё не назвало","себя сознанием."]];
-function titleEnvelope(t,d,fade=.65){return ease(t/fade)*(1-ease((t-d+fade)/fade));}
 const practice=document.querySelector('#practice'),voiceBtn=document.querySelector('#voice'),touchBtn=document.querySelector('#touch'),hint=document.querySelector('#hint');
 let mode=null,holding=false,practiceProgress=0,finishAt=null,pauseAt=null,stream=null,audioCtx=null,analyser=null,voiceBuffer=null,voiceActive=false,voicePending=false,micRequest=0,checkAt=-1,complete=false,energy=0,mark=0;
 const practiceReady=()=>(scene===3||scene===6||scene===9)&&elapsed-sceneStart>=11.1&&finishAt===null;
@@ -233,10 +233,10 @@ for(const el of [canvas,touchBtn]){el.addEventListener('pointerup',holdEnd);el.a
 let practicePointer=false;
 canvas.addEventListener('pointerdown',e=>{practicePointer=practiceReady();holdStart(e)});window.addEventListener('blur',holdEnd);document.addEventListener('visibilitychange',()=>{if(document.hidden){holdEnd();stopMic();if(mode==='voice'&&practiceReady())chooseTouch()}});window.addEventListener('pagehide',stopMic);
 
-const shaktiIntroduction='Шива — сознание. Шакти — сила его проявления.';
+const shaktiIntroduction=['Шива — сознание.','Шакти — силы его проявления.'];
 const phrases=[
  ['Едва различимый импульс','нарушил неподвижность.'],
- ['Встреча сознания и действия —','Шива и Шакти — не обрела лица.','Она стала первым движением.'],
+ ['Встреча сознания и действия не обрела лица.','Она стала первым движением.'],
  ['Из импульса рождается творение.'],
  ['Позволь созданию вселенной','пройти через звучание.'],
  ['Прислушайся.'],
@@ -255,7 +255,7 @@ const phrases=[
  ['Среди бесчисленных движений','собирается первое присутствие.'],
  ['Ядро. Форма ищет себя.','Её очертания ещё не предрешены.'],
  [], // Frame 24: no narration.
- ["ПЯТЬ НАЧАЛ"],
+ null, // Retired title. Keep all later scene numbers and links stable.
  ["Пространство"],
  ["Мир обретает плотность, движение","и возможность прикосновения."],
  ["Ты стоишь у порога воплощения."],
@@ -551,20 +551,18 @@ function drawCosmos(t,weaveAge=null,distanceAge=null,shardAge=null){
  const minor=Math.min(width,height),span=Math.min(Math.hypot(width,height),width*1.60),small=width<700;
  const cx=coreX,cy=coreY;
  const elementAge=elementsStart===null?-100:elapsed-elementsStart;
- const thresholdDim=thresholdStart===null?1:1-.85*ease((elapsed-thresholdStart)/12);
- // A short, local color accent follows the active label; all waves keep moving.
- const labelAge=elapsed-sceneStart;
- // Only the currently named / emerging element gains light. No global dimming.
- const activeElement=scene===21?nameIndex:(scene===20&&elementAge>=0&&elementAge<15?Math.floor(elementAge/3):-1);
- const accentAge=scene===21?labelAge:elementAge-activeElement*3;
+ const behindPaths=thresholdStart===null?0:ease((elapsed-thresholdStart)/12);
+ const thresholdDim=1-.36*behindPaths;
+ const activeElement=scene===21?nameIndex:-1;
+ const accentAge=elapsed-sceneStart;
  const activeAccent=activeElement<0?0:ease(accentAge/.45)*(1-ease((accentAge-2.45)/.55));
- // Once the title dissolves, the five living sheets unfold into the entire viewport.
- const fullSpace=ease((elementAge-1.0)/10.0);
+ const fullSpace=ease(elementAge/10);
  const portrait=Math.max(0,Math.min(1,(height/width-1)/1.15));
  const spreadY=1+fullSpace*(.20+portrait*.77);
  const spreadX=1+fullSpace*.06;
  for(let j=0;j<cosmicStrands.length;j++){
   const s=cosmicStrands[j];
+  const element=elementGroups[j],sinceName=elapsed-elementStarts[element];
   if(s.layer&&weaveAge===null)continue;
   const age=s.layer?weaveAge-s.delay:t-s.delay;if(age<0)continue;
   const layerReveal=s.layer?ease(age/7.5):1;
@@ -601,18 +599,17 @@ function drawCosmos(t,weaveAge=null,distanceAge=null,shardAge=null){
    const bright=.50+.37*gold+.28*silver;
    const shimmer=.91+.09*Math.sin(t*.77+p.phase);
    const focus=lerp(.65+.35*Math.exp(-q*q*3),1,free);
-   // The old subtitle protection must not darken the lower field after the short title.
-   const textZone=1-.84*(1-ease((elementAge-1.85)/.85))*ease((y-height*.62)/(height*.13));
-   const element=elementGroups[j];
-   // The color travels from the center outward along the existing open ribbons.
-   // Each layer unfolds for three seconds and remains alive thereafter.
-   const chroma=ease((elementAge-element*3-q*1.25)/1.75);
+   const textZone=1-.84*(1-ease(elementAge/2.7))*ease((y-height*.62)/(height*.13));
+   // Keep the five colours visible between the paths, softer under the caption and heart.
+   const room=1-behindPaths*(.55*(1-ease(Math.abs(y/height-.89)/.11))+
+     .52*(1-ease(((x-cx)*(x-cx)+(y-cy)*(y-cy))/(minor*minor*.035))));
+   const chroma=ease((sinceName-q*1.25)/1.75);
    const colorBreath=.89+.11*Math.sin(elementAge*(.37+element*.075)+element*1.7+u*2.8);
    const edgeAccent=Math.pow(Math.min(1,Math.abs(p.lane)),5);
    const addedReveal=p.elementExtra?chroma:1;
    const accent=element===activeElement?activeAccent:0;
    const namedAccent=1+accent*(1.85+.65*Math.max(gold,silver)+.35*edgeAccent);
-   const alpha=thresholdDim*(shardAge===null?1:1-.66*ease(shardAge/12))*layerReveal*reveal*edge*depth*focus*shimmer*p.strength*textZone*bright*(.28+1.12*ridge+.38*Math.max(gold,silver))*lerp(1,1.88*colorBreath*(1+.38*edgeAccent),chroma)*addedReveal*namedAccent;
+   const alpha=thresholdDim*room*(shardAge===null?1:1-.66*ease(shardAge/12))*layerReveal*reveal*edge*depth*focus*shimmer*p.strength*textZone*bright*(.28+1.12*ridge+.38*Math.max(gold,silver))*lerp(1,1.88*colorBreath*(1+.38*edgeAccent),chroma)*addedReveal*namedAccent;
    if(alpha<.009)continue;
    const ink=(small?3.4:5.4)/1.5*p.size*(.76+.24*depth),sz=ink*96/42;
    const cold=s.layer&&s.cold>.5;
@@ -809,9 +806,11 @@ function layout(keepField=false){
   dpr=Math.min(2,window.devicePixelRatio||1);
   canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
   const small=width<700;
-  const textLines=scene<0?earlyPhrases[scene+4]:scene===1&&shaktiStage===0?[shaktiIntroduction]:scene===21?[elementNames[nameIndex]]:phrases[scene];
-  const line=document.createElement('span');line.className='line';line.textContent=textLines.join(' ');
-  message.replaceChildren(line);
+  const textLines=scene<0?earlyPhrases[scene+4]:scene===1&&shaktiStage===0?shaktiIntroduction:scene===21?[elementNames[nameIndex]]:phrases[scene];
+  const lines=scene===1?textLines:[textLines.join(' ')];
+  message.replaceChildren(...lines.map(text=>{
+    const line=document.createElement('span');line.className='line';line.textContent=text;return line;
+  }));
   message.style.left='50%';message.style.textAlign='center';
   message.style.setProperty('top',scene===25?'89%':'81%','important');
   message.style.setProperty('bottom','auto','important');
@@ -1058,12 +1057,12 @@ function frame(now){
 const manual=new URLSearchParams(location.search).has("manual");
 const allowCosmos=true;
 const entry=new URLSearchParams(location.search).get('scene')||'beginning';
-if(entry==='impulse'&&new URLSearchParams(location.search).has("scene")){scene=0;nextWave=2.4;}else if(entry==='threshold'||entry==='world'||entry==='choice'){
+if(entry==='shiva'){
+ scene=1;elapsed=12;sceneStart=elapsed;growthStart=4;nextWave=elapsed;
+}else if(entry==='impulse'&&new URLSearchParams(location.search).has("scene")){scene=0;nextWave=2.4;}else if(entry==='threshold'||entry==='world'||entry==='choice'){
  scene=entry==='world'?22:entry==='choice'?25:23;elapsed=362;sceneStart=elapsed;cosmosStart=216.4;weaveStart=232.6666667;distanceStart=265;shardStart=281.5;coreStart=292.6666667;breathStart=315;elementsStart=331;silenceDone=true;resetPractice();if(scene>=23)thresholdStart=scene===25?elapsed-12:elapsed;
-}else if(entry==='names'){
- scene=21;elapsed=347;sceneStart=elapsed;cosmosStart=216.4;weaveStart=232.6666667;distanceStart=265;shardStart=281.5;coreStart=292.6666667;breathStart=315;elementsStart=331;silenceDone=true;resetPractice();
-}else if(entry==='elements'){
- scene=20;elapsed=331;sceneStart=elapsed;cosmosStart=216.4;weaveStart=232.6666667;distanceStart=265;shardStart=281.5;coreStart=292.6666667;breathStart=315;elementsStart=elapsed;silenceDone=true;resetPractice();
+}else if(entry==='names'||entry==='elements'){
+ scene=21;elapsed=331;sceneStart=elapsed;cosmosStart=216.4;weaveStart=232.6666667;distanceStart=265;shardStart=281.5;coreStart=292.6666667;breathStart=315;elementsStart=elapsed;silenceDone=true;resetPractice();
 }else if(entry==='breath'){
  scene=19;elapsed=315;sceneStart=elapsed;cosmosStart=216.4;weaveStart=232.6666667;distanceStart=265;shardStart=281.5;coreStart=292.6666667;breathStart=elapsed;silenceDone=true;resetPractice();
  }else if(entry==='core'){
@@ -1078,6 +1077,8 @@ if(entry==='impulse'&&new URLSearchParams(location.search).has("scene")){scene=0
  scene=14;elapsed=216.4;sceneStart=elapsed;cosmosStart=elapsed;resetPractice();silenceDone=true;
 }
 
+if(scene>=22)elementStarts.fill(elementsStart);
+if(scene===21)elementStarts[0]=elapsed;
 layout();window.addEventListener('resize',()=>{layout(false);if(captionRibbon>=0)positionCaption(captionRibbon);},{passive:true});
 // All pages stay in place until the player taps. When touched very early,
  // finish the current subtitle's reveal, rather than silently skipping the story.
@@ -1113,7 +1114,7 @@ function finishTransition(){
    nameIndex++;
  }else{
    // A/U/M and their prior pause scenes (3–13) are out of this version.
-   scene=previous===2?14:previous+1;
+   scene=previous===2?14:previous===19?21:previous+1;
    if(scene===0)nextWave=elapsed+2.4;
    if(scene===1)shaktiStage=0;
 
@@ -1124,18 +1125,27 @@ function finishTransition(){
    if(scene===11){omStart=elapsed;resetPractice();}
    if(scene===14){silenceDone=true;if(cosmosStart===null)cosmosStart=elapsed;}
    if(scene===19)breathStart=elapsed;
-   if(scene===20)elementsStart=elapsed;
-   if(scene===21)nameIndex=0;
+   if(scene===21){elementsStart=elapsed;nameIndex=0;}
    if(scene===23)thresholdStart=elapsed;
  }
+ if(scene===21)elementStarts[nameIndex]=elapsed;
  layout(true);
 }
 // For visual regression only: deterministic time stepping via the same renderer.
-window.__yogaTest={seekShard(age){if(!manual||scene!==17)return;elapsed=shardStart+age;frame(last)},get state(){return {scene,elapsed,sceneStart,waveBirths:[...waveBirths],growthStart,soundStart,uStart,mStart,omStart,omRelease,practiceProgress,finishAt,pauseAt,complete,dissolveAt,mode,holding,voiceActive,silenceDone,cosmosStart,weaveStart,distanceStart,shardStart,coreStart,breathStart,elementsStart,thresholdStart,selectedPath,hoveredRibbon,captionRibbon,highlightLevels:[...highlightLevels],nameIndex,shaktiStage,subtitleOpacity:subtitleReveal(),elementProgress:elementsStart===null?[]:elementColors.map((_,i)=>ease((elapsed-elementsStart-i*3)/3)),elementGlyphCount:cosmicStrands.reduce((n,s)=>n+s.elementParticles.length,0),shardCount:shardParticles.filter(p=>!p.newCore||coreStart!==null).length}},advance,sample(seconds){if(!manual)return;elapsed+=seconds;frame(last)},step(seconds){if(!manual)return;const n=Math.max(1,Math.ceil(seconds/.05));for(let i=0;i<n;i++)frame(last+seconds*1000/n)}};
+window.__yogaTest={seekShard(age){if(!manual||scene!==17)return;elapsed=shardStart+age;frame(last)},get state(){return {scene,elapsed,sceneStart,waveBirths:[...waveBirths],growthStart,soundStart,uStart,mStart,omStart,omRelease,practiceProgress,finishAt,pauseAt,complete,dissolveAt,mode,holding,voiceActive,silenceDone,cosmosStart,weaveStart,distanceStart,shardStart,coreStart,breathStart,elementsStart,thresholdStart,selectedPath,hoveredRibbon,captionRibbon,highlightLevels:[...highlightLevels],nameIndex,shaktiStage,subtitleOpacity:subtitleReveal(),elementProgress:elementsStart===null?[]:elementStarts.map(start=>ease((elapsed-start)/3)),elementGlyphCount:cosmicStrands.reduce((n,s)=>n+s.elementParticles.length,0),shardCount:shardParticles.filter(p=>!p.newCore||coreStart!==null).length}},advance,sample(seconds){if(!manual)return;elapsed+=seconds;frame(last)},step(seconds){if(!manual)return;const n=Math.max(1,Math.ceil(seconds/.05));for(let i=0;i<n;i++)frame(last+seconds*1000/n)}};
 canvas.addEventListener('click',e=>{if(practicePointer){practicePointer=false;return;}if(scene===25){const j=pointerRibbon(e,(e.pointerType||lastChoicePointer)!=='mouse');if(j>=0)chooseRibbon(j);else setRibbon(-1);return;}advance()});
 window.addEventListener('keydown',e=>{if(e.target instanceof HTMLButtonElement||e.repeat)return;if(e.code==='Space'&&practiceReady()&&mode!=='voice'){e.preventDefault();if(!holding){chooseTouch();holding=true;}}else if(e.code==='Space'||e.code==='Enter'){e.preventDefault();advance();}});
 window.addEventListener('keyup',e=>{if(e.code==='Space')holdEnd()});
-if(manual)frame(last);else requestAnimationFrame(frame);
+const gate=window.frameElement;
+if(manual)frame(last);
+else if(gate?.hasAttribute('data-yogapath')){
+ gate.addEventListener('yogapath-begin',()=>{
+  last=performance.now();
+  frame(last);
+ },{once:true});
+ gate.dataset.ready='1';
+ gate.dispatchEvent(new Event('yogapath-ready'));
+}else requestAnimationFrame(frame);
 window.addEventListener('visibilitychange',()=>{last=performance.now()});
 </script>
 </body>
