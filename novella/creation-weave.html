@@ -410,6 +410,19 @@ void main(){
      +sun*vec3(1.0,.782,.512);
    vec3 tint=(.455+.285*alpha)*pigment;
    light=mix(light,(tint*.21+reflection)*(.53+.57*ink.x),wet);
+   if(time.w>0.0){
+    // Measure from the viewport centre, not the slightly raised figure.
+    // The existing water currents feather the front without a visible rim.
+    vec2 delta=(p-vec2(350.0,346.0))*view.z+vec2(0.0,view.w-.5*view.y);
+    float r=min(1.0,2.0*length(delta)/length(view.xy));
+    float delay=r*(.70+(1.0-r)*(.088*A+.065*B+.10*(ink.x-.825)));
+    float end=delay+.19+.11*r;
+    if(time.w>=end){
+     gl_Position=vec4(2.0,2.0,0.0,1.0);gl_PointSize=1.0;
+     glyph=vec4(0.0);light=vec3(0.0);return;
+    }
+    light*=1.0-smoothstep(delay,end,time.w);
+   }
   }
  }
  light*=time.y;
@@ -483,10 +496,10 @@ function accelerated(surface){
    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,map.w,map.h,0,gl.RGBA,gl.UNSIGNED_BYTE,map.raw);
    gl.bufferData(gl.ARRAY_BUFFER,field.buf,gl.STATIC_DRAW);
   },
-  paint(field,t,reveal,wave,fade,pour){
+  paint(field,t,reveal,wave,dark,pour){
    gl.clear(gl.COLOR_BUFFER_BIT);
-   if(fade<=0)return;
-   gl.uniform4f(time,t,reveal,wave,fade);
+   if(dark>=1)return;
+   gl.uniform4f(time,t,reveal,wave,dark);
    gl.uniform1f(pourTime,pour);
    gl.uniform4f(travel,field.offset,field.period,advance(t)%field.period,slip(t));
    if(wave>0)gl.drawArrays(gl.POINTS,0,field.total);
@@ -589,9 +602,10 @@ function raster(surface){
    hg.fillStyle=gradient;hg.fillRect(0,0,CELL,CELL);
    haloStamps=stamps(field.scale,markSize*2.9,integrate(halo,1));
   },
-  paint(field,clock,reveal,wave,fade,pour){
+  paint(field,clock,reveal,wave,dark,pour){
    const {W,H,buf,scale,cy,map,period,offset}=field;
-   if(fade<=0){ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);return;}
+   if(dark>=1){ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);return;}
+   const invRadius=2/Math.hypot(W,H),centerOffset=cy-H*.5;
    bytes.fill(0);
    const n=(wave>0?field.count:field.first+field.rest)*STRIDE;
    const shift=advance(clock)%period,variation=slip(clock);
@@ -643,6 +657,7 @@ function raster(surface){
     const gain=level/(1+.34*(r*.60+r*cr*.40)*level);
     let red=(r*.60+r*cr*.40)*gain,green=(g*.60+r*cg*.40)*gain,blue=(b*.60+r*cb*.40)*gain;
     let gleam=.65*smooth((edge-.25)/.43)*smooth((Math.max(gold,silver*.8)-.40)/.41)*(.22+.35*Math.max(gold,silver));
+    let opacity=reveal;
     if(wave>0){
      const wet=lerp(smooth((wave-start)/.148),smooth(wave/(.19+.64*start)),smooth(r/.13));
      gleam*=1-wet;
@@ -660,6 +675,15 @@ function raster(surface){
      const slope=.68*F+.265*C+.135*D+.058*E;
      const crossSlope=.64*H+.30*G+.038*E+.08;
      x+=wet*(4.6*A+2.4*B+1.6*H);y+=wet*(3.8*F+1.55*C+.68*D+.35*E);
+     // Match the vertex shader. Dim each whole glyph and skip spent ink.
+     if(dark>0){
+      const dx=(x-350)*scale,dy=(y-346)*scale+centerOffset;
+      const radius=Math.min(1,Math.sqrt(dx*dx+dy*dy)*invRadius);
+      const delay=radius*(.70+(1-radius)*(.088*A+.065*B+.10*(buf[i+4]-.825)));
+      const duration=.19+.11*radius;
+      if(dark>=delay+duration)continue;
+      opacity*=1-smooth((dark-delay)/duration);
+     }
      const face=smooth((slope+.58)/1.02);
      const rim=glint(wave-start-.078,.037);
      const sky=.297*glint(slope-.13,.332)+(.151+.04*B)*glint(slope-.29,.166);
@@ -675,7 +699,7 @@ function raster(surface){
     const phase=((py&3)<<2)+(px&3);
     const table=bodyStamps[Math.round((sz-.74)*(levels-1)/.42)];
     const stamp=table[buf[i+2]*16+phase];
-    red*=reveal;green*=reveal;blue*=reveal;
+    red*=opacity;green*=opacity;blue*=opacity;
     add(stamp,px>>2,py>>2,red,green,blue,W,H);
     if(gleam>.001)add(haloStamps[phase],px>>2,py>>2,red*gleam,green*gleam,blue*gleam,W,H);
    }
@@ -694,25 +718,11 @@ function raster(surface){
 
 let field,renderer,stage=canvas,dirty=true;
 let clock=0,previous=0,age=-1,initial=0,requested=false,ready=false,leaving=false;
-const spreadDuration=4.55,fullDuration=.12,fadeDuration=3.56,blackDuration=.22;
+const spreadDuration=4.55,fadeDuration=3.56,blackDuration=.34;
+// At 90% the wave is at 1.091, past the last entry in the arrival map
+// (1.0). Let the rim keep settling as soon as the centre starts to empty.
+const fillTime=.90*spreadDuration;
 const blackout=document.getElementById('blackout');
-let darkening=null;
-// Fade the finished, already composited image, so even saturated highlights
-// follow the same curve. The browser compositor can keep fading between
-// costly frames of the software renderer. The two easing curves are equal.
-function shade(progress){
- if(progress<=0||progress>=1){
-  blackout.style.opacity=progress>=1?'1':'0';
-  if(darkening){darkening.cancel();darkening=null;}
- }else if(blackout.animate){
-  if(!darkening){
-   darkening=blackout.animate([{opacity:0},{opacity:1}],{
-    duration:fadeDuration*1000,easing:'cubic-bezier(.333333,0,.666667,1)',fill:'forwards'
-   });
-   darkening.currentTime=progress*fadeDuration*1000;
-  }
- }else blackout.style.opacity=String(smooth(progress));
-}
 // Keep the light moving, easing the water toward stillness as the last
 // corners fill. The approach has the same velocity on both sides of the join.
 function waterTime(seconds){
@@ -766,22 +776,23 @@ function render(now){
  // Let the animation keep real time even on slower software renderers.
  const dt=previous?Math.min(.33,Math.max(0,(now-previous)/1000)):0;
  previous=now;clock+=dt*1.5;
- let reveal=smooth(clock/11.8),wave=0,fade=1,pour=0,flowClock=clock;
+ let reveal=smooth(clock/11.8),wave=0,dark=0,pour=0,flowClock=clock;
  if(age>=0){
   // Even an immediate tap brings the whole body into view before the spill.
   const lead=.10+.72*(1-initial);
-  const fadeAt=lead+spreadDuration+fullDuration;
+  const fadeAt=lead+fillTime;
   const blackAt=fadeAt+fadeDuration;
-  // Always present a completely black frame before loading the first phrase.
-  age=age<blackAt?Math.min(blackAt,age+dt):age+dt;
+  // Present the fully woven frame once, then start the centre immediately.
+  // Also guarantee a pure black frame even if rendering is slow.
+  const boundary=age<fadeAt?fadeAt:age<blackAt?blackAt:Infinity;
+  age=Math.min(boundary,age+dt);
   reveal=Math.max(reveal,initial+(1-initial)*smooth(age/.92));
   // The reflecting surface keeps flowing after the leading edge has left the screen.
   pour=Math.max(0,age-lead);
   const progress=clamp(pour/spreadDuration);
   wave=1.15*(.32*progress+.68*smooth(progress));
-  const dark=age>=blackAt?1:clamp((age-fadeAt)/fadeDuration);
-  if(dark>0)shade(dark);
-  fade=dark>=1?0:1;
+  dark=age>=blackAt?1:clamp((age-fadeAt)/fadeDuration);
+  if(dark===1)blackout.style.opacity='1';
   const water=waterTime(pour);
   flowClock-=1.5*(pour-water);
   pour=water;
@@ -793,22 +804,16 @@ function render(now){
   }
  }
  if(age<.92)drawTitle(clock);
- renderer.paint(field,flowClock,reveal,wave,fade,pour);
+ renderer.paint(field,flowClock,reveal,wave,dark,pour);
  requestAnimationFrame(render);
 }
 window.addEventListener('resize',()=>{dirty=true},{passive:true});
-document.addEventListener('visibilitychange',()=>{
- previous=0;
- if(darkening){
-  if(document.hidden)darkening.pause();
-  else if(darkening.playState==='paused')darkening.play();
- }
-});
+document.addEventListener('visibilitychange',()=>{previous=0});
 window.addEventListener('pageshow',event=>{
  if(!event.persisted)return;
  const stopped=leaving;
  requested=false;age=-1;leaving=false;previous=0;button.disabled=false;dirty=true;
- shade(0);setOpacity(1,1);
+ blackout.style.opacity='0';setOpacity(1,1);
  if(stopped)requestAnimationFrame(render);
 });
 await fontsReady;
