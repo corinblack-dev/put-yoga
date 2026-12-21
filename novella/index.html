@@ -45,10 +45,26 @@ const palette=colors.map(rgb);
 const sheet=(w,h)=>{const a=document.createElement('canvas');a.width=w;a.height=h;return a};
 const CELL=32,atlas=sheet(CELL*glyphs.length,CELL),ink=atlas.getContext('2d');
 const fontsReady=document.fonts.load('26px Devanagari').catch(()=>[]);
+const markSize=7.27;
+const compensation=new Float32Array(glyphs.length).fill(1);
 function makeAtlas(){
  ink.clearRect(0,0,atlas.width,atlas.height);
  ink.textAlign='center';ink.textBaseline='middle';ink.font='26px Devanagari';ink.fillStyle='#fff';
  for(let i=0;i<glyphs.length;i++)ink.fillText(glyphs[i],(i+.5)*CELL,CELL*.5);
+ // Account for the differing ink coverage of the signs in the installed font.
+ const pixels=ink.getImageData(0,0,atlas.width,CELL).data;
+ const area=new Float32Array(glyphs.length);
+ for(let i=0;i<glyphs.length;i++){
+  let coverage=0;
+  for(let y=0;y<CELL;y++)for(let x=0;x<CELL;x++)coverage+=pixels[4*(y*atlas.width+i*CELL+x)+3]/255;
+  area[i]=coverage;
+ }
+ // Measure the average using the actual frequency of each sign on the body.
+ const mean=points.reduce((s,p)=>s+area[p[4]],0)/points.length;
+ const target=mean*(7.1/markSize)**2;
+ for(let i=0;i<glyphs.length;i++){
+  compensation[i]=Math.max(.79,Math.min(1.23,1+.88*(target/Math.max(1,area[i])-1)));
+ }
 }
 
 // Sample the outlines of the cover typeface only. The visible letters are individual signs.
@@ -160,21 +176,59 @@ function anatomize(p,i){
  const inner=(flow/n)*smooth((n-24)/42);
  return {alpha:Math.min(1,base*1.03)*fringeOpacity(p),inner,head:.32+.68*smooth((p[1]-205)/134),balance:1-.64*headNeckHalo(p[0],p[1])};
 }
-const body=anchors.map(anatomize);
+// Retain every original sign, but even out light before moving the letters.
+// Work on the palette and opacity at the anchors, never blur the type itself.
+const rawBody=anchors.map(anatomize);
+const body=anchors.map((p,i)=>{
+ let w=0,a=0,r=0,g=0,b=0;
+ const weights=[.16,1,1.92,1,.16];
+ for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){
+  const n=i+dy*gridW+dx,q=anchors[n];
+  if(!q)continue;
+  const k=weights[dy+2]*weights[dx+2],amount=k*rawBody[n].alpha;
+  const rgb=palette[q[2]];
+  r+=rgb[0]*amount;g+=rgb[1]*amount;b+=rgb[2]*amount;
+  w+=k;a+=amount;
+ }
+ const source=rawBody[i],mix=.955*smooth((w-9)/7);
+ const tint=palette[p[2]].map((v,j)=>v+mix*([r,g,b][j]/a-v));
+ return {...source,tint,alpha:source.alpha+mix*(a/w-source.alpha)};
+});
+
+// Relax the positions once, including neighbours across the tile seam.
+// No character flickers or snaps back onto a straight row during movement.
+function spacing(){
+ const side=64,wrap=side-1,d=new Float32Array(side*side*2);
+ for(let i=0;i<d.length;i++)d[i]=(hash(i*31+4493)-.5)*4.06;
+ for(let step=0;step<8;step++){
+  const next=d.slice();
+  for(let i=0;i<side*side;i++){
+   const x=i&wrap,y=i>>6;
+   let dx=0,dy=0;
+   for(let v=-2;v<=2;v++)for(let u=-2;u<=2;u++){
+    if(!u&&!v)continue;
+    const j=2*(((x+u)&wrap)+side*((y+v)&wrap));
+    const a=4*u+d[j]-d[i*2],b=4*v+d[j+1]-d[i*2+1],sq=a*a+b*b;
+    if(sq>=16)continue;
+    const f=.28*(4/Math.sqrt(Math.max(.0001,sq))-1);
+    dx-=a*f;dy-=b*f;
+   }
+   next[2*i]+=dx;next[2*i+1]+=dy;
+  }
+  d.set(next);
+ }
+ return d;
+}
+const scatter=spacing();
+
 // The same set of palette/brightness pairs and the same distribution of glyphs
 // continue past the silhouette. Coherent gold and silver folds travel through the field.
 const tones=points.slice().sort((a,b)=>a[3]-b[3]);
 function material(x,y,k){
- const u=x+30*Math.sin(.017*y+.005*x)+21*Math.sin(.009*x-.024*y);
- const v=y+24*Math.sin(.015*x-.011*y)+18*Math.cos(.023*x+.012*y);
- const a=Math.sin(u*.030+v*.028+1.6*Math.cos(.021*v));
- const b=Math.sin(-u*.021+v*.036+.9*Math.sin(.017*u));
- const c=Math.cos(.083*u+.020*v+1.75*Math.sin(.025*v+.013*u));
- const d=Math.sin(.051*v-.060*u+1.3*Math.cos(.024*u));
- const ripple=.67*a+.55*b+.28*c+.29*d+.56*(hash(k+13)-.5);
- const rank=clamp(.5+.5*Math.tanh(1.02*ripple));
- const p=tones[Math.floor(rank*(tones.length-1))];
- return p;
+ const u=x+.13*y,v=y+.17*x;
+ const depth=.56*Math.sin(.011*v+.53*Math.cos(.009*u))+.34*Math.cos(.015*v-.007*u);
+ const rank=clamp(.49+.24*depth+.38*(hash(k+13)-.5));
+ return tones[Math.floor(rank*(tones.length-1))];
 }
 
 // Sweep across the nearest silhouette coordinates, not a series of rings.
@@ -230,20 +284,22 @@ function makeField(W,H,scale,cy){
  for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){
   const gx=x0+col,gy=y0+row,id=sourceIndex(gx,gy),p=anchors[id],v=body[id];
   const k=gx+gy*7307+1059943;
-  const x=p?p[0]:(gx+.5)*pitch+.70*(hash(k*13+1)-.5);
-  const y=p?p[1]:(gy+.5)*pitch+.64*(hash(k*13+2)-.5);
-  const sample=material(x,y,k*17),tint=palette[sample[2]],base=p?palette[p[2]]:tint;
+  const offset=2*((gx&63)+64*(gy&63));
+  const strength=.62;
+  const x=(gx+.5)*pitch+strength*scatter[offset]+.45*Math.sin(.63*gy+.35*Math.cos(.4*gx))+.68*Math.sin(.28*gy-.05*gx);
+  const y=(gy+.5)*pitch+strength*scatter[offset+1]+.44*Math.sin(.57*gx-.34*Math.sin(.4*gy))+.64*Math.cos(.31*gx+.06*gy);
+  const sample=material(x,y,k*17),tint=palette[sample[2]],base=p?v.tint:tint;
   const alpha=Math.min(1,Math.max(.26,sample[3])*1.03);
   const i=p?first:extra;
   if(p)first+=STRIDE;else extra+=STRIDE;
   buf[i]=x;buf[i+1]=y;buf[i+2]=p?p[4]:sample[4];buf[i+3]=p?p[5]:hash(k*3+9)*Math.PI*2;
-  buf[i+4]=base[0];buf[i+5]=base[1];buf[i+6]=base[2];buf[i+7]=p?v.alpha:alpha;
-  buf[i+8]=tint[0];buf[i+9]=tint[1];buf[i+10]=tint[2];buf[i+11]=alpha;
+  buf[i+4]=base[0];buf[i+5]=base[1];buf[i+6]=base[2];buf[i+7]=p?v.alpha*compensation[p[4]]:alpha;
+  buf[i+8]=tint[0];buf[i+9]=tint[1];buf[i+10]=tint[2];buf[i+11]=alpha*compensation[buf[i+2]];
   buf[i+12]=p?v.inner:1;buf[i+13]=p?v.head:1;buf[i+14]=p?v.balance:1;
   const n=col+row*cols;
   if(p){buf[i+15]=-1-Math.min(1,outside[n]/23);continue;}
   const d=near[n];
-  const curl=.142*Math.sin(.006*x+.012*y)+.10*Math.cos(.011*x-.008*y)+.046*Math.sin(.014*y+.019*x);
+  const curl=.089*Math.sin(.005*x+.011*y)+.067*Math.cos(.008*x-.007*y)+.019*Math.sin(.007*y+.012*x);
   const arrival=d*(1+curl*63/(63+d))+.19*hash(k+74);
   buf[i+15]=arrival;
   maxTime=Math.max(maxTime,arrival);
@@ -280,13 +336,13 @@ void main(){
  float t=time.x;
  float start=flow.w;
  float wave=time.z;
- float appear=start<0.0?1.0:smoothstep(.009,.089,wave-start);
+ float appear=start<0.0?1.0:smoothstep(0.0,.142,wave-start);
  if(appear<=0.0){
   gl_Position=vec4(2.0,2.0,0.0,1.0);gl_PointSize=1.0;
   glyph=vec4(0.0);light=vec3(0.0);return;
  }
  vec2 p=mark.xy;
- float size=7.1;
+ float size=${markSize};
  if(start < -3.0){
   float breath=.5-.5*cos(t*tone.z+mark.w);
   p+=tone.xy*tone.w*breath+vec2(-tone.y,tone.x)*(1.3*sin(t*.115+mark.w));
@@ -313,35 +369,33 @@ void main(){
   float reach=(.24+.76*inner)*mix(flow.z,1.0,flood);
   light=(pigment.rgb+crest*reach)*pigment.a*appear*(.965+.035*sin(t*.16-.8));
   if(wave>0.0){
-   // One unbroken surface. Local bending displaces the letters themselves
-   // and steers two reflected lights across them, with no solid overlay.
+   // A slow swell and finer, oblique ripples move the signs and bend the
+   // same diffuse reflections. The surface keeps moving through the fade.
    float wet=smoothstep(.012,.362,wave)*flood;
-   float u=(.61*x-.37*(y-346.0))*.0064;
-   float v=(.51*x+.94*(y-346.0))*.0064;
+   float u=(x-.08*(y-346.0))*.0064;
+   float v=(y-346.0+.12*x)*.0064;
    float z=pour;
-   float s=sin(.86*v+.62*sin(.87*u+.39*z)-.38*z);
-   float h=cos(.91*u+.42*v-.29*z);
-   float U=u+.82*s+.39*cos(1.12*u+.70*v-.23*z);
-   float V=v+.67*h+.34*sin(-1.36*u+.53*v+.28*z);
-   float A=sin(1.16*V+.28*z+.59*cos(.77*U+.16*z));
-   float B=cos(1.31*U-.53*V-.30*z);
-   float C=sin(1.98*V+.51*U-.34*z);
-   float E=sin(1.42*U+.78*V+.36*z);
-   float bend=.62*A+.27*B+.22*C;
-   float n=sin(1.53*(V+.33*B+.41*E+.46*sin(.75*U+.31*z)+.47*z))+.18*B-.16*s;
-   p+=wet*vec2(8.0*s+3.0*B-1.6*n,6.0*h-3.1*E+1.6*bend);
-   float face=smoothstep(-.13,.11,n);
-   float first=glint(n,.107);
-   float second=glint(bend+.39,.145);
-   float edge=start<0.0?0.0:glint(wave-start-.055,.013);
+   float A=sin(.63*u+.91*v-.44*z);
+   float B=cos(.84*u-1.42*v+.52*z);
+   float C=sin(.41*u+2.32*v-.65*z+.44*B);
+   float D=cos(.59*u+4.05*v+.51*z+.51*A);
+   float E=sin(1.09*u-6.64*v-.76*z+.65*C);
+   float F=sin(.91*v+.63*A+.32*B-.28*z);
+   float G=sin(2.84*v-.50*u-.61*z+.46*A+.26*D);
+   float H=cos(.51*v-.72*u+.24*z);
+   float slope=.68*F+.265*C+.135*D+.058*E;
+   float crossSlope=.64*H+.30*G+.038*E+.08;
+   p+=wet*vec2(4.6*A+2.4*B+1.6*H,3.8*F+1.55*C+.68*D+.35*E);
+   float face=smoothstep(-.58,.44,slope);
+   float rim=start<0.0?0.0:glint(wave-start-.078,.037);
    float dusk=1.0-time.w;
-   float gleam=(.82+.17*E)*first+.39*glint(n-.13,.43)*face+.95*edge;
-   float warm=.39*second+.23*glint(n+.32,.114);
-   float base=.144+.074*h+.049*C+.154*face+.060*bend;
-   vec3 reflection=max(.044,base)*vec3(.94,.89,.81)*(1.0-.65*dusk)
-     +gleam*vec3(.88,.947,.985)*(1.0+.72*dusk)
-     +warm*vec3(1.0,.782,.512)*(1.0+.23*dusk);
-   light=light*(1.0-wet*(.77+.14*dusk))+wet*appear*reflection;
+   float sky=.316*glint(slope-.13,.307)+(.18+.05*B)*glint(slope-.29,.135);
+   float sun=.25*glint(crossSlope,.28)+.053*glint(slope+.32,.37);
+   float base=.161+.054*A+.039*B+.042*H+.118*face;
+   vec3 reflection=base*vec3(.94,.89,.81)*(1.0-.52*dusk)
+     +(sky+.23*rim)*vec3(.88,.947,.985)*(1.0+.42*dusk)
+     +sun*vec3(1.0,.782,.512)*(1.0+.11*dusk);
+   light=light*(1.0-wet*(.79+.10*dusk))+wet*appear*reflection;
   }
  }
  light*=time.y*time.w;
@@ -459,7 +513,7 @@ function raster(surface){
   setup(field){
    pixels=ctx.createImageData(field.W,field.H);bytes=pixels.data;
    phases=angles(field.buf);
-   bodyStamps=stamps(field.scale,7.1);dustStamps=stamps(field.scale,6.4);
+   bodyStamps=stamps(field.scale,markSize);dustStamps=stamps(field.scale,6.4);
   },
   paint(field,t,reveal,wave,fade,pour){
    const {W,H,buf,scale,cy}=field,n=(wave>0?field.total:field.rest)*STRIDE;
@@ -473,7 +527,7 @@ function raster(surface){
    for(let i=0,k=0;i<n;i+=STRIDE,k+=5){
     const start=buf[i+15];
     if(wave<=start)continue;
-    const appear=start<0?1:smooth((wave-start-.009)/.08),phase=buf[i+3];
+    const appear=start<0?1:smooth((wave-start)/.142),phase=buf[i+3];
     if(appear<=0)continue;
     let x=buf[i],y=buf[i+1],red,green,blue,opacity,table=bodyStamps;
     if(start< -3){
@@ -500,25 +554,26 @@ function raster(surface){
      if(glass>0){
       const wet=glass*mix;
       const X=buf[i]-350,Y=buf[i+1]-346;
-      const u=(.61*X-.37*Y)*.0064,v=(.51*X+.94*Y)*.0064;
-      const s=sin(.86*v+.62*sin(.87*u+.39*z)-.38*z);
-      const h=cos(.91*u+.42*v-.29*z);
-      const U=u+.82*s+.39*cos(1.12*u+.70*v-.23*z);
-      const V=v+.67*h+.34*sin(-1.36*u+.53*v+.28*z);
-      const A=sin(1.16*V+.28*z+.59*cos(.77*U+.16*z));
-      const B=cos(1.31*U-.53*V-.30*z);
-      const C=sin(1.98*V+.51*U-.34*z);
-      const E=sin(1.42*U+.78*V+.36*z);
-      const bend=.62*A+.27*B+.22*C;
-      const n=sin(1.53*(V+.33*B+.41*E+.46*sin(.75*U+.31*z)+.47*z))+.18*B-.16*s;
-      x+=wet*(8*s+3*B-1.6*n);y+=wet*(6*h-3.1*E+1.6*bend);
-      const face=smooth((n+.13)/.24);
-      const first=glint(n,.107),second=glint(bend+.39,.145);
-      const edge=start<0?0:glint(wave-start-.055,.013);
-      const gleam=((.82+.17*E)*first+.39*glint(n-.13,.43)*face+.95*edge)*(1+.72*dusk);
-      const warm=(.39*second+.23*glint(n+.32,.114))*(1+.23*dusk);
-      const base=Math.max(.044,.144+.074*h+.049*C+.154*face+.060*bend)*(1-.65*dusk);
-      const source=opacity*(1-wet*(.77+.14*dusk)),reflected=f*wet*appear;
+      const u=(X-.08*Y)*.0064;
+      const v=(Y+.12*X)*.0064;
+      const A=sin(.63*u+.91*v-.44*z);
+      const B=cos(.84*u-1.42*v+.52*z);
+      const C=sin(.41*u+2.32*v-.65*z+.44*B);
+      const D=cos(.59*u+4.05*v+.51*z+.51*A);
+      const E=sin(1.09*u-6.64*v-.76*z+.65*C);
+      const F=sin(.91*v+.63*A+.32*B-.28*z);
+      const G=sin(2.84*v-.50*u-.61*z+.46*A+.26*D);
+      const H=cos(.51*v-.72*u+.24*z);
+      const slope=.68*F+.265*C+.135*D+.058*E;
+      const crossSlope=.64*H+.30*G+.038*E+.08;
+      x+=wet*(4.6*A+2.4*B+1.6*H);y+=wet*(3.8*F+1.55*C+.68*D+.35*E);
+      const face=smooth((slope+.58)/1.02);
+      const rim=start<0.0?0.0:glint(wave-start-.078,.037);
+      const sky=.316*glint(slope-.13,.307)+(.18+.05*B)*glint(slope-.29,.135);
+      const sun=.25*glint(crossSlope,.28)+.053*glint(slope+.32,.37);
+      const base=(.161+.054*A+.039*B+.042*H+.118*face)*(1-.52*dusk);
+      const gleam=(sky+.23*rim)*(1+.42*dusk),warm=sun*(1+.11*dusk);
+      const source=opacity*(1-wet*(.79+.10*dusk)),reflected=f*wet*appear;
       red=red*source+reflected*(.94*base+.88*gleam+warm);
       green=green*source+reflected*(.89*base+.947*gleam+.782*warm);
       blue=blue*source+reflected*(.81*base+.985*gleam+.512*warm);
