@@ -670,42 +670,51 @@ const nucleusInk=nucleusShapes.map(([shape,bounds])=>Array.from({length:8},(_,j)
  g.fillStyle='rgb('+[Math.round(lerp(220,248,q)),Math.round(lerp(161,239,q)),Math.round(lerp(85,221,q))].join(',')+')';
  g.fill(shape);return c;
 }));
-const nucleusDust=Array.from({length:620},(_,i)=>{
- const k=i+883000;return {angle:i*2.39996323+(hash(k,1)-.5)*.11,r:Math.pow((i+.5)/620,.56),phase:hash(k,4)*tau,kind:Math.floor(hash(k,5)*nucleusInk.length),strength:.48+.52*hash(k,6),size:.83+.38*hash(k,7)};
-});
-// Fine, irregular layers of smaller glyphs follow the spherical contour, not a hard ring.
-const nucleusRim=Array.from({length:96},(_,i)=>{
- const k=i+887000;
- return {angle:i*tau/96+(hash(k,1)-.5)*.11,r:.67+.34*hash(k,2),phase:hash(k,4)*tau,kind:Math.floor(hash(k,5)*nucleusInk.length),strength:.52+.48*hash(k,6),size:.76+.34*hash(k,7)};
-});
-function nucleusPulse(t){return 1+.05*Math.cos(t*tau/9.3);}
-function nucleusEdge(r){return 1-ease((r-.48)/.54);}
-function nucleusGlyphSize(r){return lerp(1,.48,ease((r-.53)/.49));}
+// Fixed glyphs. Store the phase of a single broad spiral at each position.
+function nucleusField(count){
+ return Array.from({length:count},(_,i)=>{
+  const k=i+883000,r=Math.pow((i+.5)/count,.66);
+  const a=i*2.39996323+(hash(k,1)-.5)*.084;
+  const weight=(1-ease(r))/(1+3.1*r*r);
+  const tone=Math.round(6.7-3.1*ease(r/.85)+.55*(hash(k,4)-.5));
+  const kind=Math.floor(hash(k,5)*nucleusInk.length);
+  return {x:r*Math.cos(a),y:r*Math.sin(a)*.96,ink:nucleusInk[kind][tone],
+   size:(.88+.27*hash(k,7))*(1-.39*ease((r-.28)/.72)),
+   light:weight*(.84+.16*hash(k,6)),phase:a-tau*1.52*r,contrast:.68*ease((r-.055)/.23)};
+ });
+}
+const nucleusPhone=nucleusField(310),nucleusWide=nucleusField(620);
 function drawThresholdStars(age,t){
  const fade=ease(age/9);ctx.globalCompositeOperation='lighter';
  for(const p of thresholdStars){if(width<700&&p.depth<.36)continue;const tw=.35+.65*ease(.5+.5*Math.sin(t*.42+p.phase));const x=p.x*width,y=p.y*height;ctx.globalAlpha=fade*(.17+.64*p.depth)*tw;ctx.fillStyle=p.warm?'#ecd0a0':'#b8cce8';ctx.beginPath();ctx.arc(x,y,p.size*.5,0,tau);ctx.fill();if(p.size>1.45){ctx.globalAlpha*=.25;ctx.beginPath();ctx.arc(x,y,p.size*1.35,0,tau);ctx.fill();}}
  ctx.globalAlpha=1;
 }
-function drawThresholdNucleus(age,t){
- const f=ease(age/7),unit=Math.min(width,height),small=width<700;
- // One continuous oscillator: no secondary easing or pause at either extreme.
- const scale=nucleusPulse(t),beat=(scale-.95)/.10;
- const extent=unit*.222*scale,haloR=extent*.58;
- const halo=ctx.createRadialGradient(coreX,coreY,0,coreX,coreY,haloR);
- halo.addColorStop(0,'rgba(249,218,162,.036)');halo.addColorStop(.35,'rgba(231,187,115,.012)');halo.addColorStop(1,'rgba(140,90,45,0)');
- ctx.globalAlpha=f;ctx.fillStyle=halo;ctx.fillRect(coreX-haloR,coreY-haloR,2*haloR,2*haloR);
- function paint(p,rim){
-  const a=p.angle+.025*t;
-  const r=extent*p.r*(.983+.017*Math.sin(3*a+p.phase));
-  const x=coreX+Math.cos(a)*r,y=coreY+Math.sin(a)*r*.96;
-  const shimmer=.90+.10*Math.sin(t*.52+p.phase);
-  const alpha=f*(.78+.08*beat)*p.strength*nucleusEdge(p.r)*shimmer*(rim ? .92 : 1);
-  const ink=(small?4.6:5.7)*p.size*scale*nucleusGlyphSize(p.r)*(rim ? .75 : 1),sz=ink*64/48;
-  ctx.globalAlpha=Math.min(.94,alpha*1.35);
-  ctx.drawImage(nucleusInk[p.kind][3+Math.floor(p.strength*4)],x-sz/2,y-sz/2,sz,sz);
+function drawThresholdNucleus(age){
+ const reveal=ease(age/7);
+ if(reveal<=0)return;
+ const unit=Math.min(width,height),small=unit<700,extent=unit*.222;
+ // A steady warm focus softens the moving ribbon roots only at their junction.
+ const glow=ctx.createRadialGradient(coreX,coreY,0,coreX,coreY,extent);
+ glow.addColorStop(0,'rgba(255,245,219,.98)');
+ glow.addColorStop(.023,'rgba(225,185,123,.94)');
+ glow.addColorStop(.055,'rgba(134,102,62,.88)');
+ glow.addColorStop(.11,'rgba(70,50,26,.74)');
+ glow.addColorStop(.18,'rgba(38,26,14,.54)');
+ glow.addColorStop(.31,'rgba(20,14,9,.29)');
+ glow.addColorStop(.56,'rgba(6,5,4,0)');
+ ctx.globalCompositeOperation='source-over';
+ ctx.globalAlpha=reveal;ctx.fillStyle=glow;
+ ctx.fillRect(coreX-extent,coreY-extent,2*extent,2*extent);
+ ctx.globalCompositeOperation='lighter';
+ // Only the light travels. Keep the centre steady and the rim transparent.
+ const phase=age*tau/(16*narrativeSpeed),size=(small?4.6:5.7)*64/48;
+ for(const p of (small?nucleusPhone:nucleusWide)){
+  const wave=.5+.5*Math.cos(p.phase-phase);
+  const alpha=reveal*p.light*(1+p.contrast*(wave*wave-.375));
+  const sz=size*p.size;
+  ctx.globalAlpha=Math.min(1,alpha);
+  ctx.drawImage(p.ink,coreX+p.x*extent-sz/2,coreY+p.y*extent-sz/2,sz,sz);
  }
- for(let i=0;i<nucleusDust.length;i++){if(small&&i%2===1)continue;paint(nucleusDust[i],false);}
- for(let i=0;i<nucleusRim.length;i++){paint(nucleusRim[i],true);}
  ctx.globalAlpha=1;
 }
 function drawThreshold(age,t){
@@ -1036,7 +1045,7 @@ function frame(now){
   }
    if((scene>=14||scene===2)&&cosmosStart!==null){
      drawCosmos(elapsed-cosmosStart,weaveStart===null?null:elapsed-weaveStart,distanceStart===null?null:elapsed-distanceStart,shardStart===null?null:elapsed-shardStart);
-     if(thresholdStart!==null){drawThresholdStars(elapsed-thresholdStart,elapsed);drawThreshold(elapsed-thresholdStart,elapsed);drawThresholdNucleus(elapsed-thresholdStart,elapsed);}
+     if(thresholdStart!==null){drawThresholdStars(elapsed-thresholdStart,elapsed);drawThreshold(elapsed-thresholdStart,elapsed);drawThresholdNucleus(elapsed-thresholdStart);}
      if(shardStart!==null&&(thresholdStart===null||elapsed-thresholdStart<7))drawShard(elapsed-shardStart,elapsed,coreStart===null?null:elapsed-coreStart);
    }
    // Five quiet dots, no numerical timer or enclosing circle.
