@@ -1,363 +1,270 @@
 {
- "links": {
-  "telegram": "https://t.me/ikaruneshwari",
-  "instagram": "",
-  "formspree": "",
-  "donate": [
-   {
-    "label": "Buy Me a Coffee",
-    "url": ""
-   },
-   {
-    "label": "Boosty",
-    "url": ""
-   },
-   {
-    "label": "",
-    "url": ""
-   }
-  ]
- },
- "roadmapStatus": [
-  "done",
-  "now",
-  "next",
-  "next",
-  "next",
-  "next"
- ],
- "landsImg": [
-  "village",
-  "treepose",
-  "stone",
-  "pond",
-  "snake",
-  "temple"
- ],
- "landsPos": [
-  "50% 50%",
-  "50% 50%",
-  "50% 70%",
-  "50% 35%",
-  "50% 12%",
-  "50% 40%"
- ],
- "ru": {
-  "brand": "ПУТЬ ЙОГА",
-  "hero": {
-   "title": "ПУТЬ ЙОГА",
-   "sub": "RPG · визуальная новелла · практика",
-   "lead": "Игра, в которой практика и есть механика. Телефон становится ковриком: чтобы пройти уровень, нужно удержать равновесие, выровнять дыхание и посидеть в тишине.",
-   "cta1": "Попасть в вайтлист",
-   "cta2": "Открыть прототип",
-   "cta3": "Поддержать"
+  "edition": "woven",
+  "links": {
+    "telegram": "https://t.me/ikaruneshvari",
+    "instagram": "",
+    "formspree": "",
+    "donate": [
+      {
+        "label": "Buy Me a Coffee",
+        "url": ""
+      },
+      {
+        "label": "Boosty",
+        "url": ""
+      },
+      {
+        "label": "",
+        "url": ""
+      }
+    ],
+    "privacy": ""
   },
-  "manifest": {
-   "kicker": "Манифест",
-   "title": "Во что мы верим, создавая эту игру",
-   "items": [
-    {
-     "t": "Практика и есть игра.",
-     "d": "Дерево здесь не проходится нажатием кнопки: нужно встать и удержать равновесие. Дыхание не прокачивается очками: нужно дышать."
+  "roadmapStatus": [
+    "done",
+    "now",
+    "next"
+  ],
+  "ru": {
+    "nav": [
+      "Пролог",
+      "Воплощения",
+      "Манифест",
+      "О проекте"
+    ],
+    "play": "Начать пролог",
+    "read": "Читать манифест",
+    "motto": "Мир откликается тебе",
+    "hero": "Интерактивная новелла о йоге",
+    "title": "Сотворить вселенную",
+    "intro": "В YOGAPATH ты участвуешь в сотворении мира. Сначала у тебя есть только голос или прикосновение. Чуть позже тебе предстоит выбрать, кем войти в этот мир.",
+    "steps": [
+      [
+        "Звучание",
+        "Веди звук от «А» через «У» к «М». Если хочется играть в тишине, выбери «Касанием» и удерживай знак."
+      ],
+      [
+        "Пауза",
+        "Звук исчезает. На мгновение остаётся вибрация. Дай ей стихнуть."
+      ],
+      [
+        "Пять стихий",
+        "Коснись экрана. С каждым касанием сквозь ткань знаков проходит новая волна цвета. Так проявляются пространство, воздух, огонь, вода и земля."
+      ]
+    ],
+    "question": "Кем ты придёшь в мир?",
+    "directions": "Коснись ленты, чтобы узнать о ней. Сам выбор ты сделаешь в прологе.",
+    "paths": [
+      [
+        "Человек",
+        "Среди людей",
+        "Каково прожить жизнь другого человека? Войти в дом, где тебя ждут, и услышать, каким именем тебя зовут."
+      ],
+      [
+        "Природа",
+        "Жизнь вдали от человека",
+        "Что ты почувствуешь раньше — перемену ветра или то, как всё вокруг вдруг стихло?"
+      ],
+      [
+        "Сказания",
+        "Мир древних преданий",
+        "Вода хранит память. Здесь древняя история может оказаться частью твоей собственной."
+      ],
+      [
+        "Неведомое",
+        "Выйти за пределы",
+        "Ты уже здесь. Пока у тебя нет ни имени, ни знакомых очертаний. Как мир узнает о тебе?"
+      ]
+    ],
+    "manifest": [
+      "Мир откликается тебе.",
+      "До появления света не существовало даже темноты.",
+      "И всё же — нечто было готово откликнуться.",
+      "Едва различимый импульс нарушил неподвижность. Из него родилось первое движение.",
+      "А теперь нужен твой голос. Или прикосновение.",
+      "Ты тянешь «А». Звук меняется, переходит в «У», смыкается в «М». Когда губы уже сомкнуты, ты ещё чувствуешь вибрацию.",
+      "Побудь здесь, пока и она не исчезнет.",
+      "Один знак касается другого. Между ними впервые возникает расстояние. Пространство, воздух, огонь, вода, земля. У мира появляются очертания. А у тебя?",
+      "Ты можешь прийти в человеческом облике. Почувствовать жизнь среди других людей, столкнуться с их решениями, отношениями и противоречиями.",
+      "Или оказаться частью мира природы — воспринимать происходящее через движение, инстинкты и ритмы жизни, не похожие на человеческие.",
+      "Или войти в мифологический мир, в котором память, вода и древние истории переплетаются, а знакомые границы возможного меняются.",
+      "А может быть, твоё присутствие проявится совсем иначе — не в привычном облике, а как нечто, чему пока невозможно дать имя.",
+      "Каждое воплощение — самостоятельная история.",
+      "И ничто не объясняет тебе заранее, кем ты должен стать.",
+      "Мир меняется от твоего присутствия.",
+      "Сказанное слово. Совершённое действие. Внимание к другому существу. Решение вмешаться или остановиться.",
+      "Всё оставляет след.",
+      "Через эти встречи мы исследуем философию и традиции йоги. Не как перечень правил, которые необходимо заучить, а как живые вопросы, возникающие внутри истории.",
+      "Что означает ненасилие, когда наши действия неизбежно затрагивают других?",
+      "Где проходит граница между намерением и последствием?",
+      "Можно ли услышать то, что прежде заглушало собственное звучание?",
+      "Здесь нет счётчика духовного превосходства.",
+      "Мы не предлагаем соревноваться в осознанности или искать единственный правильный способ существования.",
+      "Иногда ты будешь двигаться.",
+      "Иногда — выбирать.",
+      "Иногда — дышать, звучать или наблюдать.",
+      "А иногда важнейшим действием станет пауза.",
+      "Мир YOGAPATH соткан из мельчайших знаков. Они соединяются в линии, фигуры, существ, пейзажи и целые пространства. В них скрываются истории, которые открываются постепенно.",
+      "Эту вселенную вдохновляют йогические тексты, философские традиции, мифология и искусство. Мы исследуем их с уважением, сохраняя различие между первоисточниками и авторским художественным прочтением.",
+      "YOGAPATH не обещает сделать тебя другим человеком.",
+      "Она предлагает войти в историю и заметить, как ты встречаешься с миром.",
+      "Практика и есть игра.",
+      "Мир соткан из знаков.",
+      "Без спешки.",
+      "YOGAPATH — an independent world by Karuneshvari."
+    ],
+    "more": "Читать целиком",
+    "less": "Свернуть манифест",
+    "copy": "Скопировать ссылку",
+    "copied": "Ссылка скопирована",
+    "source": "Традиция и авторский замысел",
+    "origin": "В прологе Шива назван сознанием, а Шакти — силами его проявления. Так мы вводим вопрос о том, как из неподвижности возникает действие. Движение знаков и ответ мира на прикосновение — наше художественное прочтение этой встречи.",
+    "roadmap": {
+      "heading": "Где мы сейчас",
+      "items": [
+        {
+          "t": "Пролог открыт",
+          "d": "Можно пройти весь путь от заставки до выбора воплощения. Здесь заканчивается доступный фрагмент."
+        },
+        {
+          "t": "Первая история",
+          "d": "Мы работаем над тем, как человек впервые увидит мир и встретится с другими людьми."
+        },
+        {
+          "t": "Ранний доступ",
+          "d": "Запись на следующий тест пока закрыта. Пролог уже можно пройти без регистрации."
+        }
+      ]
     },
-    {
-     "t": "Путь начинается не с асаны.",
-     "d": "Первая земля — деревня: пять домов ямы и пять домов ниямы. Сначала о том, как жить с другими и с собой. Так начинаются восемь частей йоги у Патанджали."
-    },
-    {
-     "t": "Ошибка — тоже учитель.",
-     "d": "Неверный выбор ничего не отнимает. Сцена начинается заново, наставница подсказывает, и ты пробуешь ещё раз."
-    },
-    {
-     "t": "Слова — из первоисточников.",
-     "d": "Каждый свиток в игре — строка из древних текстов на санскрите, с транслитерацией и переводом, сверенная по традиции. Без поздних украшений и красивых легенд."
-    },
-    {
-     "t": "Тишина — тоже механика.",
-     "d": "В тихой заводи муть оседает, только пока ты неподвижна. Чем дольше тишина, тем яснее вода."
-    },
-    {
-     "t": "Мир соткан из знаков.",
-     "d": "Каждая фигура в игре собрана из тысяч мелких знаков деванагари. Издали это человек, дерево, змей. Вблизи — письмо."
-    },
-    {
-     "t": "Без спешки.",
-     "d": "Здесь нет таймеров на выживание и гонки за рейтингом. Темп задаёт дыхание."
-    }
-   ]
+    "support": "Поддержать проект",
+    "share": "Поделиться прологом",
+    "author": "Автор проекта — Карина Карунешвари",
+    "channel": "Телеграм автора",
+    "join": "Присоединиться к первым игрокам",
+    "archive": "Первый прототип · архив",
+    "back": "К началу",
+    "close": "Закрыть",
+    "menu": "Меню"
   },
-  "lands": {
-   "kicker": "Мир игры",
-   "title": "Земли первого пути",
-   "items": [
-    {
-     "tag": "yama · niyama",
-     "t": "Деревня",
-     "d": "Двое ворот, десять домов. В каждом — житель, выбор из трёх ответов и короткая практика. В награду — свиток из Йога-сутр."
+  "en": {
+    "nav": [
+      "Prologue",
+      "Incarnations",
+      "Manifesto",
+      "About"
+    ],
+    "play": "Play in Russian",
+    "read": "Read the manifesto",
+    "motto": "The world responds to you",
+    "hero": "An interactive story about yoga",
+    "title": "Create a universe",
+    "intro": "In YOGAPATH, you take part in the creation of a world. At first, all you have is your voice or your touch. Soon you’ll choose how to enter that world.",
+    "steps": [
+      [
+        "Sound",
+        "Let the sound move from A through U to M. To play in silence, choose “Касанием” (touch) and hold the sign."
+      ],
+      [
+        "The pause",
+        "The sound fades. For a moment you can still feel the vibration. Give it time to settle."
+      ],
+      [
+        "Five elements",
+        "Tap the screen. Each touch sends a new wave of colour through the woven signs. Space, air, fire, water and earth emerge."
+      ]
+    ],
+    "question": "How will you enter the world?",
+    "directions": "Touch a ribbon to explore it. You’ll make your choice in the prologue.",
+    "paths": [
+      [
+        "Human",
+        "Among people",
+        "What is it like to live another person’s life? To walk into a home where someone is waiting and hear the name they call you."
+      ],
+      [
+        "Nature",
+        "Far from human life",
+        "What will you notice first? A change in the wind, or the sudden stillness all around you?"
+      ],
+      [
+        "Legends",
+        "Ancient stories",
+        "Water remembers. Here, an ancient story may turn out to be part of your own."
+      ],
+      [
+        "The unknown",
+        "Beyond familiar limits",
+        "You are already here. You have no name yet, no familiar shape. How will the world know you?"
+      ]
+    ],
+    "manifest": [
+      "The world responds to you.",
+      "Before light appeared, even darkness did not exist.",
+      "And yet something was ready to respond.",
+      "A barely perceptible impulse disturbed the stillness. From it came the first movement.",
+      "Now the world needs your voice. Or your touch.",
+      "You sustain an A. It becomes a U and closes into an M. Your lips are together and you can still feel the vibration.",
+      "Stay here until that, too, fades.",
+      "One sign touches another. For the first time, there is a distance between them. Space, air, fire, water, earth. The world is taking shape. What about you?",
+      "You might arrive in human form. You might live among others and come up against their decisions, relationships and contradictions.",
+      "Or you might become part of the natural world, sensing it through movement, instinct and rhythms of life unlike our own.",
+      "Or enter a world of myth where memory, water and ancient stories intertwine, and the boundaries of what is possible shift.",
+      "Perhaps your presence will take an entirely different form, one that has no name yet.",
+      "Each incarnation is a story of its own.",
+      "Nothing tells you in advance who you should become.",
+      "Your presence changes the world.",
+      "A word spoken. An action taken. The attention you give another living being. A decision to intervene or to stop.",
+      "Everything leaves a trace.",
+      "Through these encounters we explore the philosophy and traditions of yoga. Questions come alive as the story unfolds.",
+      "What does nonviolence mean when our actions inevitably affect others?",
+      "Where is the boundary between intention and consequence?",
+      "Can you hear what the sound of your own voice once drowned out?",
+      "There is no spiritual score here.",
+      "We invite you to let go of competition and the search for a single right way to live.",
+      "Sometimes you will move.",
+      "Sometimes you will choose.",
+      "Sometimes you will breathe, make a sound or simply watch.",
+      "And sometimes the most important thing you do will be to pause.",
+      "The world of YOGAPATH is woven from tiny signs. They form lines, figures, beings, landscapes and entire spaces. Stories lie hidden in them, unfolding little by little.",
+      "Yogic texts, philosophical traditions, mythology and art inspire this universe. We explore them with care, distinguishing original sources from our artistic interpretations.",
+      "YOGAPATH makes no promise to turn you into someone else.",
+      "It invites you into a story to notice how you meet the world.",
+      "Practice is the game.",
+      "The world is woven from signs.",
+      "Take your time.",
+      "YOGAPATH — an independent world by Karuneshvari."
+    ],
+    "more": "Read in full",
+    "less": "Close the manifesto",
+    "copy": "Copy link",
+    "copied": "Link copied",
+    "source": "Tradition and interpretation",
+    "origin": "The prologue introduces Shiva as consciousness and Shakti as the powers through which it manifests. How can action spring from stillness? The moving signs and the way the world responds to touch are our artistic interpretation of that encounter.",
+    "roadmap": {
+      "heading": "Where we are",
+      "items": [
+        {
+          "t": "The prologue is open",
+          "d": "Play from the opening sequence up to the choice of incarnation. This is where the current version ends."
+        },
+        {
+          "t": "The first story",
+          "d": "We’re working on a human being’s first glimpse of the world and their encounters with others."
+        },
+        {
+          "t": "Early access",
+          "d": "Sign-ups for the next test are closed. You can play the prologue without registering."
+        }
+      ]
     },
-    {
-     "tag": "vṛkṣāsana",
-     "t": "Дерево у воды",
-     "d": "Поза дерева. Ветер качает фигуру, а ты удерживаешь её наклоном телефона. Устойчивость и лёгкость считаются отдельно."
-    },
-    {
-     "tag": "prāṇāyāma",
-     "t": "Камень прилива",
-     "d": "Дыхание касанием: держишь экран на вдохе, отпускаешь на выдохе. Вода поднимается и уходит вместе с тобой. Есть ритм с задержкой — кумбхакой."
-    },
-    {
-     "tag": "dhyāna",
-     "t": "Тихая заводь",
-     "d": "Медитация на 1, 3 или 5 минут. Каждое движение поднимает ил, неподвижность даёт ему осесть, и в воде появляется луна."
-    },
-    {
-     "tag": "bhujaṅgāsana",
-     "t": "Тропа змея",
-     "d": "На тропе встречается змей. Его не прогоняют: рядом с ним дышат ровно, пока он не успокоится. Тогда он показывает свою позу."
-    },
-    {
-     "tag": "ṣaṭ-cakra",
-     "t": "Храм на холме",
-     "d": "Открывается, когда пройден путь. Семь центров зажигаются по одному, с их слогами-биджами, как в Шат-чакра-нирупане."
-    }
-   ]
-  },
-  "how": {
-   "kicker": "Как играть",
-   "title": "Телефон — это коврик",
-   "items": [
-    {
-     "ico": "स्थिर",
-     "t": "Наклон и равновесие",
-     "d": "Гироскоп чувствует, насколько ровно ты держишься. Без датчиков всё работает от касаний."
-    },
-    {
-     "ico": "प्राण",
-     "t": "Дыхание касанием",
-     "d": "Держишь экран — вдох, отпускаешь — выдох. Игра ведёт ритм и показывает, насколько ты с ним совпала."
-    },
-    {
-     "ico": "ध्यान",
-     "t": "Неподвижность",
-     "d": "Положи телефон и не трогай. Время в тишине — это и есть результат."
-    },
-    {
-     "ico": "विद्या",
-     "t": "Выбор и свитки",
-     "d": "Диалоги визуальной новеллы, наставница, жители деревни. За каждый пройденный шаг — свиток в коллекцию."
-    }
-   ],
-   "quote": "Йога — это прекращение колебаний ума.",
-   "src": "Йога-сутры Патанджали 1.2",
-   "sources": [
-    "Йога-сутры Патанджали",
-    "Хатха-йога-прадипика",
-    "Гхеранда-самхита",
-    "Катха-упанишада",
-    "Бхагавад-гита",
-    "Шат-чакра-нирупана"
-   ]
-  },
-  "roadmap": {
-   "kicker": "Дорожная карта",
-   "title": "Куда ведёт путь",
-   "items": [
-    {
-     "t": "Прототип",
-     "d": "Деревня ямы и ниямы, пять практик, свитки, 8-битная музыка, фигуры из знаков. Играть можно уже сейчас."
-    },
-    {
-     "t": "Вайтлист и первые тестеры",
-     "d": "Собираем первых игроков, слушаем, где путь труден, а где слишком прост."
-    },
-    {
-     "t": "Новые земли",
-     "d": "Школы и учителя, парампара, встречи с животными, новые асаны и пранаямы."
-    },
-    {
-     "t": "Голос и звук",
-     "d": "Озвучка наставницы, звуковые ландшафты для каждой земли, полная английская версия."
-    },
-    {
-     "t": "Приложение",
-     "d": "Версии для App Store и Google Play, сохранение пути между устройствами."
-    },
-    {
-     "t": "Полный путь",
-     "d": "Все шесть земель, от первой деревни до храма на холме."
-    }
-   ]
-  },
-  "donate": {
-   "kicker": "Поддержать",
-   "title": "Помочь пути случиться",
-   "text": "Игру делает один человек: тексты, практики и проверку по первоисточникам. Если тебе откликается этот путь, можно поддержать разработку.",
-   "note": "Каждый вклад идёт на разработку, звук и проверку текстов."
-  },
-  "final": {
-   "title": "Первые игроки войдут раньше всех",
-   "text": "Оставь контакт в вайтлисте — пришлём ранний доступ, когда откроем следующую землю, и спросим, как тебе путь.",
-   "cta": "Попасть в вайтлист"
-  },
-  "footer": "Путь йога · прототип · 2026"
- },
- "en": {
-  "brand": "YOGI'S PATH",
-  "hero": {
-   "title": "YOGI'S PATH",
-   "sub": "RPG · visual novel · practice",
-   "lead": "A game where practice is the mechanic. Your phone becomes the mat: to pass a level you hold your balance, even out your breath and sit in stillness.",
-   "cta1": "Join the whitelist",
-   "cta2": "Try the prototype",
-   "cta3": "Support"
-  },
-  "manifest": {
-   "kicker": "Manifesto",
-   "title": "What we believe in, making this game",
-   "items": [
-    {
-     "t": "Practice is the game.",
-     "d": "You don't pass the tree by pressing a button: you stand and keep your balance. Breath isn't levelled up with points: you breathe."
-    },
-    {
-     "t": "The path doesn't begin with asana.",
-     "d": "The first land is a village: five houses of yama and five of niyama. First, how to live with others and with yourself. That's where Patañjali's eight limbs begin."
-    },
-    {
-     "t": "A mistake is a teacher too.",
-     "d": "A wrong choice takes nothing away. The scene starts over, the mentor gives a hint, and you try again."
-    },
-    {
-     "t": "Words from the source texts.",
-     "d": "Every scroll in the game is a line from the ancient texts in Sanskrit, with transliteration and translation, checked against the tradition. No later embellishments."
-    },
-    {
-     "t": "Stillness is a mechanic too.",
-     "d": "In the quiet pool the silt settles only while you stay still. The longer the silence, the clearer the water."
-    },
-    {
-     "t": "The world is woven from signs.",
-     "d": "Every figure in the game is made of thousands of tiny Devanagari signs. From afar it's a person, a tree, a serpent. Up close, it's script."
-    },
-    {
-     "t": "No rush.",
-     "d": "No survival timers, no leaderboard race. The pace is set by your breath."
-    }
-   ]
-  },
-  "lands": {
-   "kicker": "The world",
-   "title": "Lands of the first path",
-   "items": [
-    {
-     "tag": "yama · niyama",
-     "t": "The village",
-     "d": "Two gates, ten houses. Each has a resident, a choice of three answers and a short practice. The reward is a scroll from the Yoga Sūtras."
-    },
-    {
-     "tag": "vṛkṣāsana",
-     "t": "Tree by the water",
-     "d": "Tree pose. The wind sways the figure and you hold it steady by tilting the phone. Steadiness and ease are scored separately."
-    },
-    {
-     "tag": "prāṇāyāma",
-     "t": "Tide stone",
-     "d": "Breath by touch: hold the screen to inhale, release to exhale. The water rises and falls with you. One rhythm includes the retention, kumbhaka."
-    },
-    {
-     "tag": "dhyāna",
-     "t": "The quiet pool",
-     "d": "Meditation for 1, 3 or 5 minutes. Every movement stirs the silt, stillness lets it settle, and the moon appears in the water."
-    },
-    {
-     "tag": "bhujaṅgāsana",
-     "t": "Serpent's trail",
-     "d": "A serpent waits on the trail. You don't drive it away: you breathe evenly beside it until it calms. Then it shows you its pose."
-    },
-    {
-     "tag": "ṣaṭ-cakra",
-     "t": "Temple on the hill",
-     "d": "Opens once the path is walked. Seven centres light up one by one with their bīja syllables, as in the Ṣaṭ-cakra-nirūpaṇa."
-    }
-   ]
-  },
-  "how": {
-   "kicker": "How it plays",
-   "title": "Your phone is the mat",
-   "items": [
-    {
-     "ico": "स्थिर",
-     "t": "Tilt and balance",
-     "d": "The gyroscope feels how steady you are. Without sensors everything works by touch."
-    },
-    {
-     "ico": "प्राण",
-     "t": "Breath by touch",
-     "d": "Hold the screen to inhale, release to exhale. The game leads the rhythm and shows how closely you followed it."
-    },
-    {
-     "ico": "ध्यान",
-     "t": "Stillness",
-     "d": "Put the phone down and leave it. Time spent in stillness is the score."
-    },
-    {
-     "ico": "विद्या",
-     "t": "Choices and scrolls",
-     "d": "Visual-novel dialogue, a mentor, villagers. Every step you pass adds a scroll to your collection."
-    }
-   ],
-   "quote": "Yoga is the stilling of the movements of the mind.",
-   "src": "Patañjali's Yoga Sūtras 1.2",
-   "sources": [
-    "Yoga Sūtras",
-    "Haṭha Yoga Pradīpikā",
-    "Gheraṇḍa Saṃhitā",
-    "Kaṭha Upaniṣad",
-    "Bhagavad Gītā",
-    "Ṣaṭ-cakra-nirūpaṇa"
-   ]
-  },
-  "roadmap": {
-   "kicker": "Roadmap",
-   "title": "Where the path leads",
-   "items": [
-    {
-     "t": "Prototype",
-     "d": "The yama and niyama village, five practices, scrolls, 8-bit music, figures made of signs. Playable now."
-    },
-    {
-     "t": "Whitelist and first testers",
-     "d": "Gathering the first players and listening to where the path is hard and where it's too easy."
-    },
-    {
-     "t": "New lands",
-     "d": "Schools and teachers, paramparā, encounters with animals, new asanas and pranayamas."
-    },
-    {
-     "t": "Voice and sound",
-     "d": "Voiced mentor, soundscapes for each land, a full English version."
-    },
-    {
-     "t": "The app",
-     "d": "App Store and Google Play versions, progress synced across devices."
-    },
-    {
-     "t": "The full path",
-     "d": "All six lands, from the first village to the temple on the hill."
-    }
-   ]
-  },
-  "donate": {
-   "kicker": "Support",
-   "title": "Help the path happen",
-   "text": "The game is made by one person: texts, practices and checking against the source texts. If this path speaks to you, you can support its development.",
-   "note": "Every contribution goes to development, sound and text research."
-  },
-  "final": {
-   "title": "First players get in first",
-   "text": "Leave your contact on the whitelist — we'll send early access when the next land opens, and ask how the path feels.",
-   "cta": "Join the whitelist"
-  },
-  "footer": "Yogi's Path · prototype · 2026"
- }
+    "support": "Support the project",
+    "share": "Share the prologue",
+    "author": "Created by Karina Karuneshvari",
+    "channel": "Author’s Telegram",
+    "join": "Join the first players",
+    "archive": "First prototype · archive",
+    "back": "Back to top",
+    "close": "Close",
+    "menu": "Menu"
+  }
 }
