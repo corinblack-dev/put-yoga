@@ -1,5 +1,5 @@
 {
-  "edition": "path",
+  "edition": "tale",
   "links": {
     "telegram": "https://t.me/ikaruneshvari",
     "instagram": "",
@@ -27,33 +27,17 @@
   ],
   "ru": {
     "nav": [
-      "Об игре",
-      "Воплощения",
       "Манифест",
+      "Воплощения",
+      "Карма",
+      "Практика",
       "О проекте"
     ],
     "play": "Начать пролог",
     "read": "Читать манифест",
     "motto": "Мир откликается тебе",
-    "hero": "Игра для самопознания",
-    "title": "Как начинается путь",
-    "intro": "Сначала ты создаёшь вселенную. Затем выбираешь одно из четырёх воплощений. До этого момента уже можно дойти в открытом прологе. Дальше у каждого воплощения будет своя история, и ты сможешь прожить её в удобном для тебя темпе.",
-    "steps": [
-      [
-        "История",
-        "Чьи-то слова задевают тебя. Что захочется сделать в первую секунду? В игре ты сможешь выбрать, как ответить, и увидеть, что изменится после твоего решения."
-      ],
-      [
-        "Практика",
-        "В одних эпизодах ты сможешь отложить телефон и выполнить асану. В других тебя ждут медитации, упражнения на внимание и концентрацию, практики с голосом."
-      ],
-      [
-        "Традиции йоги",
-        "Вопросы, которые возникнут по ходу игры, познакомят тебя с разными традициями йоги. Мы будем читать фрагменты Упанишад и других текстов и возвращаться к тому, что ты переживаешь в игре."
-      ]
-    ],
-    "question": "Кем ты придёшь в мир?",
-    "directions": "Здесь можно познакомиться со всеми четырьмя направлениями. Выбор воплощения ждёт тебя в конце пролога.",
+    "question": "Кем ты придёшь в этот мир?",
+    "directions": "Перед тобой четыре воплощения. Коснись любой из четырёх лент, чтобы заглянуть в её историю. В конце пролога ты сам выбираешь, кем воплотиться.",
     "paths": [
       [
         "Человек",
@@ -76,38 +60,12 @@
         "Ты уже здесь. Пока у тебя нет ни имени, ни знакомых очертаний. Как мир узнает о тебе?"
       ]
     ],
-    "manifest": [
-      "Путь йога",
-      "Я создаю YOGAPATH как игру для самопознания. Возможно, именно с неё начнётся твоё знакомство с йогой. А если ты уже практикуешь, мне хочется предложить тебе ещё один способ исследовать себя.",
-      "Для меня путь йога начинается с интереса к тому, как я живу. Как чувствую своё тело. Куда уходит моё внимание. Что происходит со мной рядом с другими людьми. И как я поступаю, когда у меня есть выбор.",
-      "Я хочу поделиться с тобой тем, как сама проживаю этот путь. И мне очень интересно, каким он окажется у тебя.",
-      "Сначала ты создаёшь вселенную. А потом выбираешь, кем в неё войти.",
-      "Ты можешь прийти в человеческом облике и прожить жизнь среди других людей. Можешь оказаться в мире природы, где о приближении перемен узнаёшь по тому, как вдруг стихает всё вокруг.",
-      "Можешь войти в мир сказаний, где переплетаются память, вода и древние истории. Или шагнуть в неведомое и какое-то время побыть без имени.",
-      "Каждое воплощение — самостоятельная история.",
-      "И ничто не объясняет тебе заранее, кем ты должен стать.",
-      "Ты сможешь идти в своём темпе. Остановиться на одном вопросе. Вернуться к нему через несколько дней и обнаружить, что сегодня тебе хочется ответить совсем иначе.",
-      "Мне хочется, чтобы игра продолжалась и тогда, когда ты откладываешь телефон.",
-      "Представь, ты выполняешь асану. Стоишь на одной ноге, стараешься удержать равновесие. И вдруг вторая стопа касается пола.",
-      "Что ты скажешь себе в эту секунду?",
-      "Может быть, мелькнёт мысль «Опять не получилось». Может быть, ты рассмеёшься. А может, впервые заметишь, как сильно всё это время пальцы опорной ноги цеплялись за пол.",
-      "Мне интересно, как ты обходишься с собой в эту секунду. И как часто ты делаешь то же самое в жизни, когда что-то идёт не по плану.",
-      "Так через движение можно начать узнавать себя. У кого-то входом в практику станет медитация. У кого-то — работа с голосом, наблюдение за тем, как движется внимание, или попытка сосредоточиться на одной точке.",
-      "А бывает, что вопрос о йоге возникает посреди самой обыкновенной встречи.",
-      "Ты видишь, как один человек обижает другого. Вмешаться? Промолчать? И если ты промолчишь, кого убережёт твоё молчание?",
-      "Так в твоей истории может возникнуть вопрос об ахимсе — ненасилии.",
-      "Мне хочется исследовать вместе с тобой разные традиции йоги. Однажды, прожив несколько совсем разных жизней, мы сможем открыть Упанишады с вопросом, который родился у нас в игре.",
-      "Если меняются тело, имя, целая жизнь, что я по-прежнему называю «я»?",
-      "И, может быть, к какой-то из прочитанных строк ты вернёшься гораздо позже. Когда в твоей собственной жизни произойдёт что-то, что позволит тебе понять её по-своему.",
-      "Для меня в этот момент игра продолжается.",
-      "Карина Карунешвари"
-    ],
     "more": "Читать целиком",
     "less": "Свернуть манифест",
     "copy": "Скопировать ссылку",
     "copied": "Ссылка скопирована",
-    "source": "Как в игре появятся Упанишады",
-    "origin": "В будущих историях рядом с фрагментом текста мы укажем его источник и перевод. Вопросы, встречи и игровые сцены — авторское прочтение Карины Карунешвари. В открытом прологе этих эпизодов пока нет.",
+    "source": "Как мы будем работать с текстами",
+    "origin": "Рядом с каждым фрагментом будут указаны источник и перевод. Вопросы в манифесте и разговоры героев — авторское прочтение Карины Карунешвари. Главы с чтением текстов ещё впереди.",
     "roadmap": {
       "heading": "Где мы сейчас",
       "items": [
@@ -135,37 +93,143 @@
     "close": "Закрыть",
     "menu": "Меню",
     "tagline": "Путь йога",
-    "closing": "Практика и есть игра."
+    "closing": "Практика и есть игра.",
+    "cover": "Игра для самопознания и знакомства с йогой",
+    "lead": [
+      "Манифест YOGAPATH",
+      "Сначала ты создаёшь целую вселенную.",
+      "А чуть позже решаешь, поднять ли с земли одно яблоко.",
+      "Где начинается моя практика йоги? В ту минуту, когда я расстилаю коврик? Или чуть раньше, по дороге на занятие, когда я спешу и кто-то очень медленно идёт впереди меня?",
+      "YOGAPATH — игра для самопознания, мой способ познакомить тебя с традициями йоги и пригласить в практику. Мне хочется, чтобы здесь можно было прожить целую жизнь и вдруг задержаться в одной её секунде."
+    ],
+    "begin": [
+      "Пролог",
+      "Мир соткан из знаков",
+      "Вначале у тебя нет ни имени, ни тела. Даже земли под ногами ещё нет. Под твоими пальцами вспыхивают крошечные знаки. Они собираются в потоки, расходятся, и постепенно у мира появляются очертания.",
+      "Пространство. Воздух. Огонь. Вода. Земля.",
+      "А теперь представь, что ты стоишь на берегу реки. Издали видишь горы, тонкий месяц, чью-то спину. Приблизь изображение. И горы, и человек, который на них смотрит, сложены из одного и того же письма — деванагари.",
+      "Долина · эскиз человеческого мира",
+      "Приблизить",
+      "Отдалить"
+    ],
+    "worldEnd": [
+      "Каждое воплощение — самостоятельная история.",
+      "И ничто не объясняет тебе заранее, кем ты должен стать."
+    ],
+    "people": [
+      "Человеческая история · эскизы персонажей",
+      "Двое на одной дороге",
+      "Путник",
+      "В человеческом воплощении за плечом у тебя сумка. Впереди дорога в горы. Ты идёшь в паломничество и ещё не знаешь, что первую остановку сделаешь у фруктовой лавки.",
+      "Странник",
+      "У него в руке посох, на груди длинные чётки. Он станет твоим наставником. Когда ты начнёшь рассказывать ему о торговце и его помощнике, он захочет узнать, что в эту минуту происходило с тобой."
+    ],
+    "market": [
+      "Интерактивный эскиз будущей главы",
+      "Одно яблоко",
+      "Сначала ты слышишь крик. Потом стук. Десятки яблок катятся по каменным ступеням. Одно останавливается у твоей ноги.",
+      "Торговец распекает помощника. Тот на коленях собирает яблоки в корзину. Чем быстрее он их складывает, тем быстрее они выкатываются обратно.",
+      "Что ты сделаешь?",
+      "У лавки",
+      "Вечером у переправы",
+      "Попробовать другой путь",
+      "Твой поступок"
+    ],
+    "choices": [
+      [
+        "Остановить торговца",
+        "Ты кричишь «Хватит!» и вздрагиваешь от собственного голоса. Торговец замолкает. На мгновение вся улица смотрит на тебя. Помощник тем временем переворачивает корзину.",
+        "Торговец узнаёт тебя в очереди на лодку. «Я ведь тоже испугался, когда он упал», — говорит он. Впервые за день ты слышишь, как тихо он умеет говорить.",
+        "Что тебе хотелось остановить в ту минуту?"
+      ],
+      [
+        "Опуститься рядом и собрать яблоки",
+        "Ты поднимаешь яблоко и подаёшь его помощнику. Ваши руки встречаются под корзиной, там, где разошлись прутья. Пока он собирает плоды, ты ладонью закрываешь дыру.",
+        "Помощник машет тебе с лодки. Он приберёг для тебя место. Всю дорогу до другого берега вы тихонько смеётесь, вспоминая, как долго ловили одно и то же яблоко.",
+        "В какой момент вы с ним стали друзьями?"
+      ],
+      [
+        "Остаться и присмотреться",
+        "Ты следишь за одним яблоком. Вот оно в корзине. А вот уже на земле. В дне разошлись прутья. Помощник ловит твой взгляд и тоже замечает дыру.",
+        "В первой лодке ты узнаёшь корзину. Дно перевязано красной полоской ткани. У помощника на рукаве не хватает как раз такой полоски. Ты хочешь заговорить с ним, но лодка уже отходит от берега.",
+        "Что ты успел заметить? А что так и не успел сказать?"
+      ]
+    ],
+    "after": "На другом берегу тебя ждёт Странник. Ты рассказываешь ему о случившемся. Он долго слушает. У него к тебе один вопрос.",
+    "karma": [
+      "Карма",
+      "У поступка есть продолжение",
+      "Для меня самое интересное начинается в тот миг, когда ты уже забыл о своём выборе. Ты пришёл к реке, чтобы переправиться на другой берег. А там тебя кто-то помнит.",
+      "Так я хочу показать карму в игре. Одни последствия ты увидишь сразу. Другие откроются спустя несколько встреч. Иногда от твоего поступка зависит, кто заговорит с тобой первым и какую часть истории ты вообще услышишь.",
+      "В меню персонажа ты сможешь вернуться к важным решениям, увидеть их последствия и проследить, как меняется твой герой."
+    ],
+    "mat": [
+      "Практика и есть игра",
+      "Телефон становится ковриком",
+      "Представь, что после переправы Странник садится у воды. Ты ждёшь следующей реплики. Проходит минута. Он молчит.",
+      "А потом до тебя доходит, что сейчас твоя очередь сесть рядом.",
+      "В следующих главах у каждой практики будет своё место в истории. Иногда ты будешь играть кончиками пальцев. Иногда положишь телефон рядом, встанешь и освободишь место для движения."
+    ],
+    "pond": [
+      "Тихая заводь · этюд для манифеста",
+      "Тишина — тоже механика",
+      "Коснись воды. Посмотри, как рассыпается отражение луны. Оставь воду в покое и проследи за последним кругом. В какой момент он исчез?",
+      "Коснуться воды",
+      "Вернуть тишину"
+    ],
+    "lessons": [
+      [
+        "Созерцание и концентрация",
+        "Взгляд следует за бликом на воде. Ты замечаешь, что уже думаешь о завтрашнем дне. В этот момент у тебя появляется выбор — ещё раз вернуться к блику."
+      ],
+      [
+        "Пранаяма",
+        "У берега лежит камень. На вдохе ты касаешься его, и вода поднимается. На выдохе отпускаешь, и она отступает. Так у твоего дыхания появляется видимый след."
+      ],
+      [
+        "Голос и медитация",
+        "Ты тянешь звук. Слышишь его и одновременно чувствуешь вибрацию под ладонью на груди. Звук заканчивается. Можно закрыть глаза и ещё немного побыть в тишине."
+      ],
+      [
+        "Иногда — асана",
+        "На экране дерево гнётся от ветра. Ты встаёшь в позу Дерева, теряешь равновесие, и стопа касается пола. Сколько всего ты успеваешь сказать себе за ту секунду, пока снова встаёшь на одну ногу?"
+      ]
+    ],
+    "book": [
+      "Традиции йоги",
+      "Как древний текст попадает на деревенскую площадь",
+      "Позже, когда Странник заговорит об ахимсе, о ненасилии, ты, возможно, вспомнишь голос торговца. А может быть, свой собственный голос, когда ты пытался его остановить.",
+      "Можно ли защитить одного человека и не причинить боли другому?",
+      "С такими вопросами мне хочется открывать вместе с тобой «Йога-сутры» Патанджали. А когда ты проживёшь историю в одном теле и захочешь узнать, каково это — прийти в другом, мы обратимся к Упанишадам.",
+      "Если у меня другое тело, другое имя и совсем другая память, кого я по-прежнему называю «я»?"
+    ],
+    "end": [
+      "В своём темпе",
+      "Ты можешь провести вечер в дороге. Можешь несколько дней возвращаться к одной практике. А можешь закрыть игру посреди разговора и только через неделю понять, что бы ты ответил Страннику.",
+      "Мне хочется, чтобы игра продолжалась и тогда, когда ты откладываешь телефон.",
+      "Вот ты снова куда-то спешишь. Перед тобой кто-то очень медленно идёт. И вдруг ты замечаешь, что уже несколько шагов идёшь с этим человеком в ногу.",
+      "Карина Карунешвари"
+    ],
+    "alt": [
+      "Лунная долина, река и фигура на берегу, сотканные из знаков деванагари",
+      "Путник в светлой одежде с дорожной сумкой",
+      "Седобородый Странник в красном с посохом и чётками",
+      "Отражение луны на воде"
+    ]
   },
   "en": {
     "nav": [
-      "The game",
-      "Incarnations",
       "Manifesto",
+      "Incarnations",
+      "Karma",
+      "Practice",
       "About"
     ],
     "play": "Play in Russian",
     "read": "Read the manifesto",
     "motto": "The world responds to you",
-    "hero": "A game of self-discovery",
-    "title": "How the journey begins",
-    "intro": "You create a universe and choose one of four incarnations. That’s how far you can go in the open prologue today. Each incarnation will unfold into a story you can explore at your own pace.",
-    "steps": [
-      [
-        "Story",
-        "Someone’s words sting. What’s your first impulse? You’ll choose how to respond and see how your decision changes what happens next."
-      ],
-      [
-        "Practice",
-        "Some episodes will invite you to put your phone down and explore an asana. Others will offer meditation, exercises in attention and concentration, or a chance to work with your voice."
-      ],
-      [
-        "Yoga traditions",
-        "Questions that arise as you play will introduce you to different traditions of yoga. We’ll read passages from the Upanishads and other texts, then return to what you experienced in the game."
-      ]
-    ],
-    "question": "How will you enter the world?",
-    "directions": "Explore all four possibilities here. You’ll make your choice at the end of the prologue.",
+    "question": "Who will you be in this world?",
+    "directions": "Four incarnations await you. Touch a ribbon to glimpse its story. You’ll make your choice at the end of the prologue.",
     "paths": [
       [
         "Human",
@@ -188,38 +252,12 @@
         "You are already here. You have no name yet, no familiar shape. How will the world know you?"
       ]
     ],
-    "manifest": [
-      "The path of a yogi",
-      "I’m creating YOGAPATH as a game of self-discovery. It might be your first encounter with yoga. If you already practise, I’d like to offer you another way to explore who you are.",
-      "For me, the path of a yogi begins with curiosity about how I live. How I feel in my body. Where my attention goes. What happens to me around other people. And what I do when I have a choice.",
-      "I want to share what walking this path feels like for me. And I’m curious to see what it will be like for you.",
-      "First you create a universe. Then you choose how to enter it.",
-      "You can take human form and live among other people. You can enter the natural world, where a sudden hush tells you that something is about to change.",
-      "You can step into a world of legends where water, memory and ancient stories intertwine. Or venture into the unknown and spend a little time without a name.",
-      "Each incarnation is a story of its own.",
-      "Nothing tells you in advance who you should become.",
-      "You’ll be able to go at your own pace. Linger over a question. Come back to it days later and find that today you want to give an entirely different answer.",
-      "I want you to be able to put your phone down and still be playing.",
-      "Imagine you’re practising an asana. You’re standing on one leg, trying to keep your balance. Suddenly your other foot touches the floor.",
-      "What do you say to yourself in that instant?",
-      "Maybe it’s “I got it wrong again.” Maybe you laugh. Or perhaps for the first time you notice how tightly the toes of your standing foot have been gripping the floor.",
-      "I’m curious about how you treat yourself in that moment. And how often you respond in much the same way when life takes an unexpected turn.",
-      "Movement can be a way of getting to know yourself. For someone else, practice might begin with meditation, working with their voice, noticing where their attention goes or trying to focus on a single point.",
-      "Sometimes a question about yoga comes up in the middle of an ordinary encounter.",
-      "You see someone mistreating another person. Do you step in? Stay silent? If you say nothing, whom does your silence protect?",
-      "That might be how the question of ahimsa, or nonviolence, enters your story.",
-      "I’d like us to explore different traditions of yoga together. One day, after living several very different lives, we might open the Upanishads with a question that came to us as we played.",
-      "When my body, my name, my whole life change, what do I still call “I”?",
-      "You might find yourself returning to a line you read long afterwards, when something happens in your own life that lets you understand it in your own way.",
-      "For me, that’s the moment the game continues.",
-      "Karina Karuneshvari"
-    ],
     "more": "Read in full",
     "less": "Close the manifesto",
     "copy": "Copy link",
     "copied": "Link copied",
-    "source": "How the Upanishads will appear in the game",
-    "origin": "In future stories, passages will be accompanied by their sources and translation credits. The questions, encounters and scenes are Karina Karuneshvari’s artistic interpretation. These episodes are still in development.",
+    "source": "How we will read the texts",
+    "origin": "Each passage will appear with its source and translation. The questions in this manifesto and the conversations in the game are Karina Karuneshvari’s own interpretation. Chapters with readings are still to come.",
     "roadmap": {
       "heading": "Where we are",
       "items": [
@@ -247,6 +285,128 @@
     "close": "Close",
     "menu": "Menu",
     "tagline": "The path of a yogi",
-    "closing": "Practice is the game."
+    "closing": "Practice is the game.",
+    "cover": "A game of self-discovery and an introduction to yoga",
+    "lead": [
+      "The YOGAPATH manifesto",
+      "First, you create an entire universe.",
+      "A little later, you decide whether to pick up a single apple.",
+      "Where does my yoga practice begin? The moment I unroll my mat? Or a few minutes earlier, on my way to class, when I’m in a hurry and the person ahead of me is walking very, very slowly?",
+      "YOGAPATH is a game of self-discovery. It’s my way of inviting you into the practice and traditions of yoga. I want to give you a whole life to live. And to look, together, at what happens in a single second of that life."
+    ],
+    "begin": [
+      "Prologue",
+      "A world woven from letters",
+      "You have no name yet, no body. There isn’t even any ground beneath your feet. Tiny letters light up under your fingertips. They gather in streams, drift apart, and a world begins to take shape.",
+      "Space. Air. Fire. Water. Earth.",
+      "Now imagine standing on a riverbank. From a distance you can make out mountains, a sliver of moon, a figure facing away from you. Look closer. The mountains and the person looking at them are made of the very same script — Devanagari.",
+      "The valley · a study for the human world",
+      "Look closer",
+      "Step back"
+    ],
+    "worldEnd": [
+      "Each incarnation is a story of its own.",
+      "And nothing tells you in advance who you’re supposed to become."
+    ],
+    "people": [
+      "The human story · character studies",
+      "Two travellers on one road",
+      "The Traveller",
+      "In your human life, a bag hangs from your shoulder. The road ahead leads into the mountains. You’re setting out on a pilgrimage. You have no idea that your first stop will be a fruit stall.",
+      "The Wanderer",
+      "A staff in his hand, a long string of beads around his neck. He’ll be your guide. When you start telling him about the merchant and his assistant, he’ll want to know what was happening inside you."
+    ],
+    "market": [
+      "Interactive sketch for a future chapter",
+      "One apple",
+      "First, a shout. Then a clatter. Dozens of apples tumble down the stone steps. One comes to rest at your feet.",
+      "The merchant is shouting at his assistant. On his knees, the young man scrambles to get the apples back into the basket. The faster he puts them in, the faster they roll out.",
+      "What will you do?",
+      "At the stall",
+      "That evening at the ferry",
+      "Try another path",
+      "Your choice"
+    ],
+    "choices": [
+      [
+        "Speak up to stop the merchant",
+        "“Stop!” you shout, startling yourself with the sound of your own voice. The merchant falls silent. For a moment the entire street is looking at you. Meanwhile the assistant turns the basket upside down.",
+        "The merchant recognises you in the queue for the ferry. “I was scared too, when he fell,” he says. It’s the first time all day you’ve heard how softly he can speak.",
+        "What did you want to stop in that moment?"
+      ],
+      [
+        "Kneel down and gather the apples",
+        "You pick up the apple and offer it to the assistant. Your hands meet under the basket, where the wicker has come apart. You cover the gap with your palm as he gathers the fruit.",
+        "The assistant waves from the boat. He’s saved you a seat. All the way across you laugh quietly together about how long you spent chasing the very same apple.",
+        "When did you two become friends?"
+      ],
+      [
+        "Stay and watch a little longer",
+        "You follow one apple with your eyes. Now it’s in the basket. Now it’s on the ground again. The wicker at the bottom has come loose. The assistant follows your gaze and spots the hole too.",
+        "You recognise the basket in the first boat. A strip of red cloth holds the bottom together. A strip just that size is missing from the assistant’s sleeve. You want to speak to him, but the boat is pulling away.",
+        "What did you get to see? What did you leave unsaid?"
+      ]
+    ],
+    "after": "On the far bank the Wanderer is waiting. You tell him what happened. He listens for a long time before asking you a question.",
+    "karma": [
+      "Karma",
+      "An action lives on",
+      "For me, the most interesting moment comes long after you’ve forgotten the choice you made. You’ve come to the river to get to the other side. And there’s someone there who remembers you.",
+      "This is how I want you to encounter karma in the game. Some consequences are immediate. Others take several meetings to unfold. Sometimes what you did determines who speaks to you first, and which part of the story you ever get to hear.",
+      "In the character menu you’ll be able to revisit important decisions, see their consequences and trace the changes in your character."
+    ],
+    "mat": [
+      "Practice is the game",
+      "Your phone becomes your yoga mat",
+      "Imagine the Wanderer sitting down by the water after the crossing. You wait for his next line. A minute passes. He says nothing.",
+      "Then it dawns on you. It’s your turn to sit down beside him.",
+      "In the chapters to come, each practice will have its place in the story. Sometimes you’ll play with your fingertips. Sometimes you’ll set the phone down, stand up and make room to move."
+    ],
+    "pond": [
+      "Still water · a study for the manifesto",
+      "Silence is a game mechanic too",
+      "Touch the water. Watch the moon’s reflection scatter. Leave the water alone and follow the last ripple. At what point does it disappear?",
+      "Touch the water",
+      "Restore stillness"
+    ],
+    "lessons": [
+      [
+        "Contemplation and concentration",
+        "Your eyes follow a glint of light on the water. You notice you’re already making plans for tomorrow. That’s the moment you can choose to come back to the light."
+      ],
+      [
+        "Pranayama",
+        "There’s a stone at the water’s edge. Touch it as you breathe in and the water rises. Release it as you breathe out and the water recedes. Your breath leaves a visible trace."
+      ],
+      [
+        "Voice and meditation",
+        "You sustain a sound. You hear it and feel it vibrate beneath the hand resting on your chest. The sound ends. You can close your eyes and stay a little longer in the silence."
+      ],
+      [
+        "Sometimes, an asana",
+        "A tree on the screen bends in the wind. You stand in Tree Pose, lose your balance and touch one foot to the ground. How much do you manage to say to yourself in the second before you try again?"
+      ]
+    ],
+    "book": [
+      "Yoga traditions",
+      "How an ancient text finds its way to a village square",
+      "Later, when the word ahimsa — nonviolence — comes up in conversation with the Wanderer, you might recall the merchant’s voice. Or perhaps your own voice as you tried to stop him.",
+      "Can you protect one person without hurting another?",
+      "These are the questions I’d like us to bring to Patanjali’s Yoga Sutras. And once you’ve lived a story in one body and wondered what it would be like to arrive in another, we’ll turn to the Upanishads.",
+      "If I have another body, another name and entirely different memories, who do I still call “I”?"
+    ],
+    "end": [
+      "At your own pace",
+      "You can spend an evening on the road. You might return to a single practice for days. Or close the game halfway through a conversation and only realise a week later what you’d like to say to the Wanderer.",
+      "I want the game to go on after you put your phone away.",
+      "Once again, you’re in a hurry. The person ahead of you is walking very slowly. And suddenly you notice you’ve been walking in step with them for a while now.",
+      "Karina Karuneshvari"
+    ],
+    "alt": [
+      "A moonlit valley, a river and a figure on the bank, woven from Devanagari letters",
+      "The Traveller in pale clothes with a shoulder bag",
+      "The white-bearded Wanderer in red with a staff and beads",
+      "Moonlight reflected on water"
+    ]
   }
 }
