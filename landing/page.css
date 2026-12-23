@@ -111,14 +111,18 @@ body.edit{padding-bottom:130px}
 :root{--space:clamp(54px,7vw,100px)}
 html{scroll-padding-top:0}
 header{position:relative;height:78px;border-bottom:1px solid var(--line);background:#000}
-#top{height:100vh;height:100svh;background:#080808}
+#top{height:100vh;height:100svh;background:#000}
 #openBook{width:100%;height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2.5svh;cursor:pointer}
 #openBook:focus-visible{outline-offset:-6px}
 .motto{position:relative;width:min(78vw,50svh,545px);font:clamp(.65rem,min(11vw,6.8svh),4.3rem)/1 var(--mono);letter-spacing:.11em;text-align:center;aspect-ratio:1620/220}
 .motto.ready{color:transparent}
 #wordmark{display:none;position:absolute;inset:0;width:100%;height:100%}
 .motto.ready #wordmark{display:block}
-#figure{width:min(97%,46svh,650px);height:auto;object-fit:contain;max-height:79svh}
+#pose{position:relative;width:min(100%,81svh,840px);aspect-ratio:690/590;flex-shrink:0}
+#pose canvas,#pose img{display:block;position:absolute;inset:0;width:100%;height:100%}
+#pose canvas{visibility:hidden}
+#pose.drawn canvas{visibility:visible}
+#pose.drawn img{visibility:hidden}
 h2{font-size:clamp(2.42rem,4.35vw,4.2rem)}
 .wrap{width:min(88%,1100px)}
 .section{padding:var(--space) 0}
