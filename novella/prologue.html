@@ -77,7 +77,7 @@ html[data-design="5"]{--narrative-family:Arial,Helvetica,sans-serif;--narrative-
 html[data-design="6"]{--narrative-family:'Times New Roman',Georgia,serif;--narrative-weight:400;--narrative-tracking:.006em;--narrative-leading:1.55;--narrative-ink:#ede1cb}
 html[data-design="7"]{--narrative-family:'Courier New',monospace;--narrative-weight:400;--narrative-tracking:.055em;--narrative-leading:1.6;--narrative-ink:#bec9d2}
 html[data-design="8"]{--narrative-family:Verdana,Arial,sans-serif;--narrative-weight:400;--narrative-tracking:.005em;--narrative-leading:1.65;--narrative-ink:#e7e1d7}
-html[data-design="9"]{--narrative-family:Georgia,serif;--narrative-weight:500;--narrative-tracking:.09em;--narrative-leading:1.55;--narrative-ink:#e0bb80}
+html[data-design="9"]{--narrative-family:Georgia,serif;--narrative-weight:500;--narrative-tracking:.055em;--narrative-leading:1.47;--narrative-ink:#e0bb80}
 html[data-design="10"]{--narrative-family:'Trebuchet MS',system-ui,sans-serif;--narrative-weight:400;--narrative-tracking:.025em;--narrative-leading:1.8;--narrative-ink:#d5c7b5}
 
 /* Independent button controls. Auto retains each original composition. */
@@ -97,16 +97,21 @@ html[data-button-size="wide"] :is(.game-start button,.practice button){padding:1
 html[data-button-size="wide"] .game-start button{width:min(100%,310px)}
 html[data-button-size="wide"] .practice button{flex:1}
 /* The same narrative type, size and tracking on every individual scene. */
-.message{width:min(88vw,850px);font-size:clamp(16px,4.7vw,27px)!important;line-height:1.55!important}
+:root{--subtitle-size:clamp(14px,min(3.95vw,4.7vh),23px);--subtitle-width:min(91vw,850px)}
+@media(max-width:350px){
+ :root{--subtitle-width:93vw}
+ html[data-design="9"]{--narrative-tracking:.025em}
+}
+.message{width:var(--subtitle-width);font-size:var(--subtitle-size)!important;text-shadow:0 0 5px #020203,0 0 12px #020203,0 2px 6px #020203}
 .message .line{display:block;white-space:normal!important;text-wrap:balance;overflow-wrap:anywhere}
 /* Final approved incarnation threshold: only one narrative-sized subtitle, no plaques on the ribbons. */
 #paths .ribbon-control{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden;padding:0;border:0;clip-path:inset(50%);}
 .message.muted-for-caption{visibility:hidden}
 .ribbon-caption{
  --path-rgb:244,223,184;
- position:absolute;z-index:4;left:50%;top:89%;transform:translate(-50%,-50%);width:max-content;max-width:min(88vw,850px);
+ position:absolute;z-index:4;left:50%;top:88.5%;transform:translate(-50%,-50%);width:max-content;max-width:var(--subtitle-width);text-wrap:balance;
  text-align:center;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .42s ease,visibility 0s linear .42s;
- font-family:var(--narrative-family);font-size:clamp(16px,4.7vw,27px);font-weight:var(--narrative-weight);font-style:var(--narrative-style);letter-spacing:var(--narrative-tracking);line-height:1.55;
+ font-family:var(--narrative-family);font-size:var(--subtitle-size);font-weight:var(--narrative-weight);font-style:var(--narrative-style);letter-spacing:var(--narrative-tracking);line-height:var(--narrative-leading);
  padding:0;border:0;background:none;color:var(--narrative-ink);text-shadow:0 0 5px #020203,0 0 12px #020203,0 2px 6px #020203;
 }
 .ribbon-caption.revealed{visibility:visible;opacity:1;transition:opacity .42s ease,visibility 0s}
@@ -236,7 +241,7 @@ canvas.addEventListener('pointerdown',e=>{practicePointer=practiceReady();holdSt
 const shaktiIntroduction=['Шива — сознание.','Шакти — силы его проявления.'];
 const phrases=[
  ['Едва различимый импульс','нарушил неподвижность.'],
- ['Встреча сознания и действия не обрела лица.','Она стала первым движением.'],
+ ['Встреча сознания и действия','не обрела лица.','Она стала первым движением.'],
  ['Из импульса рождается творение.'],
  ['Позволь созданию вселенной','пройти через звучание.'],
  ['Прислушайся.'],
@@ -246,14 +251,14 @@ const phrases=[
  ['Вибрация постепенно растворяется,','возвращаясь к своему источнику.'],
  ['Заверши цикл творения.'],
  ['Замри.'],
- ['Звук исчез. Осталась вибрация.'],
+ ['Звук исчез.','Осталась вибрация.'],
  ['Не нужно ничего делать.'],
  ['Теперь исчезла даже вибрация.'],
  ['Движение, которое пробудил импульс,','не исчезло.'],
  ['Ты не видишь звёзд и планет.','Лишь бесконечные знаки, способные','сложиться в пространство.'],
  ['Один знак касается другого,','и между ними впервые','возникает расстояние.'],
  ['Среди бесчисленных движений','собирается первое присутствие.'],
- ['Ядро. Форма ищет себя.','Её очертания ещё не предрешены.'],
+ ['Ядро.','Форма ищет себя.','Её очертания ещё не предрешены.'],
  [], // Frame 24: no narration.
  null, // Retired title. Keep all later scene numbers and links stable.
  ["Пространство"],
@@ -424,7 +429,7 @@ function buildShard(v){
  }
 }
 buildShard(shardVariant);
-// Frame 23 only: asymmetric, continually changing offshoots of the original thread.
+// Asymmetric branches of the same living core continue through the choice.
 // Each mark grows along a curved path; no painted silhouette, straight stroke or raster art.
 const seekingBranches=[
  {count:205,delay:.65,duration:6.8,phase:.4,points:[[0,0],[-19,-7],[-17,-33],[-58,-43]]},
@@ -434,7 +439,7 @@ const seekingBranches=[
  const k=1690000+j*10000+i*19,h=n=>hash(k,n);
  return {u:.025+.975*h(1),lane:2*h(2)-1,phase:h(3)*tau,group:Math.floor(h(4)*6),kind:Math.floor(h(5)*cosmicAtlases.length),size:.70+.37*h(6),strength:.43+.57*h(7),delay:h(8)*.8,rag:h(9)};
 })}));
-// Frame 24 only. A continuously evolving deformation field, anchored at the
+// A continuously evolving deformation field, anchored at the
 // original center. No bitmap scaling, circular waves or closed boundary.
 function breathEnvelope(t){return breathStart===null?0:ease((t-breathStart)/15);}
 function livingThread(x,y,t){
@@ -458,11 +463,11 @@ function coreBreathing(t,x,y){
  const counter=.5+.5*Math.sin(-age*.42-r*.047+a*1.6);
  return lerp(1,.64+.72*wave**2+.30*counter**3,amount);
 }
-// New marks form between existing ones only during the contemplative scene.
+// More marks emerge during the contemplative scene and stay with the core.
 // Keep the original particles and their coordinates intact in all earlier scenes.
 const breathMarks=shardParticles.map((p,i)=>({...p,x:p.x+3.8*Math.sin(p.phase),y:p.y+3.8*Math.cos(p.phase),phase:p.phase+1.8,group:p.group+2,strength:p.strength*.72,extra:true,appear:2+hash(i+1800000,1)*12}));
 for(const b of seekingBranches)b.breathMarks=b.marks.map((p,i)=>({...p,u:Math.max(.025,Math.min(.999,p.u+.012*Math.sin(p.phase))),lane:Math.max(-1,Math.min(1,p.lane+.11*Math.cos(p.phase))),phase:p.phase+2.1,strength:p.strength*.75,extra:true,appear:2+hash(i+1801000,2)*12}));
-function drawSeekingBranches(coreAge,t,unit,maturation,fade=1){
+function drawSeekingBranches(coreAge,t,unit,ink){
  if(coreAge===null||coreAge<0)return;
  for(const b of seekingBranches){
   const age=coreAge-b.delay;if(age<=0)continue;
@@ -496,19 +501,21 @@ function drawSeekingBranches(coreAge,t,unit,maturation,fade=1){
    const alpha=extraLife*life*reveal*p.strength*(.42+.48*gold+.28*silver)*aperture*(1-.16*tip)*coreBreathing(t,x,y);
    if(alpha<.004)continue;
    const [lx,ly]=livingThread(x,y,t);
-   const sx=coreX+lx*unit,sy=coreY+ly*unit,sz=(widthStageSmall()?1.85:2.85)*p.size*SHARD_SCALE*96/42;
-   ctx.globalAlpha=fade*Math.min(.95,alpha);ctx.drawImage(cosmicAtlases[p.kind][mix],sx-sz/2,sy-sz/2,sz,sz);
-   if(gold>.46||silver>.70){const g=sz*2.9;ctx.globalAlpha=fade*alpha*(.13+.22*Math.max(gold,silver));ctx.drawImage(cosmicGlows[p.kind][mix],sx-g/2,sy-g/2,g,g);}
+   const sx=coreX+lx*unit,sy=coreY+ly*unit,sz=ink*p.size*96/42;
+   ctx.globalAlpha=Math.min(.95,alpha);ctx.drawImage(cosmicAtlases[p.kind][mix],sx-sz/2,sy-sz/2,sz,sz);
+   if(gold>.46||silver>.70){const g=sz*2.9;ctx.globalAlpha=alpha*(.13+.22*Math.max(gold,silver));ctx.drawImage(cosmicGlows[p.kind][mix],sx-g/2,sy-g/2,g,g);}
   }
  }
  ctx.globalAlpha=1;
 }
-function widthStageSmall(){return width<700;}
 
 function drawShard(age,t,coreAge=null){
  if(age===null||age<0)return;
  const maturation=coreAge===null?0:ease(coreAge/12);
- const thresholdFade=thresholdStart===null?1:1-ease((elapsed-thresholdStart)/7);
+ // Preserve the same moving threads as the paths emerge. Let their fine tips
+ // stay legible against the brighter overlapping cloth.
+ const opening=thresholdStart===null?0:ease((t-thresholdStart)/8);
+ const ink=(width<700?1.85:2.85)*SHARD_SCALE;
  const minor=Math.min(width,height),unit=Math.min(minor*.19,132)/180*SHARD_SCALE*(1+.18*maturation);
  const cx=coreX,cy=coreY,seed=ease(age/2.8),expansion=ease((age-4.6)/10.2);
  const marks=breathStart===null?shardParticles:shardParticles.concat(breathMarks);
@@ -531,16 +538,16 @@ function drawShard(age,t,coreAge=null){
   const gold=f1**4,silver=f2**3;
   const mix=Math.round(23*Math.min(1,Math.max(0,.12+.60*silver-.30*gold)));
   const innerLift=1+.12*maturation*(1-p.edge);
-  const alpha=thresholdFade*extraLife*seed*p.strength*(.45+.48*gold+.28*silver)*(.16*(1-q)+.86*birth)*lerp(1,aperture,birth)*innerLift*(p.newCore?maturation:1)*coreBreathing(t,p.x,p.y);
+  const alpha=extraLife*seed*p.strength*(.45+.48*gold+.28*silver)*(.16*(1-q)+.86*birth)*lerp(1,aperture,birth)*innerLift*(p.newCore?maturation:1)*coreBreathing(t,p.x,p.y);
   if(alpha<.004)continue;
-  const ink=(width<700?1.85:2.85)*p.size*SHARD_SCALE,sz=ink*96/42;
+  const sz=ink*p.size*(1+.36*opening*p.reach)*96/42;
   ctx.globalAlpha=Math.min(.95,alpha);ctx.drawImage(cosmicAtlases[p.kind][mix],x-sz/2,y-sz/2,sz,sz);
   if(birth>.3&&(gold>.46||silver>.70)){
    const g=sz*2.9;ctx.globalAlpha=alpha*(.13+.22*Math.max(gold,silver));ctx.drawImage(cosmicGlows[p.kind][mix],x-g/2,y-g/2,g,g);
   }
  }
- drawSeekingBranches(coreAge,t,unit,maturation,thresholdFade);
-  const a=thresholdFade*seed*(1-expansion);
+ drawSeekingBranches(coreAge,t,unit,ink*(1+.18*opening));
+ const a=seed*(1-expansion);
  for(let i=0;i<7;i++){
   const k=1480000+i,sz=2*96/42*SHARD_SCALE,dx=(hash(k,1)-.5)*4*SHARD_SCALE,dy=(hash(k,2)-.5)*4*SHARD_SCALE;
   ctx.globalAlpha=a*.44;ctx.drawImage(cosmicAtlases[i%cosmicAtlases.length][2],cx+dx-sz/2,cy+dy-sz/2,sz,sz);
@@ -552,7 +559,7 @@ function drawCosmos(t,weaveAge=null,distanceAge=null,shardAge=null){
  const cx=coreX,cy=coreY;
  const elementAge=elementsStart===null?-100:elapsed-elementsStart;
  const behindPaths=thresholdStart===null?0:ease((elapsed-thresholdStart)/12);
- const thresholdDim=1-.36*behindPaths;
+ const thresholdDim=1-.50*behindPaths;
  const activeElement=scene===21?nameIndex:-1;
  const accentAge=elapsed-sceneStart;
  const activeAccent=activeElement<0?0:ease(accentAge/.45)*(1-ease((accentAge-2.45)/.55));
@@ -601,7 +608,7 @@ function drawCosmos(t,weaveAge=null,distanceAge=null,shardAge=null){
    const focus=lerp(.65+.35*Math.exp(-q*q*3),1,free);
    const textZone=1-.84*(1-ease(elementAge/2.7))*ease((y-height*.62)/(height*.13));
    // Keep the five colours visible between the paths, softer under the caption and heart.
-   const room=1-behindPaths*(.55*(1-ease(Math.abs(y/height-.89)/.11))+
+   const room=1-behindPaths*(.55*(1-ease(Math.abs(y/height-.885)/.11))+
      .52*(1-ease(((x-cx)*(x-cx)+(y-cy)*(y-cy))/(minor*minor*.035))));
    const chroma=ease((sinceName-q*1.25)/1.75);
    const colorBreath=.89+.11*Math.sin(elementAge*(.37+element*.075)+element*1.7+u*2.8);
@@ -661,69 +668,15 @@ const thresholdMarks=thresholdDefs.map((d,j)=>Array.from({length:thresholdRows*t
  return {u:(col+hash(k,1)*.86+row*.013)/thresholdCols,lane:((row+.5+(.5-hash(k,2))*.65)/thresholdRows)*2-1,phase:hash(k,3)*tau,size:.74+.42*hash(k,4),kind:Math.floor(hash(k,5)*cosmicAtlases.length),strength:.65+.35*hash(k,6),rate:.997+.006*hash(k,7)};
 }));
 const thresholdStars=Array.from({length:1360},(_,i)=>({x:hash(i+981000,1),y:hash(i+981000,2),size:.50+1.55*Math.pow(hash(i+981000,3),4),phase:hash(i+981000,4)*tau,warm:hash(i+981000,5)>.43,depth:hash(i+981000,6)}));
-// Crisp vector glyph atlas for the nucleus only. Existing ribbon sprites are unchanged.
-const nucleusShapes=[[microPath,microBounds],[uMicroPath,uMicroBounds],[mMicroPath,mMicroBounds],...cosmicShapes.map(([p,b])=>[new Path2D(p),b])];
-const nucleusInk=nucleusShapes.map(([shape,bounds])=>Array.from({length:8},(_,j)=>{
- const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');
- const [x0,y0,x1,y1]=bounds,scale=48/Math.max(x1-x0,y1-y0),q=j/7;
- g.translate(32,32);g.scale(scale,-scale);g.translate(-(x0+x1)/2,-(y0+y1)/2);
- g.fillStyle='rgb('+[Math.round(lerp(220,248,q)),Math.round(lerp(161,239,q)),Math.round(lerp(85,221,q))].join(',')+')';
- g.fill(shape);return c;
-}));
-// The marks share one motion and a single spiral of light.
-function nucleusField(count){
- return Array.from({length:count},(_,i)=>{
-  const k=i+883000,r=Math.pow((i+.5)/count,.61);
-  const a=i*2.39996323+(hash(k,1)-.5)*.084;
-  const weight=.5*(1-ease(r))/(1+3.1*r*r)+.5*(1-ease((r-.42)/.58));
-  const tone=Math.round(6.7-3.1*ease(r/.85)+.55*(hash(k,4)-.5));
-  const kind=Math.floor(hash(k,5)*nucleusInk.length);
-  return {x:r*Math.cos(a),y:r*Math.sin(a),ink:nucleusInk[kind][tone],
-   size:(.86+.32*hash(k,7))*(1-.45*ease((r-.4)/.6)),
-   light:weight*(.68+.32*hash(k,6)),phase:a-tau*1.52*r,contrast:.58*ease((r-.055)/.23)};
- });
-}
-const nucleusPhone=nucleusField(310),nucleusWide=nucleusField(620);
 function drawThresholdStars(age,t){
  const fade=ease(age/9);ctx.globalCompositeOperation='lighter';
  for(const p of thresholdStars){if(width<700&&p.depth<.36)continue;const tw=.35+.65*ease(.5+.5*Math.sin(t*.42+p.phase));const x=p.x*width,y=p.y*height;ctx.globalAlpha=fade*(.17+.64*p.depth)*tw;ctx.fillStyle=p.warm?'#ecd0a0':'#b8cce8';ctx.beginPath();ctx.arc(x,y,p.size*.5,0,tau);ctx.fill();if(p.size>1.45){ctx.globalAlpha*=.25;ctx.beginPath();ctx.arc(x,y,p.size*1.35,0,tau);ctx.fill();}}
  ctx.globalAlpha=1;
 }
-function drawThresholdNucleus(age){
- const reveal=ease(age/7);
- if(reveal<=0)return;
- const unit=Math.min(width,height),small=unit<700,extent=unit*.222;
- // A steady warm focus softens the moving ribbon roots only at their junction.
- const glow=ctx.createRadialGradient(coreX,coreY,0,coreX,coreY,extent);
- glow.addColorStop(0,'rgba(255,245,219,.98)');
- glow.addColorStop(.023,'rgba(225,185,123,.94)');
- glow.addColorStop(.055,'rgba(134,102,62,.88)');
- glow.addColorStop(.11,'rgba(70,50,26,.74)');
- glow.addColorStop(.18,'rgba(38,26,14,.54)');
- glow.addColorStop(.31,'rgba(20,14,9,.29)');
- glow.addColorStop(.56,'rgba(6,5,4,0)');
- ctx.globalCompositeOperation='source-over';
- ctx.globalAlpha=reveal;ctx.fillStyle=glow;
- ctx.fillRect(coreX-extent,coreY-extent,2*extent,2*extent);
- ctx.globalCompositeOperation='lighter';
- // Half the original pulse and drift. Only positions turn, so the glyphs stay upright.
- const seconds=age/narrativeSpeed,breath=Math.cos(seconds*tau/6.6);
- const radius=extent*(1+.025*breath),angle=.0125*age;
- const dx=radius*Math.cos(angle),dy=radius*Math.sin(angle);
- const phase=seconds*tau/12,size=(small?4.6:5.7)*64/48;
- for(const p of (small?nucleusPhone:nucleusWide)){
-  const wave=.5+.5*Math.cos(p.phase-phase);
-  const alpha=reveal*p.light*(1+.024*breath+p.contrast*(wave*wave-.375));
-  const x=coreX+dx*p.x-dy*p.y,y=coreY+.96*(dy*p.x+dx*p.y);
-  const sz=size*p.size;
-  ctx.globalAlpha=Math.min(1,alpha);
-  ctx.drawImage(p.ink,x-sz/2,y-sz/2,sz,sz);
- }
- ctx.globalAlpha=1;
-}
 function drawThreshold(age,t){
  if(age<0)return;
  const small=width<700;
+ const span=Math.min(width,height,695);
  const bez=(a,b,c,d,u)=>{const v=1-u;return v*v*v*a+3*v*v*u*b+3*v*u*u*c+u*u*u*d;};
  for(let j=0;j<4;j++){
   const d=thresholdDefs[j],a=age-d.delay;if(a<0)continue;
@@ -752,7 +705,10 @@ function drawThreshold(age,t){
    const silver=(.5+.5*Math.sin(-u*7.7+p.lane*3.1+t*.52+d.phase))**3;
    const crest=(.5+.5*Math.cos(u*5.2+p.lane*2.1+t*.18+d.phase));
    const mix=Math.round(23*Math.min(1,.22+.38*gold+.50*silver));
-   const alpha=highlight*appear*(.04+.96*rootFade)*endFade*p.strength*(.30+.66*ridge+.49*gold+.32*silver)*(.66+.34*crest);
+   // Let the moving ends of the core show through the first few rows of each path.
+   const distance=Math.hypot(x-coreX,y-coreY)/span;
+   const threadLight=.105+.895*ease((distance-.028)/.127);
+   const alpha=highlight*appear*threadLight*(.04+.96*rootFade)*endFade*p.strength*(.30+.66*ridge+.49*gold+.32*silver)*(.66+.34*crest);
    if(alpha<.006)continue;
    const sz=(small?2.45:3.85)*p.size*96/42;
    const warm=gold*.30;
@@ -793,7 +749,7 @@ function positionCaption(j){
  if(j<0||width<2)return;
  const box=message.getBoundingClientRect();
  ribbonCaption.style.left=width*.5+'px';
- ribbonCaption.style.top=(box.height>0?box.top+box.height*.5:height*.89)+'px';
+ ribbonCaption.style.top=(box.height>0?box.top+box.height*.5:height*.885)+'px';
 }
 function pointerRibbon(e,touch=false){
  if(scene!==25)return -1;
@@ -817,19 +773,21 @@ await document.fonts.load('24px YogapathCode');
 function layout(keepField=false){
   width=Math.max(1,window.innerWidth);height=Math.max(1,canvas.clientHeight);
   dpr=Math.min(2,window.devicePixelRatio||1);
-  canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
+  if(canvas.width!==Math.round(width*dpr))canvas.width=Math.round(width*dpr);
+  if(canvas.height!==Math.round(height*dpr))canvas.height=Math.round(height*dpr);
   const small=width<700;
   const textLines=scene<0?earlyPhrases[scene+4]:scene===1&&shaktiStage===0?shaktiIntroduction:scene===21?[elementNames[nameIndex]]:phrases[scene];
-  const lines=scene===1?textLines:[textLines.join(' ')];
-  message.replaceChildren(...lines.map(text=>{
+  // Keep the author's phrase breaks even when two sentences would fit one row.
+  message.replaceChildren(...textLines.map(text=>{
     const line=document.createElement('span');line.className='line';line.textContent=text;return line;
   }));
   message.style.left='50%';message.style.textAlign='center';
-  message.style.setProperty('top',scene===25?'89%':'81%','important');
   message.style.setProperty('bottom','auto','important');
   message.style.transform='translate(-50%,-50%)';
-  message.style.textShadow=scene>=21?'0 0 5px #020203, 0 0 12px #020203, 0 2px 6px #020203':'';
   const bounds=message.getBoundingClientRect();
+  // Centre on the cover's lower controls, lifting only when the safe area requires it.
+  const clearance=Math.ceil(bounds.height/2)+12;
+  message.style.setProperty('top',`min(${scene===25?'88.5%':'85%'},calc(100% - env(safe-area-inset-bottom,0px) - ${clearance}px))`,'important');
   const fieldCenterY=height*(small?(height<600?.42:.49):(height<600?.42:.55));
   anchors=[];
   if(keepField===true)return;
@@ -838,7 +796,7 @@ function layout(keepField=false){
   // Distance is measured from the actual text block, not screen centre.
   const cols=Math.max(4,Math.round(width/117));
   const rows=Math.max(6,Math.round(height/112));
-  const textW=Math.max(...[...message.querySelectorAll('.line')].map(line=>{const r=document.createRange();r.selectNodeContents(line);return r.getBoundingClientRect().width}));
+  const textW=Math.max(0,...[...message.querySelectorAll('.line')].map(line=>{const r=document.createRange();r.selectNodeContents(line);return r.getBoundingClientRect().width}));
   ambient=Array.from({length:cols*rows},(_,i)=>{
     const k=i+100;
     const x=(i%cols+.12+.76*hash(k,9))*width/cols;
@@ -1049,8 +1007,8 @@ function frame(now){
   }
    if((scene>=14||scene===2)&&cosmosStart!==null){
      drawCosmos(elapsed-cosmosStart,weaveStart===null?null:elapsed-weaveStart,distanceStart===null?null:elapsed-distanceStart,shardStart===null?null:elapsed-shardStart);
-     if(thresholdStart!==null){drawThresholdStars(elapsed-thresholdStart,elapsed);drawThreshold(elapsed-thresholdStart,elapsed);drawThresholdNucleus(elapsed-thresholdStart);}
-     if(shardStart!==null&&(thresholdStart===null||elapsed-thresholdStart<7))drawShard(elapsed-shardStart,elapsed,coreStart===null?null:elapsed-coreStart);
+     if(thresholdStart!==null){drawThresholdStars(elapsed-thresholdStart,elapsed);drawThreshold(elapsed-thresholdStart,elapsed);}
+     if(shardStart!==null)drawShard(elapsed-shardStart,elapsed,coreStart===null?null:elapsed-coreStart);
    }
    // Five quiet dots, no numerical timer or enclosing circle.
   if(scene===3||scene===6||scene===9){
