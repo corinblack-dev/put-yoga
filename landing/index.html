@@ -3,23 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>YOGAPATH — Мир откликается тебе</title>
-<meta name="description" content="Интерактивная новелла о йоге. Участвуй в сотворении мира голосом или касанием. Открытый пролог и манифест YOGAPATH.">
+<title>YOGAPATH — Путь йога</title>
+<meta name="description" content="YOGAPATH — Путь йога. Игра для самопознания и знакомства с традициями йоги. Создай вселенную и выбери одно из четырёх воплощений.">
 <meta name="theme-color" content="#000000">
-<meta property="og:title" content="YOGAPATH — Мир откликается тебе">
-<meta property="og:description" content="Практика и есть игра. Пройди пролог от первого импульса до выбора воплощения.">
+<meta property="og:title" content="YOGAPATH — Путь йога">
+<meta property="og:description" content="Игра для самопознания и входа в практику йоги. Открой пролог и выбери одно из четырёх воплощений.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://corinblack-dev.github.io/put-yoga/landing/woven.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='black'/%3E%3Cpath d='M32 2Q34 30 60 32Q34 34 32 62Q30 34 4 32Q30 30 32 2' fill='%23ebc795'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="page.css?v=1">
-<script defer src="page.js?v=1"></script><script defer src="weave.js?v=1"></script>
+<link rel="stylesheet" href="page.css?v=path2">
+<script defer src="page.js?v=path2"></script><script defer src="weave.js?v=1"></script>
 </head>
 <body>
 <header>
  <a href="#top" id="logo" aria-label="YOGAPATH"><span class="om">ॐ</span><span>YOGAPATH</span></a>
- <nav id="nav"><a href="#prologue" data-k="nav.0">Пролог</a><a href="#world" data-k="nav.1">Воплощения</a><a href="#manifest" data-k="nav.2">Манифест</a><a href="#roadmap" data-k="nav.3">О проекте</a></nav>
+ <nav id="nav"><a href="#prologue" data-k="nav.0">Об игре</a><a href="#world" data-k="nav.1">Воплощения</a><a href="#manifest" data-k="nav.2">Манифест</a><a href="#roadmap" data-k="nav.3">О проекте</a></nav>
  <div class="tools"><div class="lang"><button data-set="ru" class="on">RU</button><button data-set="en">EN</button></div>
  <button id="motion" aria-label="Остановить движение" data-paused="false"><svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor"><path class="stop" d="M5 3h3v14H5zM12 3h3v14h-3z"/><path class="go" d="M5 2l12 8-12 8z"/></svg></button>
  <button id="burger" aria-controls="nav" aria-expanded="false" aria-label="Меню"><i></i><i></i></button></div>
@@ -28,33 +28,57 @@
 <section id="top">
  <canvas id="halo" aria-hidden="true"></canvas>
  <h1 aria-label="YOGAPATH"><canvas id="wordmark" width="1620" height="220" aria-hidden="true">YOGAPATH</canvas></h1>
- <p class="motto" data-k="motto">Мир откликается тебе</p>
+ <p class="motto" data-k="tagline">Путь йога</p>
  <canvas id="figure" role="img" aria-label="Медитирующая фигура из знаков деванагари"></canvas>
  <div class="actions"><a class="primary" href="../novella/" data-k="play">Начать пролог</a><a class="textlink" href="#manifest" data-k="read">Читать манифест</a></div>
 </section>
 <section id="prologue" class="wrap section">
- <div class="intro"><div class="eyebrow" data-k="hero">Интерактивная новелла о йоге</div><h2 data-k="title">Сотворить вселенную</h2><p data-k="intro">В YOGAPATH ты участвуешь в сотворении мира. Сначала у тебя есть только голос или прикосновение. Чуть позже тебе предстоит выбрать, кем войти в этот мир.</p></div>
- <div class="steps"><article><span aria-hidden="true" class="om">अ</span><h3 data-k="steps.0.0">Звучание</h3><p data-k="steps.0.1">Веди звук от «А» через «У» к «М». Если хочется играть в тишине, выбери «Касанием» и удерживай знак.</p></article><article><span aria-hidden="true" class="om">उ</span><h3 data-k="steps.1.0">Пауза</h3><p data-k="steps.1.1">Звук исчезает. На мгновение остаётся вибрация. Дай ей стихнуть.</p></article><article><span aria-hidden="true" class="om">म</span><h3 data-k="steps.2.0">Пять стихий</h3><p data-k="steps.2.1">Коснись экрана. С каждым касанием сквозь ткань знаков проходит новая волна цвета. Так проявляются пространство, воздух, огонь, вода и земля.</p></article></div>
+ <div class="intro"><div class="eyebrow" data-k="hero">Игра для самопознания</div><h2 data-k="title">Как начинается путь</h2><p data-k="intro">Сначала ты создаёшь вселенную. Затем выбираешь одно из четырёх воплощений. До этого момента уже можно дойти в открытом прологе. Дальше у каждого воплощения будет своя история, и ты сможешь прожить её в удобном для тебя темпе.</p></div>
+ <div class="steps"><article><span aria-hidden="true" class="thread"></span><h3 data-k="steps.0.0">История</h3><p data-k="steps.0.1">Чьи-то слова задевают тебя. Что захочется сделать в первую секунду? В игре ты сможешь выбрать, как ответить, и увидеть, что изменится после твоего решения.</p></article><article><span aria-hidden="true" class="thread"></span><h3 data-k="steps.1.0">Практика</h3><p data-k="steps.1.1">В одних эпизодах ты сможешь отложить телефон и выполнить асану. В других тебя ждут медитации, упражнения на внимание и концентрацию, практики с голосом.</p></article><article><span aria-hidden="true" class="thread"></span><h3 data-k="steps.2.0">Традиции йоги</h3><p data-k="steps.2.1">Вопросы, которые возникнут по ходу игры, познакомят тебя с разными традициями йоги. Мы будем читать фрагменты Упанишад и других текстов и возвращаться к тому, что ты переживаешь в игре.</p></article></div>
 </section>
 <section id="world" class="section">
- <div class="intro"><div class="eyebrow" data-k="nav.1">Воплощения</div><h2 data-k="question">Кем ты придёшь в мир?</h2><p class="hint" data-k="directions">Коснись ленты, чтобы узнать о ней. Сам выбор ты сделаешь в прологе.</p></div>
+ <div class="intro"><div class="eyebrow" data-k="nav.1">Воплощения</div><h2 data-k="question">Кем ты придёшь в мир?</h2><p class="hint" data-k="directions">Здесь можно познакомиться со всеми четырьмя направлениями. Выбор воплощения ждёт тебя в конце пролога.</p></div>
  <div class="ribbons">
  <canvas id="stream" data-active="-1" aria-hidden="true"></canvas>
  <button class="path p0" data-index="0" aria-pressed="false" aria-controls="story"><span data-k="paths.0.0">Человек</span><small data-k="paths.0.1">Среди людей</small></button><button class="path p1" data-index="1" aria-pressed="false" aria-controls="story"><span data-k="paths.1.0">Природа</span><small data-k="paths.1.1">Жизнь вдали от человека</small></button><button class="path p2" data-index="2" aria-pressed="false" aria-controls="story"><span data-k="paths.2.0">Сказания</span><small data-k="paths.2.1">Мир древних преданий</small></button><button class="path p3" data-index="3" aria-pressed="false" aria-controls="story"><span data-k="paths.3.0">Неведомое</span><small data-k="paths.3.1">Выйти за пределы</small></button>
  </div>
- <div id="story" aria-live="polite"><p data-k="manifest.12">Каждое воплощение — самостоятельная история.</p><p data-k="manifest.13">И ничто не объясняет тебе заранее, кем ты должен стать.</p></div>
+ <div id="story" aria-live="polite"><p data-k="manifest.7">Каждое воплощение — самостоятельная история.</p><p data-k="manifest.8">И ничто не объясняет тебе заранее, кем ты должен стать.</p></div>
 </section>
 <section class="section wrap" id="manifest">
- <div class="intro"><div class="eyebrow" data-k="nav.2">Манифест</div><h2 data-k="manifest.0">Мир откликается тебе.</h2></div>
- <div class="verse"><p class="v1" data-k="manifest.1">До появления света не существовало даже темноты.</p><p class="v2" data-k="manifest.2">И всё же — нечто было готово откликнуться.</p><p class="v3" data-k="manifest.3">Едва различимый импульс нарушил неподвижность. Из него родилось первое движение.</p><p class="v4" data-k="manifest.4">А теперь нужен твой голос. Или прикосновение.</p><div id="full" hidden><p class="v5" data-k="manifest.5">Ты тянешь «А». Звук меняется, переходит в «У», смыкается в «М». Когда губы уже сомкнуты, ты ещё чувствуешь вибрацию.</p><p class="v6" data-k="manifest.6">Побудь здесь, пока и она не исчезнет.</p><p class="v7" data-k="manifest.7">Один знак касается другого. Между ними впервые возникает расстояние. Пространство, воздух, огонь, вода, земля. У мира появляются очертания. А у тебя?</p><p class="v8" data-k="manifest.8">Ты можешь прийти в человеческом облике. Почувствовать жизнь среди других людей, столкнуться с их решениями, отношениями и противоречиями.</p><p class="v9" data-k="manifest.9">Или оказаться частью мира природы — воспринимать происходящее через движение, инстинкты и ритмы жизни, не похожие на человеческие.</p><p class="v10" data-k="manifest.10">Или войти в мифологический мир, в котором память, вода и древние истории переплетаются, а знакомые границы возможного меняются.</p><p class="v11" data-k="manifest.11">А может быть, твоё присутствие проявится совсем иначе — не в привычном облике, а как нечто, чему пока невозможно дать имя.</p><p class="v12" data-k="manifest.12">Каждое воплощение — самостоятельная история.</p><p class="v13" data-k="manifest.13">И ничто не объясняет тебе заранее, кем ты должен стать.</p><p class="v14" data-k="manifest.14">Мир меняется от твоего присутствия.</p><p class="v15" data-k="manifest.15">Сказанное слово. Совершённое действие. Внимание к другому существу. Решение вмешаться или остановиться.</p><p class="v16" data-k="manifest.16">Всё оставляет след.</p><p class="v17" data-k="manifest.17">Через эти встречи мы исследуем философию и традиции йоги. Не как перечень правил, которые необходимо заучить, а как живые вопросы, возникающие внутри истории.</p><p class="v18" data-k="manifest.18">Что означает ненасилие, когда наши действия неизбежно затрагивают других?</p><p class="v19" data-k="manifest.19">Где проходит граница между намерением и последствием?</p><p class="v20" data-k="manifest.20">Можно ли услышать то, что прежде заглушало собственное звучание?</p><p class="v21" data-k="manifest.21">Здесь нет счётчика духовного превосходства.</p><p class="v22" data-k="manifest.22">Мы не предлагаем соревноваться в осознанности или искать единственный правильный способ существования.</p><p class="v23" data-k="manifest.23">Иногда ты будешь двигаться.</p><p class="v24" data-k="manifest.24">Иногда — выбирать.</p><p class="v25" data-k="manifest.25">Иногда — дышать, звучать или наблюдать.</p><p class="v26" data-k="manifest.26">А иногда важнейшим действием станет пауза.</p><p class="v27" data-k="manifest.27">Мир YOGAPATH соткан из мельчайших знаков. Они соединяются в линии, фигуры, существ, пейзажи и целые пространства. В них скрываются истории, которые открываются постепенно.</p><p class="v28" data-k="manifest.28">Эту вселенную вдохновляют йогические тексты, философские традиции, мифология и искусство. Мы исследуем их с уважением, сохраняя различие между первоисточниками и авторским художественным прочтением.</p><p class="v29" data-k="manifest.29">YOGAPATH не обещает сделать тебя другим человеком.</p><p class="v30" data-k="manifest.30">Она предлагает войти в историю и заметить, как ты встречаешься с миром.</p><p class="v31" data-k="manifest.31">Практика и есть игра.</p><p class="v32" data-k="manifest.32">Мир соткан из знаков.</p><p class="v33" data-k="manifest.33">Без спешки.</p><p class="v34" data-k="manifest.34">YOGAPATH — an independent world by Karuneshvari.</p></div></div>
- <div class="reader"><button class="textlink" id="expand" aria-controls="full" aria-expanded="false"><span data-k="more">Читать целиком</span></button><button class="textlink copy" data-share="manifest" data-k="copy">Скопировать ссылку</button></div>
+ <div class="intro"><div class="eyebrow" data-k="nav.2">Манифест</div><h2 data-k="manifest.0">Путь йога</h2></div>
+ <div class="verse">
+  <p class="v1" data-k="manifest.1">Я создаю YOGAPATH как игру для самопознания. Возможно, именно с неё начнётся твоё знакомство с йогой. А если ты уже практикуешь, мне хочется предложить тебе ещё один способ исследовать себя.</p>
+  <p class="v2" data-k="manifest.2">Для меня путь йога начинается с интереса к тому, как я живу. Как чувствую своё тело. Куда уходит моё внимание. Что происходит со мной рядом с другими людьми. И как я поступаю, когда у меня есть выбор.</p>
+  <p class="v3" data-k="manifest.3">Я хочу поделиться с тобой тем, как сама проживаю этот путь. И мне очень интересно, каким он окажется у тебя.</p>
+  <p class="v4" data-k="manifest.4">Сначала ты создаёшь вселенную. А потом выбираешь, кем в неё войти.</p>
+  <p class="v5" data-k="manifest.5">Ты можешь прийти в человеческом облике и прожить жизнь среди других людей. Можешь оказаться в мире природы, где о приближении перемен узнаёшь по тому, как вдруг стихает всё вокруг.</p>
+  <p class="v6" data-k="manifest.6">Можешь войти в мир сказаний, где переплетаются память, вода и древние истории. Или шагнуть в неведомое и какое-то время побыть без имени.</p>
+  <p class="v7" data-k="manifest.7">Каждое воплощение — самостоятельная история.</p>
+  <p class="v8" data-k="manifest.8">И ничто не объясняет тебе заранее, кем ты должен стать.</p>
+  <p class="v9" data-k="manifest.9">Ты сможешь идти в своём темпе. Остановиться на одном вопросе. Вернуться к нему через несколько дней и обнаружить, что сегодня тебе хочется ответить совсем иначе.</p>
+  <p class="v10" data-k="manifest.10">Мне хочется, чтобы игра продолжалась и тогда, когда ты откладываешь телефон.</p>
+  <p class="v11" data-k="manifest.11">Представь, ты выполняешь асану. Стоишь на одной ноге, стараешься удержать равновесие. И вдруг вторая стопа касается пола.</p>
+  <p class="v12" data-k="manifest.12">Что ты скажешь себе в эту секунду?</p>
+  <p class="v13" data-k="manifest.13">Может быть, мелькнёт мысль «Опять не получилось». Может быть, ты рассмеёшься. А может, впервые заметишь, как сильно всё это время пальцы опорной ноги цеплялись за пол.</p>
+  <p class="v14" data-k="manifest.14">Мне интересно, как ты обходишься с собой в эту секунду. И как часто ты делаешь то же самое в жизни, когда что-то идёт не по плану.</p>
+  <p class="v15" data-k="manifest.15">Так через движение можно начать узнавать себя. У кого-то входом в практику станет медитация. У кого-то — работа с голосом, наблюдение за тем, как движется внимание, или попытка сосредоточиться на одной точке.</p>
+  <p class="v16" data-k="manifest.16">А бывает, что вопрос о йоге возникает посреди самой обыкновенной встречи.</p>
+  <p class="v17" data-k="manifest.17">Ты видишь, как один человек обижает другого. Вмешаться? Промолчать? И если ты промолчишь, кого убережёт твоё молчание?</p>
+  <p class="v18" data-k="manifest.18">Так в твоей истории может возникнуть вопрос об ахимсе — ненасилии.</p>
+  <p class="v19" data-k="manifest.19">Мне хочется исследовать вместе с тобой разные традиции йоги. Однажды, прожив несколько совсем разных жизней, мы сможем открыть Упанишады с вопросом, который родился у нас в игре.</p>
+  <p class="v20" data-k="manifest.20">Если меняются тело, имя, целая жизнь, что я по-прежнему называю «я»?</p>
+  <p class="v21" data-k="manifest.21">И, может быть, к какой-то из прочитанных строк ты вернёшься гораздо позже. Когда в твоей собственной жизни произойдёт что-то, что позволит тебе понять её по-своему.</p>
+  <p class="v22" data-k="manifest.22">Для меня в этот момент игра продолжается.</p>
+  <p class="v23" data-k="manifest.23">Карина Карунешвари</p>
+ </div>
+ <div class="reader"><button class="textlink copy" data-share="manifest" data-k="copy">Скопировать ссылку</button></div>
 </section>
 <section class="wrap section about" id="roadmap">
  <div><div class="eyebrow" data-k="nav.3">О проекте</div><h2 data-k="roadmap.heading">Где мы сейчас</h2></div>
- <div><div id="stages"><div class="stage"><small>готово</small><h3>Пролог открыт</h3><p>Можно пройти весь путь от заставки до выбора воплощения. Здесь заканчивается доступный фрагмент.</p></div><div class="stage"><small>сейчас</small><h3>Первая история</h3><p>Мы работаем над тем, как человек впервые увидит мир и встретится с другими людьми.</p></div><div class="stage"><small>дальше</small><h3>Ранний доступ</h3><p>Запись на следующий тест пока закрыта. Пролог уже можно пройти без регистрации.</p></div></div><details><summary data-k="source">Традиция и авторский замысел</summary><p data-k="origin">В прологе Шива назван сознанием, а Шакти — силами его проявления. Так мы вводим вопрос о том, как из неподвижности возникает действие. Движение знаков и ответ мира на прикосновение — наше художественное прочтение этой встречи.</p></details></div>
+ <div><div id="stages"><div class="stage"><small>готово</small><h3>Пролог открыт</h3><p>Можно пройти весь путь от заставки до выбора воплощения. Здесь заканчивается доступный фрагмент.</p></div><div class="stage"><small>сейчас</small><h3>Первая история</h3><p>Сейчас мы создаём человеческий мир и его первые встречи. В последующих главах появятся телесные практики, медитации и знакомство с текстами йоги.</p></div><div class="stage"><small>дальше</small><h3>Ранний доступ</h3><p>Запись на следующий тест пока закрыта. Пролог уже можно пройти без регистрации.</p></div></div><details><summary data-k="source">Как в игре появятся Упанишады</summary><p data-k="origin">В будущих историях рядом с фрагментом текста мы укажем его источник и перевод. Вопросы, встречи и игровые сцены — авторское прочтение Карины Карунешвари. В открытом прологе этих эпизодов пока нет.</p></details></div>
 </section>
 <section class="section wrap" id="donate">
- <div class="om" aria-hidden="true">ॐ</div><h2 data-k="manifest.31">Практика и есть игра.</h2>
+ <div class="eyebrow" data-k="motto">Мир откликается тебе</div><h2 data-k="closing">Практика и есть игра.</h2>
  <div class="actions"><a href="../novella/" class="primary" data-k="play">Начать пролог</a><button class="textlink copy" data-share="game" data-k="share">Поделиться прологом</button></div>
  <div id="links"></div>
 </section>

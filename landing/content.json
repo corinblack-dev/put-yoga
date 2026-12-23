@@ -1,5 +1,5 @@
 {
-  "edition": "woven",
+  "edition": "path",
   "links": {
     "telegram": "https://t.me/ikaruneshvari",
     "instagram": "",
@@ -27,7 +27,7 @@
   ],
   "ru": {
     "nav": [
-      "Пролог",
+      "Об игре",
       "Воплощения",
       "Манифест",
       "О проекте"
@@ -35,25 +35,25 @@
     "play": "Начать пролог",
     "read": "Читать манифест",
     "motto": "Мир откликается тебе",
-    "hero": "Интерактивная новелла о йоге",
-    "title": "Сотворить вселенную",
-    "intro": "В YOGAPATH ты участвуешь в сотворении мира. Сначала у тебя есть только голос или прикосновение. Чуть позже тебе предстоит выбрать, кем войти в этот мир.",
+    "hero": "Игра для самопознания",
+    "title": "Как начинается путь",
+    "intro": "Сначала ты создаёшь вселенную. Затем выбираешь одно из четырёх воплощений. До этого момента уже можно дойти в открытом прологе. Дальше у каждого воплощения будет своя история, и ты сможешь прожить её в удобном для тебя темпе.",
     "steps": [
       [
-        "Звучание",
-        "Веди звук от «А» через «У» к «М». Если хочется играть в тишине, выбери «Касанием» и удерживай знак."
+        "История",
+        "Чьи-то слова задевают тебя. Что захочется сделать в первую секунду? В игре ты сможешь выбрать, как ответить, и увидеть, что изменится после твоего решения."
       ],
       [
-        "Пауза",
-        "Звук исчезает. На мгновение остаётся вибрация. Дай ей стихнуть."
+        "Практика",
+        "В одних эпизодах ты сможешь отложить телефон и выполнить асану. В других тебя ждут медитации, упражнения на внимание и концентрацию, практики с голосом."
       ],
       [
-        "Пять стихий",
-        "Коснись экрана. С каждым касанием сквозь ткань знаков проходит новая волна цвета. Так проявляются пространство, воздух, огонь, вода и земля."
+        "Традиции йоги",
+        "Вопросы, которые возникнут по ходу игры, познакомят тебя с разными традициями йоги. Мы будем читать фрагменты Упанишад и других текстов и возвращаться к тому, что ты переживаешь в игре."
       ]
     ],
     "question": "Кем ты придёшь в мир?",
-    "directions": "Коснись ленты, чтобы узнать о ней. Сам выбор ты сделаешь в прологе.",
+    "directions": "Здесь можно познакомиться со всеми четырьмя направлениями. Выбор воплощения ждёт тебя в конце пролога.",
     "paths": [
       [
         "Человек",
@@ -77,48 +77,37 @@
       ]
     ],
     "manifest": [
-      "Мир откликается тебе.",
-      "До появления света не существовало даже темноты.",
-      "И всё же — нечто было готово откликнуться.",
-      "Едва различимый импульс нарушил неподвижность. Из него родилось первое движение.",
-      "А теперь нужен твой голос. Или прикосновение.",
-      "Ты тянешь «А». Звук меняется, переходит в «У», смыкается в «М». Когда губы уже сомкнуты, ты ещё чувствуешь вибрацию.",
-      "Побудь здесь, пока и она не исчезнет.",
-      "Один знак касается другого. Между ними впервые возникает расстояние. Пространство, воздух, огонь, вода, земля. У мира появляются очертания. А у тебя?",
-      "Ты можешь прийти в человеческом облике. Почувствовать жизнь среди других людей, столкнуться с их решениями, отношениями и противоречиями.",
-      "Или оказаться частью мира природы — воспринимать происходящее через движение, инстинкты и ритмы жизни, не похожие на человеческие.",
-      "Или войти в мифологический мир, в котором память, вода и древние истории переплетаются, а знакомые границы возможного меняются.",
-      "А может быть, твоё присутствие проявится совсем иначе — не в привычном облике, а как нечто, чему пока невозможно дать имя.",
+      "Путь йога",
+      "Я создаю YOGAPATH как игру для самопознания. Возможно, именно с неё начнётся твоё знакомство с йогой. А если ты уже практикуешь, мне хочется предложить тебе ещё один способ исследовать себя.",
+      "Для меня путь йога начинается с интереса к тому, как я живу. Как чувствую своё тело. Куда уходит моё внимание. Что происходит со мной рядом с другими людьми. И как я поступаю, когда у меня есть выбор.",
+      "Я хочу поделиться с тобой тем, как сама проживаю этот путь. И мне очень интересно, каким он окажется у тебя.",
+      "Сначала ты создаёшь вселенную. А потом выбираешь, кем в неё войти.",
+      "Ты можешь прийти в человеческом облике и прожить жизнь среди других людей. Можешь оказаться в мире природы, где о приближении перемен узнаёшь по тому, как вдруг стихает всё вокруг.",
+      "Можешь войти в мир сказаний, где переплетаются память, вода и древние истории. Или шагнуть в неведомое и какое-то время побыть без имени.",
       "Каждое воплощение — самостоятельная история.",
       "И ничто не объясняет тебе заранее, кем ты должен стать.",
-      "Мир меняется от твоего присутствия.",
-      "Сказанное слово. Совершённое действие. Внимание к другому существу. Решение вмешаться или остановиться.",
-      "Всё оставляет след.",
-      "Через эти встречи мы исследуем философию и традиции йоги. Не как перечень правил, которые необходимо заучить, а как живые вопросы, возникающие внутри истории.",
-      "Что означает ненасилие, когда наши действия неизбежно затрагивают других?",
-      "Где проходит граница между намерением и последствием?",
-      "Можно ли услышать то, что прежде заглушало собственное звучание?",
-      "Здесь нет счётчика духовного превосходства.",
-      "Мы не предлагаем соревноваться в осознанности или искать единственный правильный способ существования.",
-      "Иногда ты будешь двигаться.",
-      "Иногда — выбирать.",
-      "Иногда — дышать, звучать или наблюдать.",
-      "А иногда важнейшим действием станет пауза.",
-      "Мир YOGAPATH соткан из мельчайших знаков. Они соединяются в линии, фигуры, существ, пейзажи и целые пространства. В них скрываются истории, которые открываются постепенно.",
-      "Эту вселенную вдохновляют йогические тексты, философские традиции, мифология и искусство. Мы исследуем их с уважением, сохраняя различие между первоисточниками и авторским художественным прочтением.",
-      "YOGAPATH не обещает сделать тебя другим человеком.",
-      "Она предлагает войти в историю и заметить, как ты встречаешься с миром.",
-      "Практика и есть игра.",
-      "Мир соткан из знаков.",
-      "Без спешки.",
-      "YOGAPATH — an independent world by Karuneshvari."
+      "Ты сможешь идти в своём темпе. Остановиться на одном вопросе. Вернуться к нему через несколько дней и обнаружить, что сегодня тебе хочется ответить совсем иначе.",
+      "Мне хочется, чтобы игра продолжалась и тогда, когда ты откладываешь телефон.",
+      "Представь, ты выполняешь асану. Стоишь на одной ноге, стараешься удержать равновесие. И вдруг вторая стопа касается пола.",
+      "Что ты скажешь себе в эту секунду?",
+      "Может быть, мелькнёт мысль «Опять не получилось». Может быть, ты рассмеёшься. А может, впервые заметишь, как сильно всё это время пальцы опорной ноги цеплялись за пол.",
+      "Мне интересно, как ты обходишься с собой в эту секунду. И как часто ты делаешь то же самое в жизни, когда что-то идёт не по плану.",
+      "Так через движение можно начать узнавать себя. У кого-то входом в практику станет медитация. У кого-то — работа с голосом, наблюдение за тем, как движется внимание, или попытка сосредоточиться на одной точке.",
+      "А бывает, что вопрос о йоге возникает посреди самой обыкновенной встречи.",
+      "Ты видишь, как один человек обижает другого. Вмешаться? Промолчать? И если ты промолчишь, кого убережёт твоё молчание?",
+      "Так в твоей истории может возникнуть вопрос об ахимсе — ненасилии.",
+      "Мне хочется исследовать вместе с тобой разные традиции йоги. Однажды, прожив несколько совсем разных жизней, мы сможем открыть Упанишады с вопросом, который родился у нас в игре.",
+      "Если меняются тело, имя, целая жизнь, что я по-прежнему называю «я»?",
+      "И, может быть, к какой-то из прочитанных строк ты вернёшься гораздо позже. Когда в твоей собственной жизни произойдёт что-то, что позволит тебе понять её по-своему.",
+      "Для меня в этот момент игра продолжается.",
+      "Карина Карунешвари"
     ],
     "more": "Читать целиком",
     "less": "Свернуть манифест",
     "copy": "Скопировать ссылку",
     "copied": "Ссылка скопирована",
-    "source": "Традиция и авторский замысел",
-    "origin": "В прологе Шива назван сознанием, а Шакти — силами его проявления. Так мы вводим вопрос о том, как из неподвижности возникает действие. Движение знаков и ответ мира на прикосновение — наше художественное прочтение этой встречи.",
+    "source": "Как в игре появятся Упанишады",
+    "origin": "В будущих историях рядом с фрагментом текста мы укажем его источник и перевод. Вопросы, встречи и игровые сцены — авторское прочтение Карины Карунешвари. В открытом прологе этих эпизодов пока нет.",
     "roadmap": {
       "heading": "Где мы сейчас",
       "items": [
@@ -128,7 +117,7 @@
         },
         {
           "t": "Первая история",
-          "d": "Мы работаем над тем, как человек впервые увидит мир и встретится с другими людьми."
+          "d": "Сейчас мы создаём человеческий мир и его первые встречи. В последующих главах появятся телесные практики, медитации и знакомство с текстами йоги."
         },
         {
           "t": "Ранний доступ",
@@ -144,11 +133,13 @@
     "archive": "Первый прототип · архив",
     "back": "К началу",
     "close": "Закрыть",
-    "menu": "Меню"
+    "menu": "Меню",
+    "tagline": "Путь йога",
+    "closing": "Практика и есть игра."
   },
   "en": {
     "nav": [
-      "Prologue",
+      "The game",
       "Incarnations",
       "Manifesto",
       "About"
@@ -156,25 +147,25 @@
     "play": "Play in Russian",
     "read": "Read the manifesto",
     "motto": "The world responds to you",
-    "hero": "An interactive story about yoga",
-    "title": "Create a universe",
-    "intro": "In YOGAPATH, you take part in the creation of a world. At first, all you have is your voice or your touch. Soon you’ll choose how to enter that world.",
+    "hero": "A game of self-discovery",
+    "title": "How the journey begins",
+    "intro": "You create a universe and choose one of four incarnations. That’s how far you can go in the open prologue today. Each incarnation will unfold into a story you can explore at your own pace.",
     "steps": [
       [
-        "Sound",
-        "Let the sound move from A through U to M. To play in silence, choose “Касанием” (touch) and hold the sign."
+        "Story",
+        "Someone’s words sting. What’s your first impulse? You’ll choose how to respond and see how your decision changes what happens next."
       ],
       [
-        "The pause",
-        "The sound fades. For a moment you can still feel the vibration. Give it time to settle."
+        "Practice",
+        "Some episodes will invite you to put your phone down and explore an asana. Others will offer meditation, exercises in attention and concentration, or a chance to work with your voice."
       ],
       [
-        "Five elements",
-        "Tap the screen. Each touch sends a new wave of colour through the woven signs. Space, air, fire, water and earth emerge."
+        "Yoga traditions",
+        "Questions that arise as you play will introduce you to different traditions of yoga. We’ll read passages from the Upanishads and other texts, then return to what you experienced in the game."
       ]
     ],
     "question": "How will you enter the world?",
-    "directions": "Touch a ribbon to explore it. You’ll make your choice in the prologue.",
+    "directions": "Explore all four possibilities here. You’ll make your choice at the end of the prologue.",
     "paths": [
       [
         "Human",
@@ -198,48 +189,37 @@
       ]
     ],
     "manifest": [
-      "The world responds to you.",
-      "Before light appeared, even darkness did not exist.",
-      "And yet something was ready to respond.",
-      "A barely perceptible impulse disturbed the stillness. From it came the first movement.",
-      "Now the world needs your voice. Or your touch.",
-      "You sustain an A. It becomes a U and closes into an M. Your lips are together and you can still feel the vibration.",
-      "Stay here until that, too, fades.",
-      "One sign touches another. For the first time, there is a distance between them. Space, air, fire, water, earth. The world is taking shape. What about you?",
-      "You might arrive in human form. You might live among others and come up against their decisions, relationships and contradictions.",
-      "Or you might become part of the natural world, sensing it through movement, instinct and rhythms of life unlike our own.",
-      "Or enter a world of myth where memory, water and ancient stories intertwine, and the boundaries of what is possible shift.",
-      "Perhaps your presence will take an entirely different form, one that has no name yet.",
+      "The path of a yogi",
+      "I’m creating YOGAPATH as a game of self-discovery. It might be your first encounter with yoga. If you already practise, I’d like to offer you another way to explore who you are.",
+      "For me, the path of a yogi begins with curiosity about how I live. How I feel in my body. Where my attention goes. What happens to me around other people. And what I do when I have a choice.",
+      "I want to share what walking this path feels like for me. And I’m curious to see what it will be like for you.",
+      "First you create a universe. Then you choose how to enter it.",
+      "You can take human form and live among other people. You can enter the natural world, where a sudden hush tells you that something is about to change.",
+      "You can step into a world of legends where water, memory and ancient stories intertwine. Or venture into the unknown and spend a little time without a name.",
       "Each incarnation is a story of its own.",
       "Nothing tells you in advance who you should become.",
-      "Your presence changes the world.",
-      "A word spoken. An action taken. The attention you give another living being. A decision to intervene or to stop.",
-      "Everything leaves a trace.",
-      "Through these encounters we explore the philosophy and traditions of yoga. Questions come alive as the story unfolds.",
-      "What does nonviolence mean when our actions inevitably affect others?",
-      "Where is the boundary between intention and consequence?",
-      "Can you hear what the sound of your own voice once drowned out?",
-      "There is no spiritual score here.",
-      "We invite you to let go of competition and the search for a single right way to live.",
-      "Sometimes you will move.",
-      "Sometimes you will choose.",
-      "Sometimes you will breathe, make a sound or simply watch.",
-      "And sometimes the most important thing you do will be to pause.",
-      "The world of YOGAPATH is woven from tiny signs. They form lines, figures, beings, landscapes and entire spaces. Stories lie hidden in them, unfolding little by little.",
-      "Yogic texts, philosophical traditions, mythology and art inspire this universe. We explore them with care, distinguishing original sources from our artistic interpretations.",
-      "YOGAPATH makes no promise to turn you into someone else.",
-      "It invites you into a story to notice how you meet the world.",
-      "Practice is the game.",
-      "The world is woven from signs.",
-      "Take your time.",
-      "YOGAPATH — an independent world by Karuneshvari."
+      "You’ll be able to go at your own pace. Linger over a question. Come back to it days later and find that today you want to give an entirely different answer.",
+      "I want you to be able to put your phone down and still be playing.",
+      "Imagine you’re practising an asana. You’re standing on one leg, trying to keep your balance. Suddenly your other foot touches the floor.",
+      "What do you say to yourself in that instant?",
+      "Maybe it’s “I got it wrong again.” Maybe you laugh. Or perhaps for the first time you notice how tightly the toes of your standing foot have been gripping the floor.",
+      "I’m curious about how you treat yourself in that moment. And how often you respond in much the same way when life takes an unexpected turn.",
+      "Movement can be a way of getting to know yourself. For someone else, practice might begin with meditation, working with their voice, noticing where their attention goes or trying to focus on a single point.",
+      "Sometimes a question about yoga comes up in the middle of an ordinary encounter.",
+      "You see someone mistreating another person. Do you step in? Stay silent? If you say nothing, whom does your silence protect?",
+      "That might be how the question of ahimsa, or nonviolence, enters your story.",
+      "I’d like us to explore different traditions of yoga together. One day, after living several very different lives, we might open the Upanishads with a question that came to us as we played.",
+      "When my body, my name, my whole life change, what do I still call “I”?",
+      "You might find yourself returning to a line you read long afterwards, when something happens in your own life that lets you understand it in your own way.",
+      "For me, that’s the moment the game continues.",
+      "Karina Karuneshvari"
     ],
     "more": "Read in full",
     "less": "Close the manifesto",
     "copy": "Copy link",
     "copied": "Link copied",
-    "source": "Tradition and interpretation",
-    "origin": "The prologue introduces Shiva as consciousness and Shakti as the powers through which it manifests. How can action spring from stillness? The moving signs and the way the world responds to touch are our artistic interpretation of that encounter.",
+    "source": "How the Upanishads will appear in the game",
+    "origin": "In future stories, passages will be accompanied by their sources and translation credits. The questions, encounters and scenes are Karina Karuneshvari’s artistic interpretation. These episodes are still in development.",
     "roadmap": {
       "heading": "Where we are",
       "items": [
@@ -249,7 +229,7 @@
         },
         {
           "t": "The first story",
-          "d": "We’re working on a human being’s first glimpse of the world and their encounters with others."
+          "d": "We’re creating the human world and its first encounters. Later chapters will bring in physical practice, meditation and readings from the traditions of yoga."
         },
         {
           "t": "Early access",
@@ -265,6 +245,8 @@
     "archive": "First prototype · archive",
     "back": "Back to top",
     "close": "Close",
-    "menu": "Menu"
+    "menu": "Menu",
+    "tagline": "The path of a yogi",
+    "closing": "Practice is the game."
   }
 }
