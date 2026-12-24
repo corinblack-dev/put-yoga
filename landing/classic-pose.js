@@ -12,7 +12,7 @@ const palette=colors.map(rgb);
 const sheet=(w,h)=>{const a=document.createElement('canvas');a.width=w;a.height=h;return a};
 const CELL=32,atlas=sheet(CELL*glyphs.length,CELL),ink=atlas.getContext('2d');
 const fontsReady=document.fonts.load('26px Devanagari').catch(()=>[]);
-const markSize=7.27;
+const markSize=6.85;
 const compensation=new Float32Array(glyphs.length).fill(1);
 function makeAtlas(){
  ink.clearRect(0,0,atlas.width,CELL);
@@ -38,7 +38,7 @@ function makeAtlas(){
  // weights add to one across adjacent cells and die off at the cell edges.
  const image=ink.getImageData(0,0,atlas.width,CELL),pixels=image.data;
  const spread=new Float32Array(CELL),target=126;
- const share=.31,span=CELL*pitch/markSize;
+ const share=.49,span=CELL*pitch/markSize;
  const floor=255*target/(span*span);
  for(let i=0;i<CELL;i++){
   const r=Math.abs(i+.5-CELL/2)/span;
@@ -228,8 +228,8 @@ function makeField(W,H,scale,cy){
  for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){
   const gx=x0+col,gy=y0+row,id=sourceIndex(gx,gy),p=anchors[id],v=body[id];
   const k=gx+gy*7307+1059943;
-  const x=(gx+.5)*pitch+3.03*bearing(gx,gy)+.78*offsetNoise(2*k);
-  const y=(gy+.5)*pitch+1.29*offsetNoise(2*k+1)+.31*bearing(gy,gx);
+  const x=(gx+.5)*pitch+2.1*bearing(gx,gy)+1.55*offsetNoise(2*k);
+  const y=(gy+.5)*pitch+1.68*offsetNoise(2*k+1)+1.16*bearing(gy,gx);
   const sample=material(x,y,k*17),tint=palette[sample[2]],base=p?v.tint:tint;
   const alpha=Math.min(1,Math.max(.26,sample[3])*1.03);
   const i=p?first:extra;
