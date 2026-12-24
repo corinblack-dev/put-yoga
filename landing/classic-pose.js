@@ -140,9 +140,10 @@ function meditate(){
  const rand=rng(48410),mask=silhouette(),map=guide();
  const signs=set.pose;
  const plate=canvas(W*3,H*3),g=plate.getContext('2d');
+ // Fired clay in shadow, rose copper in the brightest strokes and falling glints.
  function ink(t){
   t=clamp(t);
-  return 'rgb('+[min(255,round(28+t*309)),round(14+237*t),round(7+111*t+102*t**3)].join(',')+')';
+  return 'rgb('+[round(27+312*t-86*t*t),round(10+132*t+44*t**3),round(8+75*t+65*t**3)].join(',')+')';
  }
  // A fine lining of tiny type carries the edge through spaces between large letters.
  // Use physical pixel coordinates for every stamp, including when a browser flushes its text buffer.

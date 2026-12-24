@@ -140,7 +140,13 @@ all('.path').forEach((b,i)=>b.onclick=e=>{
 });
 all('.copy').forEach(b=>b.onclick=async()=>{
  if(!C||EDIT)return;
- const url=new URL(b.dataset.share==='game'?'../novella/':'./?lang='+LANG+'#manifest',location.href).href;
+ // Always share the public cover or the published prologue, never a scrolled section.
+ const game=new URL($('a[data-k="play"]').href);
+ const manifest=new URL('./',location.href);
+ const version=game.searchParams.get('v');
+ if(version)manifest.searchParams.set('v',version);
+ manifest.searchParams.set('lang',LANG);
+ const url=b.dataset.share==='game'?game.href:manifest.href;
  try{await navigator.clipboard.writeText(url);toast(C[LANG].copied)}
  catch{window.prompt(C[LANG].copy,url)}
 });
