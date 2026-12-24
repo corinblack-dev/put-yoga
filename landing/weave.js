@@ -13,7 +13,7 @@ const uMicroBounds=[-40, 13, 529, 623];
 const mMicroPath=new Path2D("M153 162Q128 162 103.5 179.5Q79 197 63.0 223.5Q47 250 47 277Q47 308 68.5 317.5Q90 327 119 328V555H0L-40 612V623H556L596 564V555H471V-6H461L396 42V248Q374 249 323.0 250.5Q272 252 212 252Q208 252 203.5 252.0Q199 252 194 252V208Q194 184 183.0 173.0Q172 162 153 162ZM194 327Q264 324 320.5 316.5Q377 309 396 306V555H194Z");
 const mMicroBounds=[-40, -6, 596, 623];
 const cosmicShapes=[["M231 126Q185 126 154.5 142.0Q124 158 98 183Q71 209 55.0 240.0Q39 271 39 308Q39 352 61.5 384.0Q84 416 119.0 433.5Q154 451 193 451Q245 451 281.5 434.0Q318 417 343 398V555H0L-40 612V623H711L751 564V555H418V363Q441 382 466.0 394.0Q491 406 520 406Q552 406 578.0 393.0Q604 380 626 360Q649 338 661.5 308.0Q674 278 674 236Q674 194 653.5 150.5Q633 107 605 76L537 125Q552 145 569.5 170.0Q587 195 599.5 223.5Q612 252 612 282Q612 309 597.0 326.0Q582 343 557 343Q520 343 483.5 314.5Q447 286 418 254V-6H409L343 42V174Q323 154 294.5 140.0Q266 126 231 126ZM106 271Q106 240 128.0 216.5Q150 193 194 193Q236 193 274.5 217.0Q313 241 343 281V350Q293 383 235 383Q194 383 165.0 366.0Q136 349 121.0 323.5Q106 298 106 271Z",[-40,-6,751,623]],["M232 -13Q204 9 172.5 39.0Q141 69 113.5 104.5Q86 140 68.5 181.0Q51 222 51 267Q51 320 77.0 356.5Q103 393 146.5 412.0Q190 431 241 431Q278 431 314.0 427.0Q350 423 377 418V555H0L-40 613V623H538L578 564V555H453V-6H443L377 42V354Q355 356 323.5 358.0Q292 360 261 360Q194 360 161.5 325.0Q129 290 129 237Q129 197 148.0 158.0Q167 119 197.5 84.5Q228 50 263 21Z",[-40,-13,578,623]],["M142 187Q113 187 86.0 205.5Q59 224 42.5 251.5Q26 279 26 305Q26 333 45.5 352.0Q65 371 111 371Q161 371 211.0 367.0Q261 363 299.5 358.0Q338 353 353 350V555H0L-40 612V623H513L553 564V555H428V-6H418L353 42V290Q334 292 295.5 293.5Q257 295 214 295Q205 295 198.0 295.0Q191 295 182 294Q184 285 185.5 269.5Q187 254 187 237Q187 218 177.0 202.5Q167 187 142 187Z",[-40,-6,553,623]],["M298 -10Q251 29 208.5 73.5Q166 118 133.5 162.5Q101 207 82.0 247.5Q63 288 63 318Q63 372 120 372Q155 372 198 351Q210 370 214.0 393.5Q218 417 218 443Q218 472 213.5 501.0Q209 530 202 555H0L-40 612V623H374L414 564V555H268Q278 520 284.5 484.0Q291 448 291 413Q291 343 259.0 301.0Q227 259 163 251Q157 251 151.5 250.0Q146 249 141 249Q167 208 203.5 171.5Q240 135 279.5 104.0Q319 73 355 49Z",[-40,-10,414,623]],["M298 -10Q251 29 208.5 73.5Q166 118 133.5 162.5Q101 207 82.0 247.5Q63 288 63 318Q63 372 120 372Q154 372 198 351Q210 370 214.0 393.5Q218 417 218 443Q218 472 213.5 501.0Q209 530 202 555H0L-40 612V623H648L688 564V555H563V-6H553L488 42V260Q453 249 412 249Q365 249 323.5 262.0Q282 275 252 293Q220 256 163 251Q153 250 141 249Q167 208 203.5 171.5Q240 135 279.5 104.0Q319 73 355 49ZM291 413Q291 368 277 333Q298 324 322.0 318.5Q346 313 371 313Q405 313 434.5 321.0Q464 329 488 344V555H268Q278 520 284.5 484.0Q291 448 291 413Z",[-40,-10,688,623]],["M296 -109Q191 -72 130.0 -7.0Q69 58 69 143Q69 176 82.0 205.0Q95 234 118 256Q92 277 76.5 303.0Q61 329 61 358Q61 417 105.5 443.0Q150 469 214 469Q242 469 266.0 467.5Q290 466 314 463V555H0L-40 612V623H471L511 564V555H390V406Q371 408 338.0 409.5Q305 411 277 411Q193 411 161.5 387.5Q130 364 130 332Q130 304 154 283Q199 309 253 309Q303 309 335.0 293.5Q367 278 387 258Q409 236 425.0 207.5Q441 179 441 147Q441 113 427.0 87.0Q413 61 385 33L316 82Q337 99 355.5 124.0Q374 149 374 177Q374 213 348.5 229.0Q323 245 291 245Q230 245 187.0 209.0Q144 173 144 111Q144 80 160.0 46.5Q176 13 214.5 -17.5Q253 -48 321 -71Z",[-40,-109,511,623]]];
-const fontsReady=document.fonts.load('24px ScriptWords','शिव शक्ति').catch(()=>[]);
+const fontsReady=YPInk.fonts;
 function makePaths(){
  const ease=smooth;
  const microAtlas=[],glowAtlas=[],uAtlas=[],uGlowAtlas=[],mAtlas=[],mGlowAtlas=[];
@@ -66,14 +66,12 @@ const thresholdMarks=thresholdDefs.map((d,j)=>Array.from({length:thresholdRows*t
  return {u:(col+hash(k,1)*.86+row*.013)/thresholdCols,lane:((row+.5+(.5-hash(k,2))*.65)/thresholdRows)*2-1,phase:hash(k,3)*tau,size:.74+.42*hash(k,4),kind:Math.floor(hash(k,5)*cosmicAtlases.length),strength:.65+.35*hash(k,6),rate:.997+.006*hash(k,7)};
 }));
 const thresholdStars=Array.from({length:1360},(_,i)=>({x:hash(i+981000,1),y:hash(i+981000,2),size:.50+1.55*Math.pow(hash(i+981000,3),4),phase:hash(i+981000,4)*tau,warm:hash(i+981000,5)>.43,depth:hash(i+981000,6)}));
-// Crisp vector glyph atlas for the nucleus only. Existing ribbon sprites are unchanged.
-const nucleusShapes=[[microPath,microBounds],[uMicroPath,uMicroBounds],[mMicroPath,mMicroBounds],...cosmicShapes.map(([p,b])=>[new Path2D(p),b])];
-const nucleusInk=nucleusShapes.map(([shape,bounds])=>Array.from({length:8},(_,j)=>{
- const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');
- const [x0,y0,x1,y1]=bounds,scale=48/Math.max(x1-x0,y1-y0),q=j/7;
- g.translate(32,32);g.scale(scale,-scale);g.translate(-(x0+x1)/2,-(y0+y1)/2);
- g.fillStyle='rgb('+[Math.round(lerp(220,248,q)),Math.round(lerp(161,239,q)),Math.round(lerp(85,221,q))].join(',')+')';
- g.fill(shape);return c;
+// Only signs extracted from शिव and शक्ति enter this separate spiral.
+const nucleusInk=YPInk.set.origin.map(sign=>Array.from({length:8},(_,j)=>{
+ const c=YPInk.canvas(96,96),g=c.getContext('2d'),q=j/7;
+ YPInk.typeset(g,72);
+ g.fillStyle='rgb('+[Math.round(lerp(230,250,q)),Math.round(lerp(160,239,q)),Math.round(lerp(81,222,q))].join(',')+')';
+ g.fillText(sign,48,54,85);return c;
 }));
 // The marks share one motion and a single spiral of light.
 function nucleusField(count){
@@ -102,7 +100,7 @@ function firstMovement(t){
  glow.addColorStop(0,'#ffefd0');glow.addColorStop(.043,'#e1b97b');
  glow.addColorStop(.14,'#745127');glow.addColorStop(.36,'#291c0e');glow.addColorStop(1,'#0b070400');
  ctx.globalAlpha=.88+.12*pulse;ctx.fillStyle=glow;ctx.fillRect(0,0,width,height);
- const names=['शिव','शक्ति'].map((name,i)=>{
+ const names=YPInk.groups.origin.map(YPInk.word).map((name,i)=>{
   const a=angle-.62+Math.PI*i+.16*Math.sin(cycle*.48);
   return {name,x:coreX+radius*.59*Math.cos(a),y:coreY+radius*.59*Math.sin(a)};
  });
@@ -113,14 +111,14 @@ function firstMovement(t){
   const x=coreX+d*(Math.cos(a)*p.x-Math.sin(a)*p.y),y=coreY+d*(Math.sin(a)*p.x+Math.cos(a)*p.y);
   const wave=.5+.5*Math.cos(p.phase-cycle*.67);
   let alpha=p.light*(1+.1*pulse+p.contrast*(wave*wave-.375))*(1-release)*(1-ease((p.r-.9)/.10));
-  for(const name of names)alpha*=.045+.955*ease((Math.hypot((name.x-x)*.56,name.y-y)/unit-.024)/.028);
+  for(const name of names)alpha*=.045+.955*ease((Math.hypot((name.x-x)*.56,name.y-y)/unit-.031)/.03);
   if(alpha<.005)continue;
   const sz=unit*(small?.047:.036)*p.size*(1-.38*release);
   ctx.globalAlpha=clamp(alpha);ctx.drawImage(p.ink,x-sz/2,y-sz/2,sz,sz);
  }
- ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=(unit*.049)+'px ScriptWords';
+ ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=(unit*.057)+'px ValleyType';
  for(const [i,n] of names.entries()){
-  ctx.globalAlpha=.72+.24*Math.cos(cycle+i*Math.PI);ctx.fillStyle=i?'#ffcd81':'#fff4d9';
+  ctx.globalAlpha=.84+.14*Math.cos(cycle+i*Math.PI);ctx.fillStyle=i?'#ffcd81':'#fff4d9';
   ctx.fillText(n.name,n.x,n.y);
  }
  ctx.globalAlpha=1;
@@ -360,6 +358,7 @@ function drawThreshold(age,t){
  return renderPaths;
 }
 
+await fontsReady;
 const paths=makePaths(),wide=document.querySelector('#core'),stream=document.querySelector('#stream');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let frozen=reduced.matches,frame=0,lastPaint=-1,clock=17;
@@ -395,6 +394,5 @@ document.addEventListener('visibilitychange',refresh);
 addEventListener('pageshow',refresh);
 document.addEventListener('pathchange',refresh);
 document.addEventListener('language',showMotion);
-await fontsReady;
 showMotion();refresh();
 })();

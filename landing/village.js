@@ -3,7 +3,7 @@
 (()=>{
 'use strict';
 const W=600,H=780;
-const glyphs=[...'अआइईउऊऋएकखगघङचछजझञटठडढणतथदधनपफबभमयरलवशषसहॐ'];
+const {pick}=YPInk;
 const rnd=(seed)=>()=>{seed=(Math.imul(seed,1664525)+1013904223)|0;return (seed>>>0)/4294967296};
 function makeCanvas(w=W,h=H){const c=document.createElement('canvas');c.width=w;c.height=h;return c;}
 function painter(m){
@@ -13,15 +13,17 @@ function painter(m){
  const grad=(x,y,x2,y2,stops)=>{const g=m.createLinearGradient(x,y,x2,y2);stops.forEach(([n,c])=>g.addColorStop(n,c));return g;};
  return {fill,stroke,ellipse,grad};
 }
-function player(m){
+function player(m,bodyOnly=false){
  const {fill,stroke,ellipse,grad}=painter(m);
  const lit='#e5c28a', gold='#b79054', ochre='#9c7139', linen='#c6a575', cream='#e0c799', linenDark='#6b5236', brown='#372c24', dark='#161813', umber='#5c3928', rust='#80472e';
  const hair=grad(248,68,337,174,[[0,'#d7a35c'],[.16,'#5a3b24'],[.52,'#231d18'],[.78,'#30241b'],[1,'#a16c38']]);
+ if(!bodyOnly){
  // The two flowing ends are behind the figure, rather than a cape or weapon.
  fill('M253 198 Q223 204 203 232 Q172 259 123 278 Q91 289 74 319 Q118 311 151 299 Q194 285 219 263 Q242 236 263 232Z',grad(73,315,248,203,[[0,'#8e683b'],[.35,'#b18c56'],[.66,'#dcc18b'],[1,'#725235']]));
  stroke('M81 316 Q111 297 151 286 Q199 270 230 229 M121 301 Q163 300 210 263 M153 284 Q191 256 227 230', '#c4a36a',2.2);
  fill('M230 249 Q200 287 168 329 Q140 366 97 380 Q73 387 51 410 Q100 406 139 391 Q206 362 225 332 L260 281Z',grad(54,408,251,258,[[0,'#c7a46d'],[.32,'#967044'],[.6,'#ddbe84'],[1,'#6e5233']]));
  stroke('M55 409 Q105 393 147 371 Q186 351 220 304 M112 392 Q177 359 207 320 M133 375 Q177 339 209 296', '#e4bf79',2.3);
+ }
  // The stance follows the head and shoulders: rear three-quarter view, facing away to the right.
  ellipse(302,685,105,12,'#373025');
  // The far leg is slightly recessed; the near calf is rounded and seen from behind.
@@ -301,7 +303,10 @@ function scenery(m){
  ellipse(377,970,50,6,'#19170f');
 }
 // The colour maps are transient geometry. Only fillText marks reach the visible surface.
-const marks=[];
+const marks=[],silks=[],flares=[];
+function glint(x,y,size,sign,rgb,kind){
+ flares.push({x,y,size,sign,rgb,kind,phase:Math.sin(x*23+y*19)*3});
+}
 function drawScene(canvas){
  const scale=2.5, out=canvas.getContext('2d',{alpha:false});
  canvas.width=Math.round(V*scale);canvas.height=Math.round(T*scale);
@@ -313,11 +318,21 @@ function drawScene(canvas){
  const r=rnd(78544);
  const model=makeCanvas(),p=model.getContext('2d',{willReadFrequently:true});player(p);
  const rgba=p.getImageData(0,0,W,H).data;
- function glyph(x,y,red,green,blue,a,size){
+ p.clearRect(0,0,W,H);player(p,true);
+ const body=p.getImageData(0,0,W,H).data;
+ function glyph(x,y,red,green,blue,a,size,family="sky",silk=false){
   const lum=Math.max(red,green,blue);
   const gain=(2.24+.52*r())*a/(1+.00295*lum);
   const rgb='rgb('+Math.round(Math.min(255,red*gain))+','+Math.round(Math.min(255,green*gain*.935))+','+Math.round(Math.min(255,blue*gain*.94))+')';
-  const sign=glyphs[Math.floor(r()*(glyphs.length-1))];
+  const moon=x>1266&&x<1360&&y<166&&red>154&&green>140;
+  const sign=pick(moon?'moon':family,r());
+  if(silk){
+   const strand=(y-757)/.306,along=(x-276)/.306;
+   silks.push({x,y,size,sign,rgb,tail:strand>371-.46*along?1:0,s:Math.max(0,Math.min(1,(239-along)/185))});return;
+  }
+  if(moon)glint(x,y,size,sign,rgb,0);
+  else if(x>850&&y>685&&((red>120&&red>blue*1.1)||(blue>93&&blue>red*1.12)))glint(x,y,size,sign,rgb,1);
+  else if(((x<720&&y<330)||(x<270&&y<472))&&red>100&&green>65&&blue<120)glint(x,y,size,sign,rgb,2);
   out.fillStyle=rgb;out.fillText(sign,x,y);marks.push(x,y,size,rgb,sign);
  }
  function layer(x0,y0,x1,y1,pitch){
@@ -327,7 +342,7 @@ function drawScene(canvas){
    const i=4*(Math.floor(u)+Math.floor(v)*V);
    if(u>269&&u<450&&v>756&&v<990){
     const px=Math.floor((u-276)/.306),py=Math.floor((v-757)/.306);
-    if(px>=0&&py>=0&&rgba[4*(px+W*py)+3]>55)continue;
+    if(px>=0&&py>=0&&body[4*(px+W*py)+3]>55)continue;
    }
    glyph(u,v,data[i],data[i+1],data[i+2],pitch<=3?1.08:1-.48*Math.exp(-(((u-366)/112)**2+((v-867)/135)**2)),pitch*1.45);
   }
@@ -339,7 +354,7 @@ function drawScene(canvas){
   const a=k*2.4,d=Math.sqrt(k)*size;
   const u=x+d*Math.cos(a),v=y+1.6*d*Math.sin(a);
   const rgb=k<5?'#ffe9a8':'#fd9936';
-  out.fillStyle=rgb;out.fillText('अ',u,v);marks.push(u,v,4.4,rgb,'अ');
+  out.fillStyle=rgb;out.fillText('अ',u,v);marks.push(u,v,4.4,rgb,'अ');glint(u,v,4.4,'अ',rgb,3);
  }
  out.restore();
  // The original character has its own denser weave. Composite over the path in glyphs only.
@@ -349,7 +364,7 @@ function drawScene(canvas){
   const u=Math.floor(x+(r()-.5)*spacing*.52),v=Math.floor(y+(r()-.5)*spacing*.52);
   const i=4*(u+v*W);if(rgba[i+3]<45)continue;
   const edge=(!rgba[i-20+3]||!rgba[i+20+3]||!rgba[i-4*W*5+3]||!rgba[i+4*W*5+3])?1:0;
-  glyph(276+u*z,757+v*z,rgba[i]+edge*132,rgba[i+1]+edge*97,rgba[i+2]+edge*48,1.36*rgba[i+3]/255,spacing*z*1.54);
+  glyph(276+u*z,757+v*z,rgba[i]+edge*132,rgba[i+1]+edge*97,rgba[i+2]+edge*48,1.63*rgba[i+3]/255,spacing*z*1.54,'human',body[i+3]<45);
  }
  mask.width=model.width=1;
 }
@@ -359,6 +374,58 @@ const modal=document.getElementById('valleyView'),view=document.getElementById('
 const plus=document.getElementById('more'),minus=document.getElementById('less');
 let rendered=false,zoom=1,x=0,y=0;
 const closeup=makeCanvas();closeup.setAttribute('aria-hidden','true');
+const smallBase=makeCanvas(),effects=makeCanvas();
+effects.setAttribute('aria-hidden','true');
+let nowTime=0;
+function animate(t){
+ nowTime=t;
+ if(!rendered)return;
+ const enlarged=modal.open;
+ const dest=enlarged?effects:thumbnail,c=dest.getContext('2d');
+ c.setTransform(1,0,0,1,0,0);
+ if(!enlarged)c.drawImage(smallBase,0,0);
+ else c.clearRect(0,0,dest.width,dest.height);
+ const ratio=enlarged?dest.width/view.clientWidth:1;
+ const scale=enlarged?ratio*zoom:dest.width/V,dx=enlarged?ratio*x:0,dy=enlarged?ratio*y:0;
+ const visible=(u,v)=>u*scale+dx>-32&&u*scale+dx<dest.width+32&&v*scale+dy>-32&&v*scale+dy<dest.height+32;
+ c.save();c.textAlign='center';c.textBaseline='middle';
+ const glyphScale=scale/16;
+ // Two hanging scarf ends, held at the shoulder. Each letter follows its own arc.
+ c.font=(5.1*.306*1.54*16)+'px ValleyType';
+ for(const p of silks){
+  if(!visible(p.x,p.y))continue;
+  const s=p.s,phase=t*1.55-3.72*s+p.tail*.97;
+  const gust=.8+.24*Math.sin(t*.79);
+  const ax=s*(3.25*Math.cos(phase)+1.4*Math.cos(2.2*phase))*gust;
+  const ay=s*(11.2*Math.sin(phase)+3.6*Math.sin(2.03*phase-.2))*gust;
+  c.setTransform(glyphScale,0,0,glyphScale,dx+(p.x+ax)*scale,dy+(p.y+ay)*scale);
+  c.fillStyle=p.rgb;c.fillText(p.sign,0,0);
+ }
+ // Moving highlights follow only existing letters. No painted stars, glows or waves.
+ c.globalCompositeOperation='lighter';
+ let size=-1;
+ for(const p of flares){
+  if(!visible(p.x,p.y))continue;
+  let u=p.x,v=p.y,a=0;
+  if(p.kind===0)a=.05+.54*(.5+.5*Math.cos(t*.96-v*.056+u*.026+p.phase*.23))**3;
+  if(p.kind===1){
+   const wave=t*1.86+v*.185+u*.023;
+   a=.83*(.5+.5*Math.sin(wave+p.phase*.45))**4;
+   u+=3.8*Math.sin(wave)+1.2*Math.cos(v*.16+t*.87);
+  }
+  if(p.kind===2){
+   const wind=t*1.52-u*.024-v*.018;
+   u+=2.4*Math.sin(wind);v+=1.4*Math.cos(wind*.82);
+   a=.36*(.5+.5*Math.sin(wind+p.phase*.46))**2;
+  }
+  if(p.kind===3)a=.1+.43*(.5+.5*Math.cos(t*2.7+u*.21+p.phase*.14));
+  if(a<.018)continue;
+  if(p.size!==size){size=p.size;c.font=(size*16)+'px ValleyType'}
+  c.setTransform(glyphScale,0,0,glyphScale,dx+u*scale,dy+v*scale);
+  c.globalAlpha=a;c.fillStyle=p.rgb;c.fillText(p.sign,0,0);
+ }
+ c.restore();
+}
 const renderSmall=()=>{
  if(!rendered)return;
  const d=Math.min(2.5,devicePixelRatio||1);
@@ -366,9 +433,13 @@ const renderSmall=()=>{
  if(!width||thumbnail.width===width&&thumbnail.dataset.ready)return;
  thumbnail.width=width;thumbnail.height=Math.round(width*T/V);
  const ctx=thumbnail.getContext('2d',{alpha:false});
- ctx.filter='brightness(123%) contrast(106%)';ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+ ctx.filter='brightness(115%) contrast(106%)';ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
  ctx.drawImage(scene,0,0,width,thumbnail.height);
+ ctx.filter='none';
  thumbnail.dataset.ready='true';
+ smallBase.width=width;smallBase.height=thumbnail.height;
+ smallBase.getContext('2d').drawImage(thumbnail,0,0);
+ animate(nowTime);
 };
 new ResizeObserver(renderSmall).observe(open);
 let pending=0;
@@ -377,6 +448,7 @@ function detail(){
  const w=view.clientWidth,h=view.clientHeight,d=Math.min(2,window.devicePixelRatio||1,3000/Math.max(w,h));
  const ww=Math.round(w*d),hh=Math.round(h*d);
  if(closeup.width!==ww||closeup.height!==hh){closeup.width=ww;closeup.height=hh;closeup.style.width=w+'px';closeup.style.height=h+'px'}
+ effects.width=ww;effects.height=hh;effects.style.width=w+'px';effects.style.height=h+'px';animate(nowTime);
  const ctx=closeup.getContext('2d',{alpha:false});
  ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#020308';ctx.fillRect(0,0,ww,hh);
  ctx.setTransform(d*zoom,0,0,d*zoom,d*x,d*y);
@@ -414,12 +486,12 @@ open.onclick=e=>{
  const rect=open.getBoundingClientRect();
  const focus=e.detail===0||e.target!==open;
  const u=focus?375:V*(e.clientX-rect.left)/rect.width,v=focus?838:T*(e.clientY-rect.top)/rect.height;
- modal.showModal();view.append(closeup);
+ modal.showModal();view.append(closeup,effects);
  view.setAttribute('aria-label',thumbnail.getAttribute('aria-label'));
  zoom=Math.max(2.55,fit()*2.9);x=view.clientWidth/2-u*zoom;y=view.clientHeight/2-v*zoom;
  position();view.focus({preventScroll:true});
 };
-modal.onclose=()=>{closeup.remove();closeup.width=1;pointers.clear();open.focus({preventScroll:true})};
+modal.onclose=()=>{closeup.remove();effects.remove();effects.width=1;closeup.width=1;animate(nowTime);pointers.clear();open.focus({preventScroll:true})};
 const pointers=new Map();
 view.onpointerdown=e=>{view.setPointerCapture(e.pointerId);pointers.set(e.pointerId,[e.clientX,e.clientY])};
 view.onlostpointercapture=e=>pointers.delete(e.pointerId);
@@ -444,6 +516,16 @@ const watch=new IntersectionObserver(([entry])=>{
  watch.disconnect();
  document.fonts.load('24px ValleyType','अम').catch(()=>[]).then(()=>{
   drawScene(scene);rendered=true;renderSmall();
+  // The dialog and the thumbnail share a phase, even on repeated zooms.
+  let previousT=0,previousModalT=0;
+  YPInk.clock(open,t=>{
+   if(!modal.open)animate(nowTime+t-previousT);
+   previousT=t;
+  },20);
+  YPInk.clock(modal,t=>{
+   if(modal.open)animate(nowTime+t-previousModalT);
+   previousModalT=t;
+  },20);
  });
 },{rootMargin:'1400px 0px'});
 watch.observe(open);
