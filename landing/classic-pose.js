@@ -3,8 +3,8 @@
 (()=>{
 'use strict';
 const {canvas,rng,typeset,set}=YPInk;
-const {sin,cos,hypot,min,max,round,exp}=Math;
-const W=690,H=590,C=345;
+const {sin,cos,min,max,round}=Math;
+const W=690,H=590;
 const clamp=t=>max(0,min(t,1));
 const ease=t=>(t=clamp(t),t*t*(3-2*t));
 const outline=`
@@ -140,7 +140,6 @@ function meditate(){
  const rand=rng(48410),mask=silhouette(),map=guide();
  const signs=set.pose;
  const plate=canvas(W*3,H*3),g=plate.getContext('2d');
- const letters=[];
  function ink(t){
   t=clamp(t);
   return 'rgb('+[min(255,round(28+t*309)),round(14+237*t),round(7+111*t+102*t**3)].join(',')+')';
@@ -165,78 +164,74 @@ function meditate(){
     const q=(.042+1.22*value**1.18+.28*rim)*(.945+.107*rand());
     g.fillStyle=ink(fine?(.46*q+.49*rim):q);
     g.fillText(signs[k],3*x,3*y,3*pitch*(fine?1.31:1.07));
-    if(!fine&&inBody)letters.push({x,y,k,q,edge:rim>0});
    }
   }
  }
  g.globalCompositeOperation='destination-in';g.drawImage(mask,0,0);mask.width=1;
  const final=canvas(W*2,H*2),c=final.getContext('2d');c.imageSmoothingQuality='high';
  c.drawImage(plate,0,0,W*2,H*2);plate.width=1;
- // Formation. Each large letter travels to its own final position. A short
- // sequence of earlier positions makes the curved paths visible in the dark.
  const atlas=canvas(72*signs.length,72*5),a=atlas.getContext('2d');
  typeset(a,39);
  for(let row=0;row<5;row++){
   a.fillStyle=ink(.39+row*.152);
   signs.forEach((s,i)=>a.fillText(s,72*i+36,72*row+36,33));
  }
- for(const p of letters){
-  const u=p.x-C,v=p.y-266,dist=hypot(u,v);
-  p.radius=dist;
-  p.start=.51+.00275*dist+rand()*.83;
-  p.landing=2.18+dist*.0061+.50*(rand()-.5);
-  p.arc=.16+.64*rand();
-  p.depth=.27+.59*rand();
-  p.offset=rand()*6.283;
-  p.sx=round(p.k)*72;p.sy=round(4*clamp(p.q+.09))*72;
-  p.bright=rand()<.145;
+ // A column of rising aksharas leaves the fine lettering lit in its wake.
+ // The same current runs under the reveal and through the completed figure.
+ const curtain=canvas(1,1),v=curtain.getContext('2d');
+ const drops=rng(79513),lanes=[];
+ const veil=canvas(69,118),shade=veil.getContext('2d');
+ const pixels=shade.createImageData(69,118);
+ for(let i=0;i<69;i++){
+  const x=i*10+5;
+  const start=.51+.71*drops()+.12*Math.abs(sin(x*.041));
+  const finish=2.74+1.49*drops()+.11*cos(x*.062);
+  const trail=Array.from({length:18},()=>({
+   sx:72*Math.floor(drops()*signs.length),power:.5+.5*drops()
+  }));
+  lanes.push({x,start,speed:540/(finish-start),trail,
+   span:10+Math.floor(9*drops()),pitch:10+2*drops(),
+   power:.45+.55*drops(),phase:drops()*6.283});
  }
- const curtain=canvas(W*2,H*2),v=curtain.getContext('2d');
- function travel(ctx,t){
-  ctx.save();ctx.globalCompositeOperation='lighter';ctx.imageSmoothingQuality='low';
-  for(const p of letters){
-   if(t<p.start||t>p.landing+.64)continue;
-   const dt=p.landing-p.start;
-   const u=p.x-C,w=p.y-266;
-   for(let j=p.bright?4:0;j>=0;j--){
-    const time=t-j*.080;
-    const z=(time-p.start)/dt;
-    if(z<0||time>p.landing+.32)continue;
-    const r=1-ease(z);
-    const scale=1/(1+p.depth*r*2.35);
-    const tilt=r*p.arc;
-    const ca=cos(tilt),sa=sin(tilt);
-    // Outer streams sweep round the shoulders, the others approach from depth.
-    const d=p.bright?1+.57*r:scale;
-    const x=C+(u*ca-w*sa)*d+r*(21*cos(p.offset)+33*sin(w*.019+tilt));
-    const y=266+(w*ca+u*sa)*d+r*(30*sin(p.offset)-44);
-    // Distant glyphs are translucent. Hand their light to the weave
-    // progressively, before overlapping marks can flare at the centre.
-    const fade=ease(z*2.15)*(1-ease((time-p.landing+.43)/.75));
-    const depthLight=(.34+.66*ease(z*1.28))*(1-.46*p.depth*r);
-    let alpha=fade*(p.bright?.54:.30)*depthLight;
-    if(j)alpha*=.28*(1-j/5)*ease(r*4);
-    if(alpha<.014)continue;
-    const size=14.5*(p.bright?1+1.6*r:.38+.62*scale)*(1-j*.082);
-    const edge=min(x,W-x,y,H-y);
-    if(edge<=7)continue;
-    ctx.globalAlpha=alpha*ease((edge-7)/56);
-    ctx.drawImage(atlas,p.sx,p.bright?288:p.sy,72,72,x-size/2,y-size/2,size,size);
+ function emerge(ctx,t){
+  ctx.save();
+  const exit=ease((4.55-t)/.52);
+  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=exit;
+  for(let i=0;i<lanes.length;i++){
+   const lane=lanes[i],tip=563-(t-lane.start)*lane.speed;
+   for(let j=0;j<118;j++){
+    const lead=(j*5+2.5-tip)/lane.speed;
+    pixels.data[(j*69+i)*4+3]=255*(1-ease((lead-.06)/.70));
+   }
+  }
+  shade.putImageData(pixels,0,0);
+  ctx.drawImage(veil,0,0,W,H);
+  ctx.globalCompositeOperation='lighter';
+  for(let i=12;i<57;i++){
+   const lane=lanes[i],age=t-lane.start;
+   if(age<=0)continue;
+   const tip=563-age*lane.speed;
+   const x=lane.x+.65*sin(age*1.6+lane.phase);
+   for(let j=0;j<lane.span;j++){
+    const y=tip+j*lane.pitch;
+    if(y>581||y<30)continue;
+    const mark=lane.trail[j],k=(y|0)*W+(x|0);
+    const density=clamp((field[k]+field[k+5*W]+field[k-5*W]+field[k-4]+field[k+4])/245);
+    // Outside the pose only a trace of a column remains, fading quickly
+    // above the hands. No border, glow texture or independent light source.
+    const haze=(.20+.29*ease((y-145)/325))*ease((y-34)/80);
+    const presence=haze+(1-haze)*density;
+    const fade=exit*ease(age/.25)*ease((581-y)/47)*ease((y-30)/50);
+    const intensity=(1-j/lane.span)**1.25;
+    const alpha=fade*presence*intensity*lane.power*(j?mark.power*1.14:1.16);
+    if(alpha<.012)continue;
+    ctx.globalAlpha=min(1,alpha);
+    const size=j===0?26:23;
+    ctx.drawImage(atlas,mark.sx,j===0?288:j<4?216:144,72,72,
+       x-size/2,y-size/2,size,size);
    }
   }
   ctx.restore();
- }
- function reveal(ctx,t){
-  const radius=(t-2.16)/.0061;
-  if(radius< -150)return;
-  if(radius>385){ctx.globalAlpha=.89;ctx.drawImage(final,0,0,W,H);ctx.globalAlpha=1;return}
-  v.globalCompositeOperation='source-over';v.clearRect(0,0,W*2,H*2);
-  v.drawImage(final,0,0);
-  v.globalCompositeOperation='destination-in';
-  const band=v.createRadialGradient(C*2,532,0,C*2,532,930);
-  for(let i=0;i<=40;i++)band.addColorStop(i/40,'rgba(0,0,0,'+ease((radius-i*465/40+150)/256)+')');
-  v.fillStyle=band;v.fillRect(0,0,W*2,H*2);
-  ctx.globalAlpha=.89*(.55+.45*ease((t-1.52)/2.82));ctx.drawImage(curtain,0,0,W,H);ctx.globalAlpha=1;
  }
  // Keep a low-resolution palette and clearance map for the rising letters.
  // Only sample far enough inside the silhouette to keep every mark inside it.
@@ -246,24 +241,25 @@ function meditate(){
   if(map[i+1]||!inside[4*(y*3*W*3+x*3)+3])continue;
   field[y*W+x]=map[i];
  }
+ // Independent seed keeps the approved current stable across intro edits.
+ const flow=rng(1340613313);
  const current=[];
  for(let col=0;col<58;col++){
-  const speed=18+7*rand(),x=120+col*8;
+  const speed=18+7*flow(),x=120+col*8;
   for(let row=0;row<67;row++)current.push({
-   x:x+rand()*2,y:(row+rand()*.65)*7.6,rate:speed,
-   phase:rand()*6.283,sx:72*Math.floor(signs.length*rand()),power:.56+rand()*.44
+   x:x+flow()*2,y:(row+flow()*.65)*7.6,rate:speed,
+   phase:flow()*6.283,sx:72*Math.floor(signs.length*flow()),power:.56+flow()*.44
   });
  }
- // After formation the reveal buffer doubles as a size-matched master.
  // Resample the fine type once per size, then only move it with the breath.
  let cached=false;
  const stream=canvas(1,1);
- function rest(ctx,t){
+ function weave(ctx,t){
   const w=ctx.canvas.width,h=ctx.canvas.height;
   if(!cached||curtain.width!==w||curtain.height!==h){
    curtain.width=w;curtain.height=h;
    v.imageSmoothingQuality='high';v.drawImage(final,0,0,w,h);
-   const cell=round(15.3*w/W);
+   const cell=max(1,round(15.3*w/W));
    stream.width=cell*signs.length;stream.height=cell;
    const glyphs=stream.getContext('2d');glyphs.imageSmoothingQuality='high';
    glyphs.drawImage(atlas,0,216,atlas.width,72,0,0,stream.width,cell);
@@ -278,18 +274,18 @@ function meditate(){
   ctx.globalAlpha=.89+settle*(-.137+.103*breath);
   ctx.drawImage(curtain,0,0,w,split,0,-lift,W,base+lift);
   ctx.drawImage(curtain,0,split,w,h-split,0,base,W,H-base);
-  if(!settle)return;
+
   ctx.globalCompositeOperation='lighter';
-  ctx.imageSmoothingQuality='low';
   // The flowing layer moves through the form, without moving the contour.
   const rows=new Float32Array(H),drift=new Float32Array(H);
   for(let i=49;i<534;i++){
    const k=i*.026+cycle;
-   rows[i]=(.14+.13*breath+.56*(.5+.5*cos(k))**4)*settle;
+   rows[i]=(.14+.13*breath+.56*(.5+.5*cos(k))**4);
    drift[i]=4*sin(i*.025+t*.72)+2.4*sin(i*.039-t*.48);
   }
   for(const p of current){
-   const y=540-(p.y+t*p.rate)%509.2,iy=y|0;
+   const offset=(p.y+t*p.rate)%509.2;
+   const y=540-(offset<0?offset+509.2:offset),iy=y|0;
    const x=p.x+drift[iy]+1.8*sin(t*.71+p.phase);
    const v=field[iy*W+(x|0)];
    if(!v)continue;
@@ -304,10 +300,9 @@ function meditate(){
   const ctx=target.getContext('2d',{alpha:false});
   ctx.save();ctx.setTransform(target.width/W,0,0,target.height/H,0,0);
   ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);ctx.imageSmoothingQuality='high';
-  if(t>=4.55)rest(ctx,t-4.55);
-  else if(t>.51){
-   if(cached){curtain.width=W*2;curtain.height=H*2;cached=false}
-   reveal(ctx,t);travel(ctx,t);
+  if(t>.51){
+   weave(ctx,t-4.55);
+   if(t<4.55)emerge(ctx,t);
   }
   ctx.restore();
  };
