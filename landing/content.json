@@ -107,7 +107,7 @@
     "village": [
       "Один из путей · Человек",
       "В деревне уже зажгли свет",
-      "За плечом сумка. До первых домов несколько шагов. Вдруг с площади доносится крик."
+      "За плечом сумка. Тропа вьётся между травами. До деревни ещё идти, а с площади уже доносится крик."
     ],
     "weave": [
       "Мир соткан из знаков",
@@ -165,7 +165,7 @@
     "alt": [
       "Медитирующая фигура из знаков деванагари",
       "Среди золотых букв деванагари возникают имена Шивы и Шакти.",
-      "Путник у первых домов старой индийской деревни. Каменные ступени спускаются к реке.",
+      "Путник на извилистой тропе к индийской деревне. Над горами месяц. В реке отражаются огни. Весь пейзаж соткан из знаков деванагари.",
       "Рука Странника на посохе и чётки, сотканные из деванагари",
       "Луна и её отражение в воде"
     ],
@@ -183,6 +183,13 @@
       "Карина, привет! Хочу поддержать YOGAPATH. Как можно сделать донат?",
       "Узнать о следующей главе",
       "Карина, привет! Хочу узнать, когда откроется следующая глава YOGAPATH."
+    ],
+    "zoom": [
+      "Приблизить",
+      "Отдалить",
+      "Закрыть",
+      "Рассмотреть рисунок",
+      "Вся сцена"
     ]
   },
   "en": {
@@ -267,7 +274,7 @@
     "village": [
       "One of four paths · Human",
       "The village lights are on",
-      "A bag over your shoulder. A few steps to the first houses. A shout rises from the square."
+      "A bag over your shoulder. The path winds through the grass. The village is still some way off when a shout reaches you from the square."
     ],
     "weave": [
       "A world woven from letters",
@@ -325,7 +332,7 @@
     "alt": [
       "A meditating figure woven from Devanagari letters",
       "The names Shiva and Shakti emerge among golden Devanagari letters.",
-      "A traveller approaches the first homes of an old Indian village. Stone steps lead to the river.",
+      "A traveller on a winding path to an Indian village. A crescent moon above the mountains. Lights on the river. The entire scene is woven from Devanagari characters.",
       "The Wanderer’s hand on a staff and prayer beads woven from Devanagari letters",
       "Moonlight reflected on water"
     ],
@@ -343,6 +350,13 @@
       "Hi Karina! How can I make a donation to support YOGAPATH?",
       "Ask about the next chapter",
       "Hi Karina! I’d like to know when the next chapter of YOGAPATH opens."
+    ],
+    "zoom": [
+      "Look closer",
+      "Zoom out",
+      "Close",
+      "Explore the drawing",
+      "Full view"
     ]
   }
 }

@@ -141,7 +141,7 @@ h2{font-size:clamp(2.42rem,4.35vw,4.2rem)}
 #story{min-height:4.5em;font-size:clamp(1.26rem,2.25vw,1.86rem)}
 #story p+ p{color:#d9bd92}
 .ribbons{max-width:1160px}
-.photo img,#detail,#lake{width:100%;height:auto;display:block}
+.photo canvas,#detail,#lake{width:100%;height:auto;display:block}
 .reverse{grid-template-columns:1fr 53%}
 .reverse button{order:1}
 #karma{margin-top:28px;padding-top:16px}
@@ -217,3 +217,20 @@ nav a:last-child{color:var(--amber2)}
 @media(max-width:1110px){#donate{flex-direction:column}nav{gap:1.3rem}}
 @media(max-width:720px){#links{display:grid;width:100%;grid-template-columns:repeat(2,minmax(0,1fr))}#links a{font-size:.9rem;padding-inline:5px}#links a:first-child{grid-column:1/-1}#story{min-height:0}#glossary dt{font-size:1.5rem}}
 @media(min-width:941px) and (max-width:1070px){header{padding-inline:2%}.tools{gap:7px}nav{gap:1rem;font-size:.81rem}}
+
+@font-face{font-family:ValleyType;src:url('valley-type.woff') format('woff');font-display:swap}
+#valley{position:relative;display:block;cursor:zoom-in;aspect-ratio:1488/1057;background:#020308}
+#hamlet{display:block;aspect-ratio:1488/1057}
+#valleyView{position:fixed;inset:0;padding:0;margin:0;max-width:none;max-height:none;width:100vw;height:100dvh;background:#020308;color:var(--ink);border:0;overflow:hidden}
+#valleyView::backdrop{background:#020308}
+html:has(#valleyView[open]){overflow:hidden}
+#panArea{position:absolute;inset:0 0 calc(64px + env(safe-area-inset-bottom)) 0;overflow:hidden;touch-action:none;cursor:grab}
+#panArea:active{cursor:grabbing}
+#panArea canvas{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;will-change:transform}
+.valleyTools{display:flex;align-items:center;justify-content:center;position:absolute;bottom:env(safe-area-inset-bottom);height:64px;width:100%;gap:10px;font:1rem var(--mono);color:#f4d8ac;padding-inline:4%}
+.valleyTools button{min-width:42px;min-height:42px;padding:4px 10px;border:1px solid #806c4c}
+.valleyTools button:disabled{opacity:.42}
+#illustration{margin-right:auto}
+#more,#less{font-size:1.55rem}
+#dismiss{margin-left:auto;border-color:transparent}
+@media(max-width:680px){#illustration{display:none}.valleyTools{font-size:.875rem;gap:6px;padding-inline:8px}.valleyTools button{padding-inline:7px}}
