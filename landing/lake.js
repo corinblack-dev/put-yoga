@@ -74,23 +74,6 @@
   // Lit windows and their vertical reflections on the far bank.
   const fires=Array.from({length:48},()=>[rand()>.42?935+rand()*93:230+rand()*63,515+21*rand(),.32+rand()*.68]);
   for(const [x,y,p] of fires)mark(x,y,'sky',[255,149,48],1.53*p);
-  const stars=[];
-  for(let j=shore;j<H;j+=pitch)for(let i=1;i<W;i+=pitch){
-   const x=i+rand()*2,y=j+rand()*1.6,v=y-shore,a=v/(H-shore);
-   const wind=sin(y*.43+sin(x*.018))*.45+.45*sin(y*.153+x*.003)+.1*sin(x*.09);
-   const u=x+(4+27*a)*wind;
-   let tone=shade(u,max(0,shore-v*1.03+wind*13));
-   tone=mix(tone,[15,29,53],.38+a*.34);
-   const dx=u-mx-13*sin(y*.078);
-   const path=bell(dx/(36+93*a))*(.12+(.5+.5*wind)**3*.89);
-   const disk=bell(dx/(44+a*68))*bell((v-286)/84)*(.45+.5*wind);
-   let light=min(1,path+disk);
-   for(const [fx,fy,p] of fires)if(abs(fx-u)<7)light=max(light,.62*p*bell((v+fy-shore)/48)*rand());
-   tone=mix(tone,[255,191+light*44,129+light*37],light);
-   const gain=(.82+rand()*.88)*(1-.32*a**3);
-   mark(x,y,'water',tone,gain);
-   if(light>.21&&rand()<.38)stars.push([x,y,pick('water',rand()),light]);
-  }
   // One overhanging bough with pointed leaves.
   const branch=(x,y,len,angle,n)=>{
    let xx=x,yy=y;
@@ -106,7 +89,93 @@
    }
   };
   branch(-23,157,200,-.68,3);branch(-17,88,157,-.27,2);
-  return {b,stars};
+  return {b,reflect:water(shade,fires)};
+ }
+ // Trace the mirrored shore and moon on the water plane. The light field
+ // is visible only through the ink of ज and ल, including in the wave crests.
+ function water(shade,fires){
+  const level=474,focus=875,ref=244,rows=H-shore;
+  const nx=320,ny=128,dx=W/nx,dy=rows/ny;
+  const paper=canvas(W,rows),p=paper.getContext('2d');
+  const wash=canvas(nx,ny),q=wash.getContext('2d');
+  const plane=canvas(W,rows),out=plane.getContext('2d');
+  const pixels=q.createImageData(nx,ny),rgba=pixels.data;
+  const rand=rng(9812);
+  typeset(p,6.8);p.fillStyle='#fff';
+  for(let y=1;y<rows;y+=4.4)for(let x=0;x<W;x+=4.4){
+   p.globalAlpha=.72+.28*rand();
+   p.fillText(pick('water',rand()),x+rand()*1.7,y+rand()*1.55,5.84);
+  }
+  // Sample the mountains and the lights once. Keep the specular moon separate.
+  const scene=new Uint8ClampedArray(nx*ny*3);
+  const surfaceDepth=new Float32Array(ny),scales=new Float32Array(ny);
+  const path=new Float32Array(nx*ny);
+  for(let j=0;j<ny;j++){
+   const h=(j+.5)*dy;
+   scales[j]=ref/(shore+h-level);
+   surfaceDepth[j]=focus*scales[j];
+   for(let i=0;i<nx;i++){
+    const x=(i+.5)*dx,k=j*nx+i;
+    let [r,g,b]=shade(x,shore-h);
+    if(hypot(x-mx,shore-h-my)<R+8){r=117;g=102;b=78}
+    const fade=.96-.65*h/rows;
+    const gain=fade*(.72+.25*rand());
+    let fire=0;
+    if(h<125)for(const [fx,fy,s] of fires)if(abs(fx-x)<11)
+     fire+=.46*s*bell((fx-x)/3.3)*bell((fy+h-shore)/28);
+    scene[k*3]=r*gain+fire*220;
+    scene[k*3+1]=g*gain+fire*134;
+    scene[k*3+2]=b*gain+fire*54;
+    path[k]=.8+.2*rand();
+   }
+  }
+  const mirror=2*level-my;
+  return function draw(ctx,t,age,px,py){
+   const active=age>0&&age<6.4;
+   const hitScale=ref/(py-level),cx=(px-W/2)*hitScale,cz=focus*hitScale;
+   const radius=age*168,amp=active?min(1,age*10)*(1-age/6.4)**1.17:0;
+   // A travelling, dispersing wave packet. The projected radius varies with
+   // depth. Local slope displaces the reflected scene and redirects moonlight.
+   for(let j=0;j<ny;j++){
+    const z=surfaceDepth[j],dz=z-cz,scale=scales[j],v=(j+.5)*dy;
+    const y=shore+v,depth=v/rows;
+    const row=sin(z*.086+t*1.35),row2=cos(z*.037-t*.85);
+    const live=active&&abs(dz)<radius+65;
+    for(let i=0;i<nx;i++){
+     const x=(i+.5)*dx,k=j*nx+i;
+     let sx=0,sy=0,crest=0;
+     if(live){
+      const du=(x-W/2)*scale-cx,d=Math.sqrt(du*du+dz*dz),front=d-radius;
+      if(front<60&&front> -260){
+       const packet=bell((front+42)/(front>0?42:93));
+       const slope=amp*packet*sin(.109*front-.00014*front*front)*min(1,d/14)/(1+d*.0016);
+       sx=slope*du/(d+.001);sy=slope*dz/(d+.001);crest=slope;
+      }
+     }
+     const wind=.42*sin(x*.016+row+z*.064+t*1.48)+.32*sin(z*.133-x*.009-t*1.24)+.26*row2;
+     const u=x+wind*(4+16*depth)+sx*51;
+     const h=v+(wind*11+sy*91)*min(1,v/18);
+     const id=(min(ny-1,max(0,floor(h/dy)))*nx+min(nx-1,max(0,floor(u/dx))))*3;
+     const cross=u-mx+7*row2;
+     const glint=wind+.26*row+sy*1.78;
+     const axis=bell(cross/(35+75*depth));
+     const highlight=bell((y-mirror-glint*124)/41);
+     const lane=bell((y-mirror-glint*305)/76);
+     const moon=axis*(.13+1.23*highlight+.64*lane)*(.35+depth)*path[k];
+     const sky=(.65+depth*.28)*(1+.12*wind+crest*.48);
+     const edge=max(0,crest)*(.37+.63*abs(sy))*(.72+wind*.21);
+     const light=moon*(1+max(0,sy)*1.3);
+     rgba[4*k]=scene[id]*sky+13+edge*115+light*266;
+     rgba[4*k+1]=scene[id+1]*sky+23+edge*149+light*196;
+     rgba[4*k+2]=scene[id+2]*sky+42+edge*182+light*102;
+     rgba[4*k+3]=255;
+    }
+   }
+   q.putImageData(pixels,0,0);
+   out.globalCompositeOperation='copy';out.drawImage(paper,0,0);
+   out.globalCompositeOperation='source-in';out.drawImage(wash,0,0,W,rows);
+   ctx.drawImage(plane,0,shore);
+  };
  }
  // Stillness returns once the last crest has passed.
  const surface=document.querySelector('#touchWater'),pond=document.querySelector('#lake'),ctx=pond.getContext('2d');
@@ -115,40 +184,8 @@
  function paint(t,paused){
   now=t;let age=onset===null?0:t-onset;
   if(age>6.4)calm();
-  const power=onset===null?0:paused?.67:(1-age/6.4)**1.45;
-  if(paused)age=.92;
-  const radius=age*136;
   ctx.drawImage(ink.b,0,0);
-  typeset(ctx,6.8);
-  if(power){
-   // Slice just the water. Displace each patch according to the radial wavefront.
-   for(let y=shore+4;y<H;y+=6){
-    const dy=(y-py)*2.65;if(abs(dy)>radius+96)continue;
-    for(let x=0;x<W;x+=20){
-     const dx=x-px,d=hypot(dx,dy),diff=d-radius;
-     if(diff>96||diff< -281)continue;
-     const a=power*bell((diff+50)/102)*sin(diff*.086);
-     const shift=9*a*dx/(d+1),rise=4*a*dy/(d+1);
-     ctx.drawImage(ink.b,x+shift,y+rise,20,6,x,y,20,6);
-    }
-   }
-  }
-  ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle='#ffdc96';
-  for(const [x,y,sign,b] of ink.stars){
-   ctx.globalAlpha=b*.38*(.5+.5*cos(y*.235+x*.033+t*1.65))**3;
-   ctx.fillText(sign,x+3*sin(y*.14+t*.9),y);
-  }
-  if(power)typeset(ctx,8.5);
-  if(power)for(let i=0;i<4;i++){
-   const r=radius-i*47;if(r<3)continue;
-   for(let a=0;a<6.28;a+=5.8/r){
-    const x=px+r*cos(a),y=py+r*sin(a)*.377;
-    if(y<shore||x<0||x>W)continue;
-    ctx.globalAlpha=min(1,power*(1.17-.22*i))*(.72+.28*sin(x*.032+a));
-    ctx.fillText(YPInk.set.water[i%2],x,y);
-   }
-  }
-  ctx.restore();
+  ink.reflect(ctx,t,onset===null?0:paused?.78:age,px,py);
  }
  const observer=new IntersectionObserver(([e])=>{
   if(!e.isIntersecting)return;observer.disconnect();
@@ -159,8 +196,8 @@
     if(onset!==null){calm();refresh();return}
     const rect=pond.getBoundingClientRect();
     px=e.detail?W*(e.clientX-rect.left)/rect.width:mx;
-    py=e.detail?H*(e.clientY-rect.top)/rect.height:713;
-    if(py<shore||e.target.tagName==='SPAN'){px=mx;py=713}
+    py=e.detail?H*(e.clientY-rect.top)/rect.height:727;
+    if(py<shore||e.target.tagName==='SPAN'){px=mx;py=727}
     onset=now;surface.classList.add('rippling');refresh();
    };
   });

@@ -129,7 +129,7 @@ function guide(){
  const outer=new Path2D(outline.replace('514 Z','514'));
  both(m,()=>{
   m.lineJoin='round';
-  for(const [width,intensity] of [[23,32],[12,76],[7,126],[4,199],[1.9,255]]){
+  for(const [width,intensity] of [[20,29],[10,56],[5,98],[2.8,154],[1.2,204]]){
    m.strokeStyle='rgb('+Math.round(65+intensity*.65)+','+intensity+',0)';m.lineWidth=width;m.stroke(outer);
   }
  });
@@ -163,7 +163,7 @@ function meditate(){
     if(!inBody&&rim<.13)continue;
     const k=Math.floor(rand()*signs.length);
     const q=(.042+1.22*value**1.18+.28*rim)*(.945+.107*rand());
-    g.fillStyle=ink(fine?(.46*q+.68*rim):q);
+    g.fillStyle=ink(fine?(.46*q+.49*rim):q);
     g.fillText(signs[k],3*x,3*y,3*pitch*(fine?1.31:1.07));
     if(!fine&&inBody)letters.push({x,y,k,q,edge:rim>0});
    }
@@ -226,43 +226,92 @@ function meditate(){
  function reveal(ctx,t){
   const radius=(t-1.86)/.00655;
   if(radius< -62)return;
-  if(radius>386){ctx.drawImage(final,0,0,W,H);return}
+  if(radius>386){ctx.globalAlpha=.89;ctx.drawImage(final,0,0,W,H);ctx.globalAlpha=1;return}
   v.globalCompositeOperation='source-over';v.clearRect(0,0,W*2,H*2);
   v.drawImage(final,0,0);
   v.globalCompositeOperation='destination-in';
   const band=v.createRadialGradient(C*2,532,0,C*2,532,930);
   for(let i=0;i<=40;i++)band.addColorStop(i/40,'rgba(0,0,0,'+ease((radius-i*465/40+62)/134)+')');
   v.fillStyle=band;v.fillRect(0,0,W*2,H*2);
-  ctx.drawImage(curtain,0,0,W,H);
+  ctx.globalAlpha=.89;ctx.drawImage(curtain,0,0,W,H);ctx.globalAlpha=1;
  }
+ // Keep a low-resolution palette and clearance map for the rising letters.
+ // Only sample far enough inside the silhouette to keep every mark inside it.
+ const field=new Uint8Array(W*H);
+ for(let y=52;y<531;y++)for(let x=118;x<570;x++){
+  const i=4*(y*2*W*2+x*2);
+  if(map[i+1]||!inside[4*(y*3*W*3+x*3)+3])continue;
+  field[y*W+x]=map[i];
+ }
+ const current=[];
+ for(let col=0;col<58;col++){
+  const speed=18+7*rand(),x=120+col*8;
+  for(let row=0;row<67;row++)current.push({
+   x:x+rand()*2,y:(row+rand()*.65)*7.6,rate:speed,
+   phase:rand()*6.283,sx:72*Math.floor(signs.length*rand()),power:.56+rand()*.44
+  });
+ }
+ // After formation the reveal buffer doubles as a size-matched master.
+ // Resample the fine type once per size, then only move it with the breath.
+ let cached=false;
+ const stream=canvas(1,1);
  function rest(ctx,t){
-  // The perimeter stays still. A slow change of light travels through the type.
-  const wave=.5-.5*cos(t*.81),settle=ease(t/.48);
-  ctx.globalAlpha=1-.046*(1-wave)*settle;
-  ctx.drawImage(final,0,0,W,H);
-  ctx.globalCompositeOperation='lighter';
-  ctx.globalAlpha=(.062+.075*wave)*settle;ctx.drawImage(final,0,0,W,H);
+  const w=ctx.canvas.width,h=ctx.canvas.height;
+  if(!cached||curtain.width!==w||curtain.height!==h){
+   curtain.width=w;curtain.height=h;
+   v.imageSmoothingQuality='high';v.drawImage(final,0,0,w,h);
+   const cell=round(15.3*w/W);
+   stream.width=cell*signs.length;stream.height=cell;
+   const glyphs=stream.getContext('2d');glyphs.imageSmoothingQuality='high';
+   glyphs.drawImage(atlas,0,216,atlas.width,72,0,0,stream.width,cell);
+   cached=true;
+  }
+  const split=round(422*h/H),cell=stream.height;
   ctx.imageSmoothingQuality='low';
-  for(const p of letters){
-   if(!p.bright||p.edge)continue;
-   const a=(.5+.5*cos(p.radius*.024+p.offset*.27-t*.81))**4;
-   if(a<.025)continue;
-   ctx.globalAlpha=a*.26*settle*clamp(p.q*1.4);
-   ctx.drawImage(atlas,p.sx,288,72,72,p.x-7.25,p.y-7.25,14.5,14.5);
+  const settle=ease(t/1.1),cycle=t*.838;
+  const breath=(.5-.5*cos(cycle))*settle;
+  // The head and shoulders rise with the ribcage. Knees and mudra stay grounded.
+  const lift=5.8*breath,base=split*H/h;
+  ctx.globalAlpha=.89+settle*(-.137+.103*breath);
+  ctx.drawImage(curtain,0,0,w,split,0,-lift,W,base+lift);
+  ctx.drawImage(curtain,0,split,w,h-split,0,base,W,H-base);
+  if(!settle)return;
+  ctx.globalCompositeOperation='lighter';
+  ctx.imageSmoothingQuality='low';
+  // The flowing layer moves through the form, without moving the contour.
+  const rows=new Float32Array(H),drift=new Float32Array(H);
+  for(let i=49;i<534;i++){
+   const k=i*.026+cycle;
+   rows[i]=(.14+.13*breath+.56*(.5+.5*cos(k))**4)*settle;
+   drift[i]=4*sin(i*.025+t*.72)+2.4*sin(i*.039-t*.48);
+  }
+  for(const p of current){
+   const y=540-(p.y+t*p.rate)%509.2,iy=y|0;
+   const x=p.x+drift[iy]+1.8*sin(t*.71+p.phase);
+   const v=field[iy*W+(x|0)];
+   if(!v)continue;
+   const Y=y-lift*max(0,1-y/base);
+   const glow=rows[iy]*(.4+.68*clamp(v/148))*p.power;
+   ctx.globalAlpha=glow;
+   ctx.drawImage(stream,p.sx/72*cell,0,cell,cell,x-7.65,Y-7.65,15.3,15.3);
   }
  }
  return function render(target,t){
+
   const ctx=target.getContext('2d',{alpha:false});
   ctx.save();ctx.setTransform(target.width/W,0,0,target.height/H,0,0);
   ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);ctx.imageSmoothingQuality='high';
   if(t>=4.55)rest(ctx,t-4.55);
   else if(t>.51){
+   if(cached){curtain.width=W*2;curtain.height=H*2;cached=false}
    reveal(ctx,t);travel(ctx,t);
   }
   ctx.restore();
  };
 }
 // Cover mount
+window.YPMeditator=meditate;
+if(!document.getElementById("pose"))return;
 const figure=document.getElementById('figure'),pose=document.getElementById('pose');
 const motion=document.querySelector('#motion'),reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const topEntry=!location.hash||location.hash==='#top'||location.hash==='#manifest';
@@ -286,7 +335,7 @@ YPInk.fonts.then(fonts=>{
   if(stopped()){
    elapsed=max(4.55,elapsed);render(figure,elapsed);return;
   }
-  if(!previous||now-previous>=(elapsed<4.55?15:55)){
+  if(!previous||now-previous>=(elapsed<4.55?15:31)){
    if(previous)elapsed+=(now-previous)/1000;
    previous=now;render(figure,elapsed);
   }
