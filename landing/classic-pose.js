@@ -183,8 +183,8 @@ function meditate(){
  for(const p of letters){
   const u=p.x-C,v=p.y-266,dist=hypot(u,v);
   p.radius=dist;
-  p.start=.51+.0032*dist+rand()*.65;
-  p.landing=2.05+dist*.00655+.36*(rand()-.5);
+  p.start=.51+.00275*dist+rand()*.83;
+  p.landing=2.18+dist*.0061+.50*(rand()-.5);
   p.arc=.16+.64*rand();
   p.depth=.27+.59*rand();
   p.offset=rand()*6.283;
@@ -195,7 +195,7 @@ function meditate(){
  function travel(ctx,t){
   ctx.save();ctx.globalCompositeOperation='lighter';ctx.imageSmoothingQuality='low';
   for(const p of letters){
-   if(t<p.start||t>p.landing+.59)continue;
+   if(t<p.start||t>p.landing+.64)continue;
    const dt=p.landing-p.start;
    const u=p.x-C,w=p.y-266;
    for(let j=p.bright?4:0;j>=0;j--){
@@ -210,9 +210,12 @@ function meditate(){
     const d=p.bright?1+.57*r:scale;
     const x=C+(u*ca-w*sa)*d+r*(21*cos(p.offset)+33*sin(w*.019+tilt));
     const y=266+(w*ca+u*sa)*d+r*(30*sin(p.offset)-44);
-    const fade=ease(z*3.1)*(1-ease((time-p.landing+.085)/.40));
-    let alpha=fade*(p.bright?.99:.72)*(.34+.68*ease(z*1.7));
-    if(j)alpha*=.38*(1-j/5)*ease(r*5);
+    // Distant glyphs are translucent. Hand their light to the weave
+    // progressively, before overlapping marks can flare at the centre.
+    const fade=ease(z*2.15)*(1-ease((time-p.landing+.43)/.75));
+    const depthLight=(.34+.66*ease(z*1.28))*(1-.46*p.depth*r);
+    let alpha=fade*(p.bright?.54:.30)*depthLight;
+    if(j)alpha*=.28*(1-j/5)*ease(r*4);
     if(alpha<.014)continue;
     const size=14.5*(p.bright?1+1.6*r:.38+.62*scale)*(1-j*.082);
     const edge=min(x,W-x,y,H-y);
@@ -224,16 +227,16 @@ function meditate(){
   ctx.restore();
  }
  function reveal(ctx,t){
-  const radius=(t-1.86)/.00655;
-  if(radius< -62)return;
-  if(radius>386){ctx.globalAlpha=.89;ctx.drawImage(final,0,0,W,H);ctx.globalAlpha=1;return}
+  const radius=(t-2.16)/.0061;
+  if(radius< -150)return;
+  if(radius>385){ctx.globalAlpha=.89;ctx.drawImage(final,0,0,W,H);ctx.globalAlpha=1;return}
   v.globalCompositeOperation='source-over';v.clearRect(0,0,W*2,H*2);
   v.drawImage(final,0,0);
   v.globalCompositeOperation='destination-in';
   const band=v.createRadialGradient(C*2,532,0,C*2,532,930);
-  for(let i=0;i<=40;i++)band.addColorStop(i/40,'rgba(0,0,0,'+ease((radius-i*465/40+62)/134)+')');
+  for(let i=0;i<=40;i++)band.addColorStop(i/40,'rgba(0,0,0,'+ease((radius-i*465/40+150)/256)+')');
   v.fillStyle=band;v.fillRect(0,0,W*2,H*2);
-  ctx.globalAlpha=.89;ctx.drawImage(curtain,0,0,W,H);ctx.globalAlpha=1;
+  ctx.globalAlpha=.89*(.55+.45*ease((t-1.52)/2.82));ctx.drawImage(curtain,0,0,W,H);ctx.globalAlpha=1;
  }
  // Keep a low-resolution palette and clearance map for the rising letters.
  // Only sample far enough inside the silhouette to keep every mark inside it.
