@@ -117,7 +117,12 @@ header{position:relative;height:78px;border-bottom:1px solid var(--line);backgro
 .motto{padding-left:.24em;text-align:center;letter-spacing:.24em;font:400 clamp(22px,5vw,36px)/1.15 Georgia,serif;color:#d4be98}
 #pose{position:relative;width:min(100%,81svh,840px);aspect-ratio:690/590;flex-shrink:0}
 #pose canvas,#pose img{display:block;position:absolute;inset:0;width:100%;height:100%}
-#pose canvas{visibility:hidden}
+/* The cover reserves its space from first paint. Only show the poster as a fallback. */
+#pose canvas,#pose img{visibility:hidden}
+#pose:not(.drawn) img{animation:poster 0s 6s forwards}
+@keyframes poster{to{visibility:visible}}
+#pose.still img{visibility:visible;animation:none}
+@media(prefers-reduced-motion:reduce){#pose:not(.drawn) img{animation:none;visibility:visible}}
 #pose.drawn canvas{visibility:visible}
 #pose.drawn img{visibility:hidden}
 h2{font-size:clamp(2.42rem,4.35vw,4.2rem)}
