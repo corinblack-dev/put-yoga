@@ -364,7 +364,7 @@ function meditate(){
    ctx.drawImage(stream,p.sx/72*cell,0,cell,cell,x-7.65,Y-7.65,15.3,15.3);
   }
  }
- return function render(target,t){
+ function render(target,t){
 
   const ctx=target.getContext('2d',{alpha:false});
   ctx.save();ctx.setTransform(target.width/W,0,0,target.height/H,0,0);
@@ -374,7 +374,11 @@ function meditate(){
    if(t<4.55)rise(ctx,t);
   }
   ctx.restore();
- };
+ }
+ // The game can continue the same streams beyond the pose, using their
+ // actual landing points, glyph atlas and centre-to-centre distance.
+ render.threads={columns,anchors:layers[1].points,spacing,matrix,stamp,step};
+ return render;
 }
 // Cover mount
 window.YPMeditator=meditate;
