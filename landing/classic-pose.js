@@ -139,6 +139,27 @@ function guide(){
 function meditate(){
  const rand=rng(48410),mask=silhouette(),map=guide();
  const signs=set.pose;
+ // Two typesetting sizes, shared by the copper streams and the settled pose.
+ const type=[{step:2.02,size:2.02*1.64,width:2.02*1.31},
+             {step:6.14,size:6.14*1.28,width:6.14*1.07}];
+ const spacing=type[1].step;
+ const random=rng(79513),columns=[];
+ for(let i=0;i<76;i++){
+  const x=118+i*spacing;
+  const start=.51+.64*random()+.10*Math.abs(sin(x*.041));
+  const finish=2.82+1.04*random()+.12*cos(x*.062);
+  columns.push({x,start,speed:528/(finish-start),strength:.52+.48*random(),
+    tail:12+Math.floor(random()*21),keys:[]});
+ }
+ const laneAt=x=>columns[max(0,min(columns.length-1,round((x-118)/spacing)))];
+ const arrival=(lane,y)=>lane.start+(564-y)/lane.speed;
+ const layers=type.map(font=>({font,points:[],next:0,sheet:null}));
+ const register=(x,y,k,fine,colour)=>{
+  const lane=laneAt(x);
+  const at=arrival(lane,y)+.31+.095*random()+(fine ? .09 : 0);
+  layers[fine?0:1].points.push({x,y,k,at,colour,lane});
+  if(!fine)lane.keys.push(k);
+ };
  const plate=canvas(W*3,H*3),g=plate.getContext('2d');
  // Fired clay in shadow, rose copper in the brightest strokes and falling glints.
  function ink(t){
@@ -149,8 +170,8 @@ function meditate(){
  // Use physical pixel coordinates for every stamp, including when a browser flushes its text buffer.
  const inside=mask.getContext('2d').getImageData(0,0,W*3,H*3).data;
  for(const fine of [true,false]){
-  const pitch=fine?2.02:6.14;
-  typeset(g,3*pitch*(fine?1.64:1.28));
+  const font=type[fine?0:1],pitch=font.step;
+  typeset(g,3*font.size);
 
   for(let row=0;row*pitch<490;row++){
    const shift=rand()*pitch;
@@ -163,8 +184,10 @@ function meditate(){
     if(!inBody&&rim<.13)continue;
     const k=Math.floor(rand()*signs.length);
     const q=(.042+1.22*value**1.18+.28*rim)*(.945+.107*rand());
-    g.fillStyle=ink(fine?(.46*q+.49*rim):q);
-    g.fillText(signs[k],3*x,3*y,3*pitch*(fine?1.31:1.07));
+    const colour=ink(fine?(.46*q+.49*rim):q);
+    g.fillStyle=colour;
+    g.fillText(signs[k],3*x,3*y,3*font.width);
+    register(x,y,k,fine,colour);
    }
   }
  }
@@ -177,60 +200,95 @@ function meditate(){
   a.fillStyle=ink(.39+row*.152);
   signs.forEach((s,i)=>a.fillText(s,72*i+36,72*row+36,33));
  }
- // A column of rising aksharas leaves the fine lettering lit in its wake.
- // The same current runs under the reveal and through the completed figure.
  const curtain=canvas(1,1),v=curtain.getContext('2d');
- const drops=rng(79513),lanes=[];
- const veil=canvas(69,118),shade=veil.getContext('2d');
- const pixels=shade.createImageData(69,118);
- for(let i=0;i<69;i++){
-  const x=i*10+5;
-  const start=.51+.71*drops()+.12*Math.abs(sin(x*.041));
-  const finish=2.74+1.49*drops()+.11*cos(x*.062);
-  const trail=Array.from({length:18},()=>({
-   sx:72*Math.floor(drops()*signs.length),power:.5+.5*drops()
-  }));
-  lanes.push({x,start,speed:540/(finish-start),trail,
-   span:10+Math.floor(9*drops()),pitch:10+2*drops(),
-   power:.45+.55*drops(),phase:drops()*6.283});
+ // Padding in a stamp never determines type size. A moving glyph uses
+ // the exact font, width cap and baseline of its final fillText call.
+ const stamp=42,step=stamp/3;
+ const matrix=canvas(stamp*signs.length,stamp*4),m=matrix.getContext('2d');
+ typeset(m,3*type[1].size);
+ for(let i=0;i<4;i++){
+  m.fillStyle=ink([.43,.64,.81,.97][i]);
+  signs.forEach((s,j)=>m.fillText(s,(j+.5)*stamp,(i+.5)*stamp,3*type[1].width));
  }
- function emerge(ctx,t){
+ for(const layer of layers)layer.points.sort((p,q)=>p.at-q.at);
+ function mark(ctx,k,x,y,tone,opacity){
+  if(opacity<.012)return;
+  ctx.globalAlpha=min(1,opacity);
+  ctx.drawImage(matrix,k*stamp,tone*stamp,stamp,stamp,x-step/2,y-step/2,step,step);
+ }
+ // The intro starts on empty canvases. Deposit each letter once when
+ // it arrives. Time-based indexing also handles a resize or an early tap.
+ // Only retain the tight bounds of the glyphs. The two layers are
+ // transparent until the letters land. Keep all coordinates in 3x type.
+ const leftEdge=108,topEdge=36,wide=474,tall=510;
+ function deposit(t,layer){
+  const {font,points}=layer;
+  if(!layer.sheet||(layer.next&&points[layer.next-1].at>t)){
+   layer.sheet=canvas(wide*3,tall*3);layer.next=0;
+   typeset(layer.sheet.getContext('2d'),3*font.size);
+  }
+  const pen=layer.sheet.getContext('2d');
+  const begin=layer.next;
+  while(layer.next<points.length&&points[layer.next].at<=t)layer.next++;
+  if(begin===layer.next)return;
+  for(const flip of [false,true]){
+   pen.save();
+   pen.translate(-3*leftEdge,-3*topEdge);pen.scale(3,3);
+   if(flip){pen.translate(W,0);pen.scale(-1,1)}
+   pen.clip(half,'evenodd');
+   pen.setTransform(1,0,0,1,-leftEdge*3,-topEdge*3);
+   for(let i=begin;i<layer.next;i++){
+    const p=points[i];
+    if(flip?p.x<W/2-5:p.x>W/2+5)continue;
+    pen.fillStyle=p.colour;
+    pen.fillText(signs[p.k],3*p.x,3*p.y,3*font.width);
+   }
+   pen.restore();
+  }
+ }
+ function assemble(ctx,t,opacity){
   ctx.save();
-  const exit=ease((4.55-t)/.52);
-  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=exit;
-  for(let i=0;i<lanes.length;i++){
-   const lane=lanes[i],tip=563-(t-lane.start)*lane.speed;
-   for(let j=0;j<118;j++){
-    const lead=(j*5+2.5-tip)/lane.speed;
-    pixels.data[(j*69+i)*4+3]=255*(1-ease((lead-.06)/.70));
+  ctx.imageSmoothingQuality='medium';
+  ctx.globalAlpha=.89;
+  for(const layer of layers){
+   deposit(t,layer);
+   ctx.drawImage(layer.sheet,leftEdge,topEdge,wide,tall);
+  }
+  // The settled cache uses the same stamps in their original print order.
+  // Match its antialiasing gradually once the last columns arrive.
+  if(opacity<1){
+   ctx.globalAlpha=1-opacity;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
+  }
+  ctx.restore();
+ }
+ function rise(ctx,t){
+  ctx.save();ctx.globalCompositeOperation='lighter';ctx.imageSmoothingQuality='low';
+  // A quiet stream runs across the empty spaces between arms and torso.
+  for(const lane of columns){
+   if(!lane.keys.length)continue;
+   const age=t-lane.start;
+   if(age<=0)continue;
+   const tip=564-age*lane.speed;
+   for(let j=0;j<lane.tail;j++){
+    const y=tip+j*spacing;
+    if(y<29||y>579)continue;
+    const power=ease(age/.24)*ease((579-y)/60)*ease((y-29)/60)*ease((4.48-t)/.55);
+    const alpha=power*lane.strength*(1-j/lane.tail)**1.65;
+    mark(ctx,lane.keys[j%lane.keys.length],lane.x,y,j===0?3:j<4?2:1,alpha*(j===0 ? .96 : .63));
    }
   }
-  shade.putImageData(pixels,0,0);
-  ctx.drawImage(veil,0,0,W,H);
-  ctx.globalCompositeOperation='lighter';
-  for(let i=12;i<57;i++){
-   const lane=lanes[i],age=t-lane.start;
-   if(age<=0)continue;
-   const tip=563-age*lane.speed;
-   const x=lane.x+.65*sin(age*1.6+lane.phase);
-   for(let j=0;j<lane.span;j++){
-    const y=tip+j*lane.pitch;
-    if(y>581||y<30)continue;
-    const mark=lane.trail[j],k=(y|0)*W+(x|0);
-    const density=clamp((field[k]+field[k+5*W]+field[k-5*W]+field[k-4]+field[k+4])/245);
-    // Outside the pose only a trace of a column remains, fading quickly
-    // above the hands. No border, glow texture or independent light source.
-    const haze=(.20+.29*ease((y-145)/325))*ease((y-34)/80);
-    const presence=haze+(1-haze)*density;
-    const fade=exit*ease(age/.25)*ease((581-y)/47)*ease((y-30)/50);
-    const intensity=(1-j/lane.span)**1.25;
-    const alpha=fade*presence*intensity*lane.power*(j?mark.power*1.14:1.16);
-    if(alpha<.012)continue;
-    ctx.globalAlpha=min(1,alpha);
-    const size=j===0?26:23;
-    ctx.drawImage(atlas,mark.sx,j===0?288:j<4?216:144,72,72,
-       x-size/2,y-size/2,size,size);
-   }
+  // Each anchor travels up its own column, slows and closes the last
+  // fraction of a cell horizontally. Only luminosity changes on arrival.
+  const list=layers[1];
+  for(let i=list.next;i<list.points.length;i++){
+   const p=list.points[i],left=p.at-t;
+   if(left>.71)break;
+   const {lane}=p;
+   const y=p.y+lane.speed*.30*(left-.093*(1-Math.exp(-left/.093)));
+   const x=p.x+(lane.x-p.x)*ease(left/.21);
+   const emerge=ease((t-lane.start)/.24)*ease((579-y)/48)*ease((.71-left)/.26);
+   const glow=(.43-.13*ease(left/.22))*lane.strength;
+   mark(ctx,p.k,x,y,2,glow*emerge);
   }
   ctx.restore();
  }
@@ -272,9 +330,17 @@ function meditate(){
   const breath=(.5-.5*cos(cycle))*settle;
   // The head and shoulders rise with the ribcage. Knees and mudra stay grounded.
   const lift=5.8*breath,base=split*H/h;
-  ctx.globalAlpha=.89+settle*(-.137+.103*breath);
-  ctx.drawImage(curtain,0,0,w,split,0,-lift,W,base+lift);
-  ctx.drawImage(curtain,0,split,w,h-split,0,base,W,H-base);
+  const complete=ease(1+t/.31);
+  if(t<0)assemble(ctx,t+4.55,1-complete);
+  else{
+   for(const layer of layers)if(layer.sheet){layer.sheet.width=1;layer.sheet=null}
+  }
+  if(complete){
+   if(t<0)ctx.globalCompositeOperation='lighter';
+   ctx.globalAlpha=complete*(.89+settle*(-.137+.103*breath));
+   ctx.drawImage(curtain,0,0,w,split,0,-lift,W,base+lift);
+   ctx.drawImage(curtain,0,split,w,h-split,0,base,W,H-base);
+  }
 
   ctx.globalCompositeOperation='lighter';
   // The flowing layer moves through the form, without moving the contour.
@@ -292,7 +358,9 @@ function meditate(){
    if(!v)continue;
    const Y=y-lift*max(0,1-y/base);
    const glow=rows[iy]*(.4+.68*clamp(v/148))*p.power;
-   ctx.globalAlpha=glow;
+   const opening=t<0?ease((t+4.55-arrival(laneAt(x),y)-.33)/.49):1;
+   if(!opening&&!complete)continue;
+   ctx.globalAlpha=glow*(opening+(1-opening)*complete);
    ctx.drawImage(stream,p.sx/72*cell,0,cell,cell,x-7.65,Y-7.65,15.3,15.3);
   }
  }
@@ -303,7 +371,7 @@ function meditate(){
   ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);ctx.imageSmoothingQuality='high';
   if(t>.51){
    weave(ctx,t-4.55);
-   if(t<4.55)emerge(ctx,t);
+   if(t<4.55)rise(ctx,t);
   }
   ctx.restore();
  };
