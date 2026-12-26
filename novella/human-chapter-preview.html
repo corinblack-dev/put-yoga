@@ -25,7 +25,7 @@ main{position:fixed;inset:0;overflow:hidden;touch-action:manipulation;user-selec
 #beat{max-height:100%;overflow:auto;padding:5vh 4vw max(4vh,env(safe-area-inset-bottom));background:linear-gradient(transparent,#020308 42%)}
 #beat:has(button){pointer-events:auto;background:linear-gradient(transparent,#020308 18%)}
 @media(min-aspect-ratio:3/2){#beat:has(button){left:60%;bottom:50%;transform:translateY(50%);background:transparent;padding:2vh 2vw}}
-#beat{max-width:740px;margin:0 auto;padding:10vh 5vw max(5vh,env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(2,3,8,.95) 75%);font-size:clamp(15px,3.8vw,22px);line-height:1.55;letter-spacing:.035em}#beat:has(button){left:0;bottom:0;transform:none;max-width:640px;background:linear-gradient(transparent,#020308e8 28%);padding:4vh 5vw max(3vh,env(safe-area-inset-bottom))}#answers button{font-size:clamp(14px,3.75vw,18px);padding:10px 6px}#beat:has(button) p{margin-bottom:10px} </style></head><body><main><canvas id="field" aria-label="Горная деревня. На тропе стоит человек с сумкой и шарфом."></canvas><div id="beat" aria-live="polite"><p></p><div id="answers"></div></div></main>
+#beat{max-width:none;width:100%;margin:0 auto;padding:10vh 5vw max(5vh,env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(2,3,8,.95) 75%);font-size:clamp(15px,3.8vw,22px);line-height:1.55;letter-spacing:.035em}#beat p{max-width:740px;margin:0 auto}#beat:has(button){left:0;bottom:0;transform:none;max-width:none;background:linear-gradient(transparent,#020308e8 28%);padding:4vh 5vw max(3vh,env(safe-area-inset-bottom))}#answers button{font-size:clamp(14px,3.75vw,18px);padding:10px 6px}#beat:has(button) p{margin-bottom:10px} </style></head><body><main><canvas id="field" aria-label="Человеческое воплощение. Горная долина, путь к поселению и торговая лавка."></canvas><div id="beat" aria-live="polite"><p></p><div id="answers"></div></div></main>
 
 <script src="../landing/scripture.js?v=meaning1"></script><script type="module">
 // YOGAPATH — approach to the village. No image sources or underpainting.
@@ -447,7 +447,7 @@ function animate(t){
 }
 
 
-const marketStill=makeCanvas(),marketEvent=makeCanvas(),marketAfter=makeCanvas();
+const marketStill=makeCanvas(),marketDrop=makeCanvas(),marketEvent=makeCanvas(),marketAfter=makeCanvas();
 function marketMask(m,incident){
  const {fill,stroke,ellipse,grad}=painter(m),r=rnd(31521);
  const box=(x,y,w,h,c)=>{m.fillStyle=c;m.fillRect(x,y,w,h)};
@@ -494,9 +494,9 @@ function marketMask(m,incident){
  // Handcrafted human silhouettes in draped woven clothes. Heads, arms and fabric contours.
  function person(x,y,z,role,pose){
   m.save();m.translate(x,y);m.scale(z,z);
-  const merchant=role==='merchant',skin=merchant?'#8f6546':'#95744f',skinLight='#b18b5f',cloth=merchant?'#754934':'#595a55',fold=merchant?'#986b47':'#8c8978',shade=merchant?'#403128':'#323a3a';
+  const merchant=role==='merchant',skin=merchant?'#8f6546':'#95744f',skinLight='#c19b73',cloth=merchant?'#8a5939':'#646b6b',fold=merchant?'#ba8961':'#a2a19a',shade=merchant?'#403128':'#323a3a';
   ellipse(0,1,42,8,'#231e1b');
-  if(pose==='bend'){m.translate(-8,-9);m.rotate(.30)}
+  if(pose==='bend'){m.translate(-8,-9);m.rotate(.35)}
   // legs, sandals and long tunic
   fill('M-28 -117 Q-8 -119 -3 -88L-10 -10Q-8 -2 -17 0L-35 -1 -31 -10 -32 -73Z',shade);
   fill('M5 -119 Q24 -119 28 -88L25 -10 36 -2 12 1 5 -8 2 -71Z',cloth);
@@ -528,7 +528,7 @@ function marketMask(m,incident){
   m.restore()
  }
  if(incident===0){person(680,825,1.05,'helper','normal');person(870,821,1.10,'merchant','normal');}
- else {person(680,826,1.05,'helper','bend');person(866,821,1.10,'merchant',incident===1?'raise':'normal')}
+ else {person(680,826,1.05,'helper','bend');person(866,821,1.10,'merchant',incident===2?'raise':'normal')}
  // basket and spilled produce at the feet
  if(incident===0){ellipse(711,705,35,15,'#92663d');fill('M677 705 Q682 749 710 751Q740 748 745 705Z','#725132');for(let i=0;i<6;i++)stroke('M'+(682+i*10)+' 711L'+(690+i*7)+' 747','#ad8050',1.7);for(let i=0;i<6;i++)fruit(684+i*10,700+(i%2)*3,8,'#b48140')}
  else {m.save();m.translate(728,823);m.rotate(.68);ellipse(0,0,33,12,'#8c6240');fill('M-34 0L-23 26Q0 37 22 26L34 0Z','#765030');for(let i=0;i<5;i++)l([-25+i*12,4],[-18+i*9,27],'#b68b53',1.6);m.restore();for(let i=0;i<9;i++){let x=686+i*18+(i%2)*11,y=839+(i%3)*15;fruit(x,y,7+(i%3),'#bc8341')}}
@@ -537,7 +537,7 @@ function weaveMarket(dest,incident){
  const temp=makeCanvas(V,T),m=temp.getContext('2d',{willReadFrequently:true});marketMask(m,incident);const pixels=m.getImageData(0,0,V,T).data;
  let scale=1.85;dest.width=V*scale;dest.height=T*scale;const g=dest.getContext('2d',{alpha:false}),r=rnd(845);
  g.scale(scale,scale);g.fillStyle='#020308';g.fillRect(0,0,V,T);g.textAlign='center';g.textBaseline='middle';g.font='3.7px ValleyType';
- for(let y=2;y<T;y+=2.8)for(let x=2;x<V;x+=2.8){let xx=x+(r()-.5)*2.1,yy=y+(r()-.5)*2.1,i=4*(Math.floor(xx)+Math.floor(yy)*V),rr=pixels[i],gg=pixels[i+1],bb=pixels[i+2];let gain=(1.9+.44*r())/(1+.002*Math.max(rr,gg,bb));g.fillStyle='rgb('+Math.round(Math.min(255,rr*gain))+','+Math.round(Math.min(255,gg*gain))+','+Math.round(Math.min(255,bb*gain))+')';g.fillText(pick('human',r()),xx,yy)}
+ for(let y=2;y<T;y+=2.8)for(let x=2;x<V;x+=2.8){let xx=x+(r()-.5)*2.1,yy=y+(r()-.5)*2.1,i=4*(Math.floor(xx)+Math.floor(yy)*V),rr=pixels[i],gg=pixels[i+1],bb=pixels[i+2];let light=1+.38*Math.exp(-((xx-842)**2/68000+(yy-640)**2/145000));let gain=(1.85+.43*r())*light/(1+.002*Math.max(rr,gg,bb));g.fillStyle='rgb('+Math.round(Math.min(255,rr*gain))+','+Math.round(Math.min(255,gg*gain))+','+Math.round(Math.min(255,bb*gain))+')';g.fillText(pick('human',r()),xx,yy)}
 }
 
 function fitScene(){
@@ -604,7 +604,7 @@ function setStage(n){stage=n;local=0;displayed=false;beat.style.opacity=0;answer
 function advance(){if(started&&displayed&&stage<6&&local>(stage===3?2.45:stage===4?1.55:stage===5?1.15:.65))setStage(stage+1)}
 function paintPass(now){
  if(now-previousTick>=30){
- const dt=previousTick?Math.min(.1,(now-previousTick)/1000):0;previousTick=now;local+=dt;
+ const dt=previousTick?Math.min(.28,(now-previousTick)/1000):0;previousTick=now;local+=dt;
  heroAlpha=Math.max(0,Math.min(1,heroAlpha+(stage===1||stage===2?1:-1)*dt*.9));
  if(stage>=2&&stage<=3)walkerAge+=dt;
  if(stage<=4&&!(stage===4&&local>1.8)){
@@ -613,8 +613,8 @@ function paintPass(now){
  }
  if(stage>=4&&marketReady){
  if(stage===4){marketFrame(marketStill,ease(local/1.5))}
- if(stage===5){marketFrame(marketStill,1);marketFrame(marketEvent,ease(local/1.1))}
- if(stage===6)marketFrame(marketEvent,1);
+ if(stage===5){marketFrame(marketStill,1);marketFrame(marketDrop,ease(local/1.1))}
+ if(stage===6){marketFrame(marketDrop,1);marketFrame(marketEvent,ease(local/.75))}
  if(stage===7){marketFrame(marketEvent,1);if(selected!==2)marketFrame(marketAfter,ease(local/1.3))}
  }
  if(!displayed&&(stage<4||marketReady)&&local>(stage===3?2.35:stage>=4?.9:.7))textForStage();
@@ -623,7 +623,7 @@ function paintPass(now){
 }
 async function enterValley(){
  if(started)return;started=true;await YPInk.fonts;
- drawScene(scene);marks.length=0;rendered=true;fitScene();setStage(0);window.addEventListener('resize',()=>{fitScene();camera(cam)});setTimeout(()=>{weaveMarket(marketStill,0);setTimeout(()=>{weaveMarket(marketEvent,1);setTimeout(()=>{weaveMarket(marketAfter,2);marketReady=true},80)},80)},80);
+ drawScene(scene);marks.length=0;for(let i=flares.length-1;i>=0;i--)if(flares[i].kind!==3&&i%3!==0)flares.splice(i,1);rendered=true;fitScene();setStage(0);window.addEventListener('resize',()=>{fitScene();camera(cam)});setTimeout(()=>{weaveMarket(marketStill,0);setTimeout(()=>{weaveMarket(marketDrop,1);setTimeout(()=>{weaveMarket(marketEvent,2);setTimeout(()=>{weaveMarket(marketAfter,3);marketReady=true},80)},80)},80)},80);
  requestAnimationFrame(paintPass)
 }
 document.querySelector('main').addEventListener('click',advance);
